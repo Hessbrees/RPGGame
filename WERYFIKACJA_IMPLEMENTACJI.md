@@ -6,6 +6,34 @@
 
 Legenda: ✅ działa i było sprawdzone w tej weryfikacji · 🟡 działa częściowo lub nie było sprawdzone · ❌ brak · 🔧 wymaga poprawki
 
+## 🆕 AKTUALIZACJA 2026-12-05: mechanika w kodzie, scenariusze, CLI
+
+Poniższe zmiany **sprawdzono testami jednostkowymi z atrapą LLM (83 testy)**. Nie uruchomiono ich jeszcze z prawdziwymi modelami, bo Ollama była w trakcie aktualizacji; stąd status 🟡 przy tym, co zależy od jakości LLM.
+
+| Obszar | Stan | Co zrobiono |
+|--------|------|-------------|
+| Walka k20 w kodzie | ✅ (🟡 z LLM) | `src/game_state/mechanics.py`, `combat.py`: rzut k20 + bonus vs AC, krytyki (20 trafia i podwaja, 1 pudłuje), obrażenia z broni w ekwipunku, tura wrogów, obrona (+4 AC), ucieczka, leczenie miksturą. GM-LLM tylko klasyfikuje akcję (JSON, z heurystyką zapasową) i opisuje wynik, który dostaje jako wiążący |
+| NPC/wrogowie | ✅ | `NpcState` w stanie gry; wrogowie z bestiariusza wchodzą do sceny po zakończeniu rozmowy swobodnej, liczność zależy od vibe; w starciu HP zmienia wyłącznie kod |
+| Zakaz PvP | ✅ | atak na sojusznika jest odrzucany w kodzie i liczony w metrykach; prompt gracza też o tym mówi |
+| Ekwipunek | ✅ | użycie przedmiotu, którego gracz nie ma, nie działa; mikstury i prowiant są zużywane; broń z ekwipunku wyznacza obrażenia |
+| Trudność dynamiczna | ✅ | po starciu korekta 0,5–2,0 zależnie od kondycji graczy; skaluje HP, atak i obrażenia wrogów |
+| Scenariusze i vibe | ✅ | `data/scenarios/*.md` (miejsce, wstęp, cel, spotkania, wskazówki GM); `--scenario`, `--vibe`, `--players`, `--seed`; profil vibe z `data/player_preferences` trafia do promptu GM |
+| `hidden_info` | ✅ | wskazówki dla GM ze scenariusza trafiają tylko do promptów GM, nie do stanu publicznego |
+| `Reranker`, `CombatRAG` | ✅ | `BaseRAG.query` pobiera 6 fragmentów i rerankuje hybrydowo (wektor + słowa kluczowe) do 3; `CombatRAG` dostępny w `query(context="combat")` |
+| Koniec rozmowy swobodnej | 🟡 | min. 4 i maks. 10 wiadomości, słowa o działaniu zgłaszają kandydata, a GM-LLM potwierdza; nie sprawdzone na żywo |
+| Filtr narracji | ✅ | usuwa też linie „Stan gry:”, „Koncesje:” i linie z liczbą HP |
+| Kontekst gracza | ✅ | całe wiadomości w budżecie 1200 znaków (bez ucinania w środku) + streszczenie kroniki |
+| Ilustracje | ✅ | zapytanie o lore wykonuje się dopiero po tanich filtrach; pipeline ma testy z atrapą generatora |
+| Kompresja dziennika | 🟡 | sprawdzona w teście całej sesji z atrapą LLM; nie w prawdziwej grze |
+| Zawieszanie po końcu gry | 🟡 | przyczyny nie ustalono; wyłączono telemetrię ChromaDB (możliwa przyczyna) i dodano `--debug-hang` |
+| Dane | ✅ | lore z ok. 760 B do ok. 5 KB, bestiariusz, nowe NPC, 24 sceny ewaluacyjne |
+| Eksperyment GM/gracz | 🟡 | `scripts/run_game_experiments.py` + metryki transkryptu gotowe i przetestowane na danych sztucznych; nie uruchomione z Ollamą |
+| Ilustracje: rozdzielenie lore i kart | 🟡 | `--context-levels ctx noctx lore cards`; nie uruchomione |
+| Ocena ludzka, wykresy | ✅ / 🟡 | `scripts/human_eval.py` (ankieta i analiza) przetestowany; ankieta niewypełniona. `scripts/plot_results.py` wygenerował wykresy z istniejących wyników |
+| Testy starych skryptów | ✅ | stare skrypty z katalogu głównego usunięto (były nieaktualne); zastąpiły je `tests/live` (`RPG_LIVE_TESTS=1`) |
+
+Nadal brakuje: sojuszniczych NPC z dialogami (`play_npc` nieużywane), wiadomości prywatnych (`visible_to` działa, nikt ich nie wysyła), oceny z udziałem ludzi, uruchomień na żywo (gra z `qwen2.5:7b`, eksperymenty) oraz LoRA dla postaci. Opisy poniżej pochodzą sprzed tej aktualizacji, więc punkty z listy „NIE ZAIMPLEMENTOWANE” dotyczące walki, NPC, wyboru scenariusza i `Reranker` są już nieaktualne (patrz tabela wyżej).
+
 ## 🔄 AKTUALIZACJA: Język polski
 - **Data**: 2026-04-30
 - **Zmiana**: Wymuszenie odpowiedzi w języku polskim dla wszystkich agentów

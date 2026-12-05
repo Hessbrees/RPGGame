@@ -43,10 +43,23 @@ from src.image_gen.scene_director import JSON_BLOCK, SceneDirector, SceneSpec
 load_dotenv()
 
 CTX_LEVELS = ("ctx", "noctx")
+ALL_CTX_LEVELS = ("ctx", "noctx", "lore", "cards")
+# Pary do rozdzielenia wpływu lore i kart postaci (liczone tylko, gdy oba poziomy są w danych).
+CTX_DECOMPOSITION = (("lore", "noctx"), ("cards", "noctx"), ("ctx", "lore"), ("ctx", "cards"))
 VARIANTS = ("base", "lora")
 FACTORS = ("llm", "ctx", "variant")
 PLAYER_NAMES = ["Arin", "Theron"]  # gracze znani dyrektorowi sceny (tak jak w grze)
 NAIVE = "naive"
+
+
+def uses_lore(ctx: str) -> bool:
+    """Poziomy z kontekstem lore z RAG: 'ctx' (lore + karty) i 'lore' (tylko lore)."""
+    return ctx in ("ctx", "lore")
+
+
+def uses_cards(ctx: str) -> bool:
+    """Poziomy z kartami postaci: 'ctx' (lore + karty) i 'cards' (tylko karty)."""
+    return ctx in ("ctx", "cards")
 
 
 def log(msg: str) -> None:
@@ -86,6 +99,9 @@ def parse_args():
     p.add_argument("--ollama-url", default=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"))
     p.add_argument("--embed-model", default=os.getenv("OLLAMA_EMBEDDING_MODEL", "nomic-embed-text"))
     p.add_argument("--llm-temperature", type=float, default=0.2)
+    p.add_argument("--context-levels", nargs="+", choices=ALL_CTX_LEVELS, default=list(CTX_LEVELS),
+                   help="Poziomy kontekstu: ctx (lore + karty), noctx, lore (tylko lore), cards (tylko karty postaci). "
+                        "Dodaj 'lore' i 'cards', aby rozdzielić wpływ lore i kart postaci.")
     return p.parse_args()
 
 
@@ -146,7 +162,7 @@ def phase_specs(args, scenes: list[dict], out: Path) -> None:
     specs = read_json(path, {})
 
     for model in args.llm_models:
-        todo = [(ctx, s) for ctx in CTX_LEVELS for s in scenes if s["id"] not in specs.get(f"{model}|{ctx}", {})]
+        todo = [(ctx, s) for ctx in args.context_levels for s in scenes if s["id"] not in specs.get(f"{model}|{ctx}", {})]
         if not todo:
             log(f"[specs] {model}: komplet")
             continue
@@ -157,7 +173,7 @@ def phase_specs(args, scenes: list[dict], out: Path) -> None:
         recorder.llm.complete("Say OK.")  # rozgrzewka: ładowanie modelu nie zawyża pomiaru opóźnienia
         for i, (ctx, s) in enumerate(todo, 1):
             t0 = time.time()
-            spec = director.analyze([s["text_pl"]], PLAYER_NAMES, lore[s["id"]] if ctx == "ctx" else "")
+            spec = director.analyze([s["text_pl"]], PLAYER_NAMES, lore[s["id"]] if uses_lore(ctx) else "")
             latency = time.time() - t0
             match = JSON_BLOCK.search(recorder.raw)
             try:
@@ -195,8 +211,8 @@ def build_jobs(args, scenes: list[dict], specs: dict) -> list[dict]:
                 prompt, negative = builder.build_raw(s["text_pl"])
                 add(NAIVE, "noctx", variant, s, prompt, negative)
         for model in args.llm_models:
-            for ctx in CTX_LEVELS:
-                builder = PromptBuilder(use_character_sheets=ctx == "ctx", use_triggers=triggers, tokenizer=tokenizer)
+            for ctx in args.context_levels:
+                builder = PromptBuilder(use_character_sheets=uses_cards(ctx), use_triggers=triggers, tokenizer=tokenizer)
                 for s in scenes:
                     entry = specs.get(f"{model}|{ctx}", {}).get(s["id"])
                     if entry is None:
@@ -371,7 +387,7 @@ def phase_eval(args, scenes: list[dict], out: Path) -> None:
     write_json(out / "summary.json", summary)
     (out / "summary.md").write_text(render_markdown(summary), encoding="utf-8")
     if args.llm_models:
-        for ctx in CTX_LEVELS:
+        for ctx in args.context_levels:
             grid = make_grid(out, rows, scenes, args.llm_models[0], ctx, args.seeds[0])
             if grid:
                 log(f"Siatka: {grid}")
@@ -399,6 +415,10 @@ def summarize_results(rows, cons_rows, specs, scenes) -> dict:
     for m in real_llms:
         comparisons.append({"name": f"ctx vs noctx ({m})",
                             **paired_scene_diff(rows, "ctx", "ctx", "noctx", where=lambda r, m=m: r["llm"] == m)})
+    present_ctx = {r["ctx"] for r in rows}
+    for a, b in CTX_DECOMPOSITION:
+        if a in present_ctx and b in present_ctx:
+            comparisons.append({"name": f"{a} vs {b} (wszystkie)", **paired_scene_diff(rows, "ctx", a, b)})
     for i, a in enumerate(llms):
         for b in llms[i + 1:]:
             comparisons.append({"name": f"{a} vs {b} (noctx+ctx dopasowane)",
@@ -416,6 +436,11 @@ def summarize_results(rows, cons_rows, specs, scenes) -> dict:
                                  **paired_scene_diff(cons_rows, "variant", "lora", "base", value=metric)})
         cons_comparisons.append({"name": f"{metric}: ctx vs noctx",
                                  **paired_scene_diff(cons_rows, "ctx", "ctx", "noctx", value=metric)})
+        present_cons = {r["ctx"] for r in cons_rows}
+        for a, b in CTX_DECOMPOSITION:
+            if a in present_cons and b in present_cons:
+                cons_comparisons.append({"name": f"{metric}: {a} vs {b}",
+                                         **paired_scene_diff(cons_rows, "ctx", a, b, value=metric)})
 
     gt = {s["id"]: set(s["characters"]) for s in scenes}
     spec_quality = []

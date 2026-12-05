@@ -70,5 +70,77 @@
     "text_pl": "Theron klęczy nad ciałem poległego towarzysza na polu bitwy, w deszczu, z pochyloną głową i mieczem wbitym w ziemię.",
     "reference_en": "a knight kneels in the rain on a battlefield over a fallen comrade with a sword stuck in the ground",
     "characters": ["Theron"]
+  },
+  {
+    "id": "s13",
+    "text_pl": "Arin skrada się po dachu karczmy w Ironhold, a poniżej strażnicy z latarniami przeszukują wąską uliczkę.",
+    "reference_en": "a hooded thief crouches on a tavern rooftop at night while guards with lanterns search the alley below",
+    "characters": ["Arin"]
+  },
+  {
+    "id": "s14",
+    "text_pl": "Theron stoi na murach Ironhold o świcie i patrzy na dalekie góry, trzymając w dłoni sztandar Zakonu Srebrnego Ostrza.",
+    "reference_en": "an armored knight stands on a black stone city wall at dawn holding a silver banner and looking at distant mountains",
+    "characters": ["Theron"]
+  },
+  {
+    "id": "s15",
+    "text_pl": "Arin otwiera wytrychem zardzewiałą kratę w katakumbach pod Ruinami Elderath, oświetlając drogę małą pochodnią.",
+    "reference_en": "a hooded thief picks the lock of a rusty iron gate in dark catacombs by torchlight",
+    "characters": ["Arin"]
+  },
+  {
+    "id": "s16",
+    "text_pl": "Theron zasłania się tarczą przed atakiem wielkiego wilka o szarej sierści, który wyskakuje z mgły.",
+    "reference_en": "a warrior raises a shield against a huge grey wolf leaping out of thick fog in a dark forest",
+    "characters": ["Theron"]
+  },
+  {
+    "id": "s17",
+    "text_pl": "Arin i Theron siedzą przy ognisku w Lesie Szeptów, a wokół nich unoszą się bladoniebieskie światła.",
+    "reference_en": "two adventurers sit around a campfire in a dark forest surrounded by floating pale blue lights",
+    "characters": ["Arin", "Theron"]
+  },
+  {
+    "id": "s18",
+    "text_pl": "Animowany posąg elfickiego strażnika budzi się w świetle księżyca na centralnym placu Ruin Elderath.",
+    "reference_en": "a giant stone elven guardian statue awakens with glowing eyes in a moonlit ruined plaza",
+    "characters": []
+  },
+  {
+    "id": "s19",
+    "text_pl": "Szeptucha Maru wręcza Arinowi małą fiolkę z miksturą w swojej chacie pełnej suszonych ziół.",
+    "reference_en": "an old herbalist woman hands a small glowing potion vial to a hooded thief inside a cottage full of dried herbs",
+    "characters": ["Arin"]
+  },
+  {
+    "id": "s20",
+    "text_pl": "Arin i Theron walczą plecami do siebie z bandytami w zrujnowanej sali pełnej połamanych kolumn.",
+    "reference_en": "two fighters stand back to back battling bandits in a ruined hall full of broken columns",
+    "characters": ["Arin", "Theron"]
+  },
+  {
+    "id": "s21",
+    "text_pl": "Widmo dawnego strażnika leśnego wyłania się z mgły przed Therona, a jego sylwetka świeci bladym światłem.",
+    "reference_en": "a pale ghost of an ancient forest ranger emerges from fog in front of a knight in a dark forest",
+    "characters": ["Theron"]
+  },
+  {
+    "id": "s22",
+    "text_pl": "Arin ucieka przez zarośniętą ścieżkę, goniony przez dwóch goblinów z krzywymi nożami.",
+    "reference_en": "a thief runs along an overgrown forest path chased by two goblins with crooked knives",
+    "characters": ["Arin"]
+  },
+  {
+    "id": "s23",
+    "text_pl": "Rozległa komnata z ogromnym świetlistym kryształem pośrodku, wokół którego unoszą się runy elfów.",
+    "reference_en": "a vast underground chamber with a giant glowing crystal in the center surrounded by floating elven runes",
+    "characters": []
+  },
+  {
+    "id": "s24",
+    "text_pl": "Theron i Arin opuszczają las o poranku, ranni i zmęczeni, a za nimi rozwiewa się mgła.",
+    "reference_en": "two wounded adventurers walk out of a dark forest at sunrise while the mist disperses behind them",
+    "characters": ["Arin", "Theron"]
   }
 ]

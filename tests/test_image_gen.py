@@ -1,7 +1,9 @@
+import json
 from types import SimpleNamespace
 
 from PIL import Image
 
+from src.image_gen import ImageGenConfig, IllustrationPipeline
 from src.image_gen.evaluation import _as_tensor, paired_difference, summarize
 from src.image_gen.gallery import Gallery, ImageRecord
 from src.image_gen.prompt_builder import CLIP_MAX_TOKENS, PromptBuilder
@@ -83,3 +85,62 @@ def test_as_tensor_supports_both_transformers_outputs():
     assert _as_tensor(tensor_like) is tensor_like
     wrapped = SimpleNamespace(pooler_output="features")
     assert _as_tensor(wrapped) == "features"
+
+
+# ---------------------------------------------------------------------------
+# IllustrationPipeline z atrapą generatora (bez GPU i bez pobierania modeli)
+# ---------------------------------------------------------------------------
+
+class DirectorLLM:
+    def __init__(self, importance):
+        self.importance = importance
+
+    def complete(self, prompt):
+        return json.dumps({"location": "forest", "action": "a fight", "importance": self.importance})
+
+
+def make_pipeline(tmp_path, monkeypatch, importance=5, **config_overrides):
+    config = ImageGenConfig(mode="deferred", output_dir=str(tmp_path), unload_ollama=False, lora_paths=[],
+                            **config_overrides)
+    pipeline = IllustrationPipeline(DirectorLLM(importance), config)
+    pipeline._tokenizer_ready = True
+    monkeypatch.setattr(pipeline.generator, "generate",
+                        lambda prompt, negative_prompt="", seed=None: Image.new("RGB", (8, 8), "blue"))
+    return pipeline
+
+
+STATE = SimpleNamespace(players=[SimpleNamespace(name="Arin", persona={}, hp=100)])
+
+
+def narration(turn):
+    return {"type": "narration", "turn": turn, "speaker": "GM", "content": "Walka w lesie."}
+
+
+def test_pipeline_always_illustrates_opening_and_filters_unimportant_scenes(tmp_path, monkeypatch):
+    pipeline = make_pipeline(tmp_path, monkeypatch, importance=1)
+    pipeline.on_event(narration(0), STATE, ["GM: start"])
+    pipeline.on_event(narration(2), STATE, ["GM: nuda"])
+    assert len(pipeline.queue) == 1
+    assert pipeline.close() is not None and len(pipeline.gallery) == 1
+
+
+def test_pipeline_respects_turn_gap_and_image_limit(tmp_path, monkeypatch):
+    pipeline = make_pipeline(tmp_path, monkeypatch, max_images=2)
+    pipeline.on_event(narration(1), STATE, [])
+    pipeline.on_event(narration(1), STATE, [])  # ta sama tura - za mały odstęp
+    pipeline.on_event(narration(2), STATE, [])
+    pipeline.on_event(narration(3), STATE, [])  # limit obrazów
+    assert len(pipeline.queue) == 2
+
+
+def test_pipeline_queries_lore_lazily_only_after_cheap_filters(tmp_path, monkeypatch):
+    pipeline = make_pipeline(tmp_path, monkeypatch, max_images=1)
+    calls = []
+
+    def lore():
+        calls.append(1)
+        return "lore"
+
+    pipeline.on_event(narration(1), STATE, [], lore)
+    pipeline.on_event(narration(2), STATE, [], lore)  # limit osiągnięty - zapytanie RAG się nie wykona
+    assert len(calls) == 1

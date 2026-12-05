@@ -11,6 +11,11 @@ MAX_INVENTORY = 12
 JSON_BLOCK = re.compile(r"\{.*\}", re.DOTALL)
 # Linie, w których LLM wypisał własny "stan gry" jako słownik (np. {'hp': 70, 'active': True}).
 STATE_DUMP_LINE = re.compile(r"^[^\n]*\{[^\n}]*['\"](?:hp|active|turn|players)['\"][^\n]*(?:\n|$)", re.MULTILINE)
+# Linie z etykietą stanu ("Stan gry: ...", "Koncesje: ...") i linie z liczbą punktów życia ("Theron HP 0/100").
+STATE_LABEL_LINE = re.compile(
+    r"^[ \t>*\-•]*(?:stan(?: gry)?|status|koncesje|statystyki)\s*:[^\n]*(?:\n|$)", re.MULTILINE | re.IGNORECASE
+)
+HP_VALUE_LINE = re.compile(r"^[^\n]*\bHP\s*[:=]?\s*\d+[^\n]*(?:\n|$)", re.MULTILINE)
 
 
 @dataclass
@@ -24,8 +29,10 @@ class StateUpdate:
 
 
 def strip_state_dump(text: str) -> str:
-    """Usuwa z narracji linie z samodzielnie wypisanym przez LLM słownikiem stanu gry."""
-    cleaned = STATE_DUMP_LINE.sub("", text)
+    """Usuwa z narracji linie z samodzielnie wypisanym przez LLM stanem gry (słownik, etykieta stanu, liczby HP)."""
+    cleaned = text
+    for pattern in (STATE_DUMP_LINE, STATE_LABEL_LINE, HP_VALUE_LINE):
+        cleaned = pattern.sub("", cleaned)
     return re.sub(r"\n{3,}", "\n\n", cleaned).strip()
 
 

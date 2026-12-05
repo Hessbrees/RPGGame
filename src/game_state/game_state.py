@@ -14,6 +14,10 @@ class GameVibe(str, Enum):
     BALANCED = "zrównoważona"
 
 
+MIN_DIFFICULTY = 0.5
+MAX_DIFFICULTY = 2.0
+
+
 @dataclass
 class PlayerState:
     """Stan pojedynczego gracza."""
@@ -21,6 +25,26 @@ class PlayerState:
     persona: dict = field(default_factory=dict)
     hp: int = 100
     inventory: list = field(default_factory=list)
+    active: bool = True
+    ac: int = 12                 # klasa pancerza
+    attack_bonus: int = 2        # bonus do rzutu ataku k20
+    damage_bonus: int = 0        # stały bonus do obrażeń (skala HP 100)
+    defending: bool = False      # postawa obronna: +4 AC do następnej akcji gracza
+    evading: bool = False        # udana ucieczka: wrogowie nie mogą go trafić w tej rundzie
+
+
+@dataclass
+class NpcState:
+    """NPC lub wróg w świecie gry (statystyki walki liczone w kodzie)."""
+    name: str
+    description: str = ""
+    hp: int = 20
+    max_hp: int = 20
+    ac: int = 12
+    attack_bonus: int = 2
+    damage: str = "1k6"          # kość obrażeń, np. "1k8+4"
+    damage_mult: float = 1.0     # mnożnik z poziomu trudności
+    hostile: bool = True
     active: bool = True
 
 
@@ -40,9 +64,9 @@ class GameState:
     conversation_mode: ConversationMode = ConversationMode.FREE
     current_turn: int = 0
     players: list[PlayerState] = field(default_factory=list)
-    active_npcs: list[dict] = field(default_factory=list)
+    active_npcs: list[NpcState] = field(default_factory=list)
     difficulty: float = 1.0          # mnożnik trudności (0.5 – łatwa, 2.0 – bardzo trudna)
-    hidden_info: dict = field(default_factory=dict)   # info niedostępne dla graczy
+    hidden_info: dict = field(default_factory=dict)   # info niedostępne dla graczy (tylko dla GM)
     world_state: str = ""            # bieżący opis sytuacji w świecie
 
     def next_turn(self) -> None:
@@ -50,16 +74,23 @@ class GameState:
         self.current_turn += 1
 
     def adjust_difficulty(self, delta: float) -> None:
-        """Dynamicznie dostosowuje poziom trudności."""
-        self.difficulty = max(0.1, self.difficulty + delta)
+        """Dynamicznie dostosowuje poziom trudności (w przedziale 0,5–2,0)."""
+        self.difficulty = round(max(MIN_DIFFICULTY, min(MAX_DIFFICULTY, self.difficulty + delta)), 2)
 
-    def add_npc(self, npc: dict) -> None:
-        """Dodaje NPC do świata."""
+    def add_npc(self, npc: "NpcState | dict") -> NpcState:
+        """Dodaje NPC do świata (słownik z polami NpcState jest konwertowany)."""
+        if isinstance(npc, dict):
+            npc = NpcState(**npc)
         self.active_npcs.append(npc)
+        return npc
 
     def remove_npc(self, npc_name: str) -> None:
         """Usuwa NPC ze świata."""
-        self.active_npcs = [n for n in self.active_npcs if n.get("name") != npc_name]
+        self.active_npcs = [n for n in self.active_npcs if n.name != npc_name]
+
+    def alive_enemies(self) -> list[NpcState]:
+        """Wrogowie, którzy nadal stoją na nogach."""
+        return [n for n in self.active_npcs if n.hostile and n.active]
 
     def set_hidden_info(self, key: str, value: str) -> None:
         """Zapisuje informację niedostępną dla graczy."""
@@ -72,7 +103,9 @@ class GameState:
             f"ekwipunek: {', '.join(p.inventory) or 'pusty'}"
             for p in self.players
         )
-        return f"Tura {self.current_turn}; gracze: {players}"
+        enemies = "; ".join(f"{n.name}: HP {n.hp}/{n.max_hp}" for n in self.alive_enemies())
+        enemies_text = f"; wrogowie: {enemies}" if enemies else ""
+        return f"Tura {self.current_turn}; gracze: {players}{enemies_text}"
 
     def get_public_state(self) -> dict:
         """Zwraca stan gry widoczny dla graczy (bez ukrytych informacji)."""
@@ -82,7 +115,7 @@ class GameState:
             "turn": self.current_turn,
             "difficulty": self.difficulty,
             "world_state": self.world_state,
-            "active_npcs": [n.get("name") for n in self.active_npcs],
+            "active_npcs": [n.name for n in self.active_npcs if n.active],
             "players": [
                 {"name": p.name, "hp": p.hp, "active": p.active}
                 for p in self.players

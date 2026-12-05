@@ -17,7 +17,7 @@ Zależą od użytej broni:
 - Topór dwuręczny: 1k12
 
 ### Punkty życia (HP)
-Gdy HP = 0, postać pada nieprzytomna. Przy -10 HP następuje śmierć.
+Gdy HP = 0, postać pada nieprzytomna. Punkty życia bohaterów są w skali 100, a obrażenia i premie dopasowano do tej skali (patrz bestiariusz w data/combat).
 
 ## Sprawdzenia umiejętności
 

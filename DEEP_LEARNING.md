@@ -31,7 +31,7 @@ Pełne tabele: `outputs/experiments/main/summary.md`.
 | Kod modułu obrazów | `src/image_gen/` (`scene_director.py`, `prompt_builder.py`, `image_generator.py`, `evaluation.py`, `pipeline.py`, `gallery.py`) |
 | Trening, zbiór, eksperyment | `scripts/train_lora.py`, `scripts/prepare_dataset.py`, `scripts/run_experiments.py` |
 | Zbiór treningowy | `data/training/style/` (`metadata.jsonl`; surowe obrazy w `raw/style`) |
-| Sceny do ewaluacji (12, z opisem referencyjnym) | `data/evaluation/scenes.json` |
+| Sceny do ewaluacji (24, z opisem referencyjnym; wyniki referencyjne dotyczą pierwszych 12) | `data/evaluation/scenes.json` |
 | Wagi LoRA | `outputs/lora/style_r16/best` (najniższy `val_loss`) i `final`; logi `train_log.csv`, `eval_log.csv` |
 | Wyniki eksperymentu | `outputs/experiments/main/`: `summary.md`, `summary.json`, `results.csv`, `consistency.csv`, `specs.json`, `prompts.json`, `comparison_*.png`, `images/` |
 | Obrazy z gry | `outputs/images/` (PNG, `index.jsonl`, `gallery.html` jako samodzielny plik z osadzonymi obrazami) |
@@ -55,10 +55,9 @@ Wymagania: karta NVIDIA z CUDA (testowane na 6 GB VRAM), PyTorch z CUDA, Ollama 
 ## Co jeszcze do zrobienia
 
 **Do pracy zaliczeniowej**
-- Opracowanie z wykresami; wykres krzywych treningu się nie wygenerował (brakowało `matplotlib`), ale dane są w CSV.
-- Ocena ludzka (np. porównanie par obrazów), bo CLIP Score nie mierzy estetyki.
-- Większy zbiór scen (12 to mało) i rozszerzenie `data/lore` (tylko ok. 760 B), po czym powtórzenie eksperymentu.
-- Rozdzielenie wpływu lore i kart postaci w eksperymencie (obecnie jeden wariant „kontekst").
+- Wykresy są gotowe (`python -m scripts.plot_results` zapisuje je do `outputs/figures/`, w tym krzywe treningu LoRA); zostało opisać je w opracowaniu.
+- Ocena ludzka: narzędzie jest gotowe (`scripts/human_eval.py`), ale ankieta nie została jeszcze wypełniona.
+- Powtórzyć eksperyment na 24 scenach z rozbudowanym `data/lore` (ok. 5 KB) i z rozdzieleniem lore i kart postaci: `python -m scripts.run_experiments --out outputs/experiments/main --context-levels ctx noctx lore cards` (wymaga Ollamy i GPU).
 
 **Rozwinięcia odłożone**
 - LoRA dla poszczególnych postaci (spójność wyglądu Arina i Therona).

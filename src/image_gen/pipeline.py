@@ -46,8 +46,12 @@ class IllustrationPipeline:
         self._tokenizer_ready = False
 
     # ------------------------------------------------------------------
-    def on_event(self, message: dict, game_state, events: list[str], lore_context: str = "") -> Path | None:
-        """Wywoływane przez orkiestrator po każdej wiadomości na szynie komunikacyjnej."""
+    def on_event(self, message: dict, game_state, events: list[str], lore_context="") -> Path | None:
+        """
+        Wywoływane przez orkiestrator po każdej wiadomości na szynie komunikacyjnej.
+        `lore_context` może być tekstem albo funkcją bez argumentów, wywoływaną dopiero po tanich filtrach
+        (limit obrazów, odstęp tur), żeby nie wykonywać zbędnych zapytań RAG.
+        """
         if not self.config.enabled or message.get("type") not in ILLUSTRATABLE_TYPES:
             return None
 
@@ -57,6 +61,8 @@ class IllustrationPipeline:
         if self._last_turn is not None and turn - self._last_turn < self.config.min_turn_gap:
             return None
 
+        if callable(lore_context):
+            lore_context = lore_context()
         names = [p.name for p in game_state.players]
         scene = self.director.analyze(events, names, lore_context)
 

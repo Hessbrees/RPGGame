@@ -56,3 +56,36 @@ def test_ignores_subdirectories(tmp_path, monkeypatch):
     make_rag(tmp_path, monkeypatch)
     assert not any("zarchiwizowane" in d for d in stored(tmp_path))
     assert rag.index is not None
+
+
+def test_hybrid_reranker_lets_keywords_outweigh_a_small_semantic_gap():
+    from llama_index.core.schema import NodeWithScore, TextNode
+
+    from src.rags.reranker import Reranker
+
+    nodes = [
+        NodeWithScore(node=TextNode(text="Opis smoka w górach."), score=0.50),
+        NodeWithScore(node=TextNode(text="Thalion to kupiec w Ironhold."), score=0.45),
+        NodeWithScore(node=TextNode(text="Zasady walki."), score=0.20),
+    ]
+    ranked = Reranker(top_k=2).rerank_hybrid("Thalion kupiec", nodes)
+    assert "Thalion" in ranked[0].node.get_content() and len(ranked) == 2
+    assert Reranker().rerank_hybrid("pusto", []) == []
+
+
+def test_query_retrieves_reranks_and_answers(tmp_path, monkeypatch):
+    from llama_index.core.llms import MockLLM
+
+    from src.rags import base_rag
+
+    rag = make_rag(tmp_path, monkeypatch)
+    rag.llm = MockLLM()
+    calls = []
+    original = base_rag.Reranker.rerank_hybrid
+
+    def spy(self, query, nodes, *args, **kwargs):
+        calls.append(len(nodes))
+        return original(self, query, nodes, *args, **kwargs)
+
+    monkeypatch.setattr(base_rag.Reranker, "rerank_hybrid", spy)
+    assert isinstance(rag.query("Co wiadomo o świecie gry?"), str) and calls

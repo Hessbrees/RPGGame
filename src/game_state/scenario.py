@@ -1,0 +1,127 @@
+"""Scenariusze i profile stylu rozgrywki wczytywane z plików w data/."""
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .game_state import GameVibe
+
+SCENARIO_DIR = "./data/scenarios"
+VIBE_PROFILE_FILE = "./data/player_preferences/vibe_profiles.md"
+DEFAULT_SCENARIO = "las_szeptow"
+TEMPLATE_PREFIX = "scenario_template"
+
+SECTION_NAMES = {
+    "miejsce": "location",
+    "wstęp": "intro",
+    "cel": "goal",
+    "spotkania": "encounters",
+    "zakończenia": "endings",
+    "wskazówki dla mistrza gry": "gm_notes",
+}
+ENCOUNTER_LINE = re.compile(r"^[-*]\s*(?P<key>[\wąćęłńóśźż]+)\s*(?:[x×]\s*(?P<count>\d+))?\s*$", re.IGNORECASE)
+
+
+@dataclass
+class VibeSettings:
+    """Parametry mechaniczne stylu rozgrywki."""
+
+    start_difficulty: float
+    min_enemies: int
+    max_enemies: int
+
+
+VIBE_SETTINGS: dict[GameVibe, VibeSettings] = {
+    GameVibe.CALM: VibeSettings(0.7, 1, 1),
+    GameVibe.BALANCED: VibeSettings(1.0, 1, 2),
+    GameVibe.HARD: VibeSettings(1.5, 2, 3),
+    GameVibe.CHAOTIC: VibeSettings(1.0, 1, 3),
+}
+
+
+@dataclass
+class Scenario:
+    slug: str
+    name: str
+    location: str = ""
+    intro: str = ""
+    goal: str = ""
+    encounters: list[tuple[str, int]] = field(default_factory=list)  # (klucz wroga, liczba)
+    endings: str = ""
+    gm_notes: str = ""   # wiedza tylko dla Mistrza Gry (trafia do hidden_info)
+
+
+DEFAULT_SCENARIO_FALLBACK = Scenario(
+    slug=DEFAULT_SCENARIO,
+    name="Las Szeptów",
+    location="Las Szeptów",
+    intro="Początek przygody w Lesie Szeptów",
+    goal="Przetrwać w lesie i odkryć źródło szeptów.",
+    encounters=[("goblin", 2), ("wilk", 1)],
+)
+
+
+def list_scenarios(directory: str = SCENARIO_DIR) -> list[str]:
+    """Slugi dostępnych scenariuszy (bez szablonu)."""
+    path = Path(directory)
+    if not path.is_dir():
+        return []
+    return sorted(f.stem for f in path.glob("*.md") if not f.stem.startswith(TEMPLATE_PREFIX))
+
+
+def parse_scenario(slug: str, text: str) -> Scenario:
+    scenario = Scenario(slug=slug, name=slug.replace("_", " ").title())
+    title = re.search(r"^#\s+(.+)$", text, re.MULTILINE)
+    if title:
+        scenario.name = title.group(1).strip()
+
+    current: str | None = None
+    buffers: dict[str, list[str]] = {}
+    for line in text.splitlines():
+        heading = re.match(r"^##\s+(.+?)\s*$", line)
+        if heading:
+            current = SECTION_NAMES.get(heading.group(1).strip().lower())
+            if current:
+                buffers[current] = []
+        elif current:
+            buffers[current].append(line)
+
+    for key, lines in buffers.items():
+        body = "\n".join(lines).strip()
+        if key == "encounters":
+            for line in lines:
+                match = ENCOUNTER_LINE.match(line.strip())
+                if match:
+                    scenario.encounters.append((match["key"].lower(), int(match["count"] or 1)))
+        else:
+            setattr(scenario, key, body)
+    return scenario
+
+
+def load_scenario(name: str | None = None, directory: str = SCENARIO_DIR) -> Scenario:
+    """Wczytuje scenariusz po slugu (nazwie pliku bez .md). Bez nazwy używa domyślnego."""
+    slug = (name or DEFAULT_SCENARIO).strip().lower()
+    path = Path(directory) / f"{slug}.md"
+    if not path.is_file():
+        if slug == DEFAULT_SCENARIO:
+            return DEFAULT_SCENARIO_FALLBACK
+        available = ", ".join(list_scenarios(directory)) or "brak"
+        raise ValueError(f"Nieznany scenariusz '{name}'. Dostępne: {available}")
+    return parse_scenario(slug, path.read_text(encoding="utf-8"))
+
+
+def load_vibe_profile(vibe: GameVibe | str, path: str = VIBE_PROFILE_FILE) -> str:
+    """Opis stylu rozgrywki (lista cech) z data/player_preferences; pusty, gdy brak pliku lub sekcji."""
+    file = Path(path)
+    if not file.is_file():
+        return ""
+    vibe_value = vibe.value if isinstance(vibe, GameVibe) else str(vibe)
+    lines: list[str] = []
+    capture = False
+    for line in file.read_text(encoding="utf-8").splitlines():
+        heading = re.match(r"^###\s+(.+?)\s*(?:\(.*\))?\s*$", line)
+        if heading:
+            capture = heading.group(1).strip().lower() == vibe_value.lower()
+            continue
+        if capture and line.strip().startswith("-"):
+            lines.append(line.strip().lstrip("- ").strip())
+    return "; ".join(lines)

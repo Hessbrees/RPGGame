@@ -2,11 +2,19 @@ import hashlib
 import json
 import os
 from pathlib import Path
+
+# Telemetria ChromaDB uruchamia wątki sieciowe, które mogą blokować zakończenie procesu przy braku sieci.
+os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
+
 import chromadb
-from llama_index.core import VectorStoreIndex, SimpleDirectoryReader, StorageContext
+from llama_index.core import VectorStoreIndex, SimpleDirectoryReader, StorageContext, get_response_synthesizer
 from llama_index.vector_stores.chroma import ChromaVectorStore
 
+from .reranker import Reranker
+
 FINGERPRINT_FILE = "rag_fingerprints.json"
+RETRIEVE_K = 6   # tyle fragmentów pobiera wyszukiwanie wektorowe, reranker zostawia najlepsze z nich
+RERANK_TOP_K = 3
 
 
 class BaseRAG:
@@ -68,6 +76,8 @@ class BaseRAG:
         return index
 
     def query(self, question: str) -> str:
-        engine = self.index.as_query_engine(llm=self.llm)
-        response = engine.query(question)
+        """Wyszukuje fragmenty, rerankuje je (semantyka + słowa kluczowe) i odpowiada na ich podstawie."""
+        nodes = self.index.as_retriever(similarity_top_k=RETRIEVE_K).retrieve(question)
+        nodes = Reranker(top_k=RERANK_TOP_K).rerank_hybrid(question, nodes)
+        response = get_response_synthesizer(llm=self.llm).synthesize(question, nodes)
         return str(response)

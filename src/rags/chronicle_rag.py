@@ -42,6 +42,18 @@ class ChronicleRAG(BaseRAG):
             return 0
         return len(json.loads(journal_path.read_text(encoding="utf-8")))
 
+    def latest_summary(self) -> str:
+        """Ostatnie streszczenie z kompresji dziennika (puste, jeśli dziennik nie był jeszcze kompresowany)."""
+        journal_path = Path(self.JOURNAL_FILE)
+        if not journal_path.exists():
+            return ""
+        entries = json.loads(journal_path.read_text(encoding="utf-8"))
+        prefix = "[PODSUMOWANIE] "
+        for entry in entries:
+            if isinstance(entry, str) and entry.startswith(prefix):
+                return entry[len(prefix):]
+        return ""
+
     def add_entry(self, entry: str) -> None:
         """Zapisuje nowe zdarzenie do dziennika rozgrywki."""
         journal_path = Path(self.JOURNAL_FILE)

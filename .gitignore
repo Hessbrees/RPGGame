@@ -7,3 +7,6 @@ build/
 .env
 chroma_db/
 *.log
+doc/wymagania pracy dyplomowej.pdf
+doc/PracaMagisterska_MarceliLenart.docx
+doc/ProjektDyplomowy_MarceliLenart.docx
