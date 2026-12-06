@@ -3,7 +3,6 @@ import faulthandler
 import os
 import sys
 import webbrowser
-from pathlib import Path
 from dotenv import load_dotenv
 from llama_index.llms.ollama import Ollama
 from llama_index.embeddings.ollama import OllamaEmbedding
@@ -11,6 +10,7 @@ from src.orchestrator import GameOrchestrator
 from src.game_state.game_state import GameVibe
 from src.game_state.scenario import DEFAULT_SCENARIO, list_scenarios
 from src.image_gen import ImageGenConfig
+from src.session import GameConsole, SessionLog, SessionRecorder
 
 load_dotenv()
 
@@ -27,8 +27,12 @@ def parse_args():
     parser.add_argument("--lora", action="append", default=None,
                         help="Ścieżka do wag LoRA (można podać wielokrotnie)")
     parser.add_argument("--turns", type=int, default=10, help="Maksymalna liczba tur")
+    parser.add_argument("--no-open", action="store_true",
+                        help="Nie otwieraj raportu sesji w przeglądarce po zakończeniu gry")
     parser.add_argument("--open-gallery", action="store_true",
-                        help="Po sesji otwórz galerię ilustracji w domyślnej przeglądarce")
+                        help="(przestarzałe) raport sesji z ilustracjami otwiera się domyślnie")
+    parser.add_argument("--plain", action="store_true",
+                        help="Zwykły tekst w terminalu zamiast kolorowych paneli")
     parser.add_argument("--gm-model", default=None, help="Model Ollama dla Mistrza Gry (domyślnie OLLAMA_MODEL)")
     parser.add_argument("--player-model", nargs="+", default=None,
                         help="Model(e) Ollama dla graczy: jeden dla wszystkich albo po jednym na gracza (Arin Theron)")
@@ -56,9 +60,6 @@ def main():
     if args.list_scenarios:
         print("\n".join(list_scenarios()))
         return
-    print("=== RPGGame - AI vs AI Game Engine ===\n")
-    print(f"🎭 {args.players} Graczy AI + Mistrz Gry")
-    print("🤖 Arin (złodziej)" + (" + Theron (wojownik)" if args.players > 1 else "") + "\n")
 
     def make_llm(model: str) -> Ollama:
         return Ollama(model=model, base_url=OLLAMA_BASE_URL, request_timeout=300.0)
@@ -82,6 +83,14 @@ def main():
     used_models = [args.gm_model, *(args.player_model or [])]
     image_config.ollama_extra_models = [m for m in dict.fromkeys(used_models) if m and m != OLLAMA_MODEL]
 
+    # Każda sesja ma własny folder w outputs/sessions/: zdarzenia, raport HTML i ilustracje.
+    recorder = SessionRecorder(name=args.scenario, meta={"models": {
+        "gm": args.gm_model or OLLAMA_MODEL,
+        "players": args.player_model or [OLLAMA_MODEL],
+    }})
+    image_config.output_dir = str(recorder.images_dir)
+    log = SessionLog(GameConsole(fancy=False if args.plain else None), recorder)
+
     orchestrator = GameOrchestrator(
         llm=llm, 
         embed_model=embed_model, 
@@ -93,33 +102,33 @@ def main():
         player_llms=player_llms,
         new_session=not args.keep_journal,
         seed=args.seed,
+        log=log,
     )
 
-    # GM rozpoczyna przygodę
-    print("\n" + "="*60)
-    print(f"Scenariusz: {orchestrator.scenario.name} | styl: {args.vibe}")
-    intro = orchestrator.start_adventure()
-    print(f"GM: {intro}")
-    print("="*60 + "\n")
-
-    orchestrator.run_session(max_turns=args.turns)
-
-    # Zakończenie
-    print("\n" + "="*60)
-    print("Koniec gry!")
-    print(orchestrator.get_ending())
-    print("="*60)
-
-    gallery = None
+    status = "interrupted"
+    finished = False
     try:
-        gallery = orchestrator.finish_illustrations()
-    except Exception as exc:  # np. brak PyTorch w tym środowisku - nie psujemy zakończenia gry
-        print(f"\nNie udało się wygenerować ilustracji: {exc!r}")
-        print("Uruchom grę w środowisku z PyTorch (np. .venv) albo użyj --illustrate off.")
-    if gallery:
-        print(f"\nGaleria ilustracji: {gallery}")
-        if args.open_gallery:
-            webbrowser.open(Path(gallery).resolve().as_uri())
+        orchestrator.start_adventure()
+        status = orchestrator.run_session(max_turns=args.turns)
+        log.emit("ending", orchestrator.get_ending(), turn=orchestrator.game_state.current_turn, outcome=status)
+        pending = len(orchestrator.illustrator.queue) if orchestrator.illustrator else 0
+        if pending:
+            # Tylko w terminalu - w raporcie zamiast komunikatu będą same ilustracje.
+            log.console.show({"type": "system", "text": f"Generuję ilustracje do raportu ({pending})…"})
+        try:
+            orchestrator.finish_illustrations()
+        except Exception as exc:  # np. brak PyTorch w tym środowisku - nie psujemy zakończenia gry
+            print(f"\nNie udało się wygenerować ilustracji: {exc!r}")
+            print("Uruchom grę w środowisku z PyTorch (np. .venv) albo użyj --illustrate off.")
+        finished = True
+    finally:
+        # Raport powstaje także po przerwaniu gry (Ctrl+C) albo błędzie.
+        report = log.finish(status)
+        print(f"\nRaport sesji:    {report.resolve().as_uri()}")
+        print(f"Wszystkie sesje: {recorder.index_path.resolve().as_uri()}")
+        print("W przeglądarce:  python -m src.session   (spis sesji: python -m src.session --all)")
+    if finished and not args.no_open:
+        webbrowser.open(report.resolve().as_uri())
 
     if args.debug_hang:
         # Jeśli proces nie zakończy się w tym czasie, stosy wszystkich wątków trafią na stderr (diagnoza zawieszeń).

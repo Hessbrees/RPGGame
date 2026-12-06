@@ -1,0 +1,195 @@
+{
+  "completed": 1.0,
+  "victory": 0.0,
+  "defeat": 0.0,
+  "outcome": "limit",
+  "turns": 12,
+  "contradiction": 0.0,
+  "intent_failures": 0.0,
+  "arbiter_failures": 0.0,
+  "state_dumps": 0.0,
+  "pvp_attempts": 0.0,
+  "invalid_items": 0.0,
+  "english_gm": 0.0,
+  "english_players": 0.0,
+  "repeated_sentences": 0.08960573476702509,
+  "invented_rolls_gm": 0.0,
+  "invented_rolls_players": 0.0,
+  "gm_latency_s": 9.632971844441878,
+  "game_minutes": 22.557809779998692,
+  "gm_calls": 63,
+  "player_calls": 27,
+  "mechanics": {
+    "rounds": 9,
+    "player_actions": 17,
+    "attacks": 4,
+    "hits": 4,
+    "enemy_attacks": 14,
+    "enemy_hits": 7,
+    "pvp_blocked": 0,
+    "invalid_item_uses": 0,
+    "encounters_started": 2,
+    "encounters_won": 1,
+    "enemies_defeated": 2,
+    "difficulty_history": [
+      1.0
+    ]
+  },
+  "actions": [
+    {
+      "turn": 2,
+      "player": "Arin",
+      "action": "Zaczynam się podejrzewać, że wrogowie są zbyt blisko, aby mogli mnie napastować. Czasem lepiej jest mieć jakąś przewagę, a Goblina 1 i 2 nie wyglądają na zbyt groźne. Widzę, że Theron stoi obok mnie, ale nie mam zamiaru go atakować. Moja sztylet jest gotowa do użycia, ale nie chcę być pierwszym, który atakuje. Chcę zobaczyć, co Goblina 1 zdecyduje się zrobić. AKCJA: Używam pochodni, aby móc lepiej zobaczyć otoczenie.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, twój wybór wydaje się rozsądny. Wytężywszy wzrok pod światłem pochodni, zauważasz, że wrogi pozostają nieruchome, nie wyglądając na zdanie się na ciebie. Widzisz w ich oczach błysk podejrzenia, ale nie ruchu, który mógłby wskazać, że gotują się do ataku. Sztywnie stoisz obok Therona, obserwując sytuację, gotów do reakcji. Wcisnęły ciemności między wami a wrogiem zaczynają się powoli rozjaśniać, co pozwala na lepsze zrozumienie sytuacji."
+    },
+    {
+      "turn": 2,
+      "player": "Theron",
+      "action": "Zaczynam analizować sytuację. Widzę, że wrogowie nie wyglądają na zbyt agresywni, ale nie mogę wykluczyć, że mogą toczyć się w swoim tle. Uwielbiam honor i nie mogę pozwolić, aby wrogowie mnie zaatakowali. Moja sztuka wojenna jest gotowa, a moje ciało jest w pełni zdrowe. AKCJA: Używam pochodni, aby móc lepiej zobaczyć otoczenie i wykryć, czy wrogowie mają jakąś przewagę. Chcę wiedzieć, czy są one w stanie ataku, albo czy mają jakąś inny plan.",
+      "kind": "check",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, podnieść pochodnie, dając ich światłu na dźwięki, które słyszał w tle. Ściany kamieniowego labiryntu, zanurzone w cieniu, teraz rozgrywają się w barwach ognia. Goblini, nieoczekiwanie, nie są w pełni w gotowości do ataku. Zamiast tego, odważnie podchodzą do nieznanych szelestów, jakby czuli zagrożenie. Twój pochodnia otacza Theron w blasku ciepłym i oświetlonym, co pozwala mu dostrzec dalsze, ukryte szczegóły. Goblini, odkrywając źródło tych dźwięków, zaczynają podejrzliwie obserwować, nie odwzajemniając zbyt agresywnie. Jest chwila, gdy możesz wykorzystać swoją obserwacyjność i ostrożność, by zrozumieć, co to za zagrożenie, które zainteresowało ich tak bardzo."
+    },
+    {
+      "turn": 3,
+      "player": "Arin",
+      "action": "Wypatruję otoczenia, starając się zrozumieć, co to za zagrożenie, które zainteresowało goblinów. Widzę, że Goblinski 1 jest bardziej podejrzliwy niż Goblinski 2, który zniknął z pola walki. Theron, z którego pochodnią, wygląda na tym, co szukał jakiegoś tropu. Widzę, że jest chwila, w której mogę skorzystać z swojej obserwacyjności i ostrożności, by zrozumieć, co to za zagrożenie.\n\nAKCJA: Użyj przedmiotu z ekwipunku.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin czuje się na moment lepiej, gdy podlewając sobie ciało mikstrą leczenia, czuje jak energia powraca do jej ciał. Twarz goblina 1 zwraca się ku niej z niepokojem, jakby wyczuł jakąś zagrożenie. Goblinski 2 nadal jest gdzieś niedaleko, ale teraz ukryty w cieniu, jakby oczekując na właściwy moment. Atmosfera staje się jeszcze gęstsza, pełne napięcia, jakby cienie same się poruszały, szepcząc sekrety zagubionego strażnika. Arin zrozumia, że musi być ostrożna, a nie tylko z goblinami, ale także z tajemnicą, która czerpie z korzeni starożytnego drzewa."
+    },
+    {
+      "turn": 3,
+      "player": "Theron",
+      "action": "Wychodzę z podejrzeń, że coś nie tak w tym otoczeniu. Zaczynam się nieco bardziej obserwować i patrzeć na Goblina 1. Czasami, kiedy się czujesz niepewnie, lepiej jest się przygotować. AKCJA: Użyj przedmiotu z ekwipunku - wyjmuje z rękawa mikstrę leczenia i rozpyla ją wokół siebie, aby czuć się lepiej i być gotów do reakcji na ewentualne zagrożenie.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, po odczuaceniu niepokoju, wydobywa z rękawa mikstrę leczenia i rozpyla ją wokół siebie. Z lekkim szumem i błyskiem, mikstura działa błyskawicznie, przywracając Theronowi pewność siebie i czucie siły. Goblin 1 zauważa niepokojące ruchy Theron i zaczyna się nieco bardziej obserwować, przygotowując się na wszelkie zagrożenia. Wiatr ponownie zaczyna syczeć niewyraźnie, jakby przekazywane były szepty z ukrytego kamienia w najstarszym drzewie."
+    },
+    {
+      "turn": 4,
+      "player": "Arin",
+      "action": "Sytuacja jest niepewna. Wszystko wokół mnie wygląda podejrzanie. Widzę Goblina 1, który mnie strzeże, a Theron, mojego sojusznika, próbuje chronić mnie przed nim. Ból w ramienu po strzałce Goblina 1 jest ostry. Muszę się cofnąć i sprawdzić, czy Theron jest gotów pomóc mi w tej sytuacji.\n\nAKCJA: Użyj przedmiotu z ekwipunku - wyjmuje z rękawa prowiant i rozgląda się, czy Theron potrzebuje pomocy.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin ostrożnie wyjmie prowiant z rękawa, jego palce lekko drgają z niepokoju. Spogląda przez ramię na Theron, który nadal stoi nieruchomo, twarz zamarznięta w niemym obserwacji. Goblin 1 nadal nie odwraca głowy, jego oczy skupione są na Arin. Na szczęście prowiant działał jak trakt, przynajmniej na chwilę. Arin zaczyna się zastanawiać, czy Theron będzie w stanie zauważyć sytuację i przyjść mu do pomocy, nim Goblina 1 zwróci uwagę na jego niedbałość. W mroku lasu cichy szept pojawia się ponownie, spowodowany przez niewidzialne drzewo, które stało się siedzibą duchów. Arin czuje, jak jego włosy zacząwszy trącić dreszczyk niepokoju."
+    },
+    {
+      "turn": 4,
+      "player": "Theron",
+      "action": "Siedzę nieporuszony, obserwując sytuację. Moja uwaga skupiona jest na Arinie i jego wypadku. Czasami trudno mi zidentyfikować wrogów, ale w tej sytuacji jest to jasne. Goblin 1 strzeże Arina, a ja stoję między nim a tym wrogiem. Moje szturmowe zdrowie i miecz długi to moje broń. AKCJA: Używam prowiantu, aby pomóc Arinowi.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, zwracając się do Arina, ujmuje mu delikatnie ramię i zdejmuje od niego połówka prowiantu. Arin zda sobie sprawę, że Theron próbuje mu pomóc. Usiadź odrobinę bliżej, podnosząc się łokciem. Wzdychając z ulgą, Arin zauważa, że jego zimne dłoń zaczyna się ciepłzyć. Goblin 1 nadal nie odrywa od Arina wzroku, mimo że Theron jest teraz między nim a twoim towarzyszem. Goblin 2 natomiast nadal trzyma się na dystans, czekając, aż sytuacja postawisz się na nowy poziom."
+    },
+    {
+      "turn": 5,
+      "player": "Arin",
+      "action": "Siedzę tutaj, w tych strasznych okolicznościach, i nie wiem, co mi grozi. Moja uwaga skupiona jest na wypadku, ale Theron próbuje mi pomóc. Widzę, że jego ręka jest gotowa do walki, a jego oczy są skupione na mnie. Czasem trudno mi zidentyfikować wrogów, ale w tej sytuacji jest to jasne. Goblin 1 strzeże mnie, a ja stoję między nim a tym wrogiem. Moje szturmowe zdrowie i miecz długi to moje broń.\n\nAKCJA: Użyj przedmiotu z ekwipunku.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, chłopcze, w takiej sytuacji trzeba zachować zimną krew. Uzdrawiające moc twojego sztyletu może być pomocna, ale musisz się z nim ostrożnie zaoferować. Widzę, jak Theron czeka, że postępujesz. Co decydujesz się zrobić? Czy chcesz wyciągnąć sztylet i pokazać go goblinowi, czy raczej skorzystać z pochodni, aby się lepiej widzieć?"
+    },
+    {
+      "turn": 5,
+      "player": "Theron",
+      "action": "Pojawiam się wśród chaosu, widząc Arina w niebezpiecznej sytuacji. Mój wojownik, Theron, nie może pozwolić, by ktoś mu zagrażał. Widzę, że Goblin 1 strzeże Arina, a drugi atakuje nas. Moja ręka trzyma miecz długi, gotowy do walki.\n\nAKCJA: Użyj przedmiotu z ekwipunku - Pochodnia. Chcę zacisnąć na niej i sprawić, by Arin mógł lepiej widzieć, a także bym sam mógł lepiej ocenić sytuację na polu walki.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, zaciskając się na pochodni, chwyta ją mocno w dłoni. Słabe światło, które się wyrzuca, zrywa na chwilę ciemność z natarciem gościnnej noce. Arin zwraca się w kierunku świetliska, widząc teraz, co się dzieje. Goblin 1 odwraca się nieoczekiwanie i patrzy na Theron, zmieniając cel swojego ataku. Goblin 2 jednak kontynuuje atak na Arina, szarpiąc się w jego kierunku. Theron musi szybko ocenić sytuację i zdecydować, jak postąpić, aby pomóc swojemu towarzyszowi."
+    },
+    {
+      "turn": 6,
+      "player": "Arin",
+      "action": "Szybko patrzę wokół, starając się zrozumieć sytuację. Patrzę na Theron, widząc, że chwytł się pochodni. Patrzę na Goblina 1, który odwrócił się w moją stronę. Goblin 2 nadal atakuje mnie, szarpiąc się w moją stronę. Czas na akcję.\n\nAKCJA: Użyj przedmiotu z ekwipunku - Pochodnia. Chcę zacisnąć na niej i sprawić, by Theron mógł lepiej widzieć, a także bym sam mógł lepiej ocenić sytuację na polu walki.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, zaciskając pochodnię, widzisz lepszą sytuację. Światło oświetla ciało Theron i twarze gobli. Goblin 1 patrzy na ciebie z zainteresowaniem, podczas gdy Goblin 2 nadal atakuje ciebie i Theron. Sytuacja nie jest bezpieczna, ale lepszy widok daje ci szansę na lepsze podejście. Goblin 1 zauważa twój gest i zaczyna podejrzliwie obserwować Theron."
+    },
+    {
+      "turn": 6,
+      "player": "Theron",
+      "action": "Rozglądam się wokół, aby zrozumieć sytuację i zacisnąć na pochodni. Teraz widzę lepiej, co się dzieje. Goblin 1 patrzy na mnie podejrzliwie, ale nie atakuje. Goblin 2 nadal szarpa się z Arinem. Widzę, że Arin jest w niebezpiecznej sytuacji, ale Theron jest w stanie pomocy.\n\nAKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron, zaskoczony sukcesem swojego ataku, widzi, jak ciało goblinia 2 opada na ziemię. Goblin 1, dotychczasowego obserwatora, teraz zaczyna się wyrządywać na Theronie, wykorzystując szansę. Theron, wciąż starając się pomóc Arinowi, musi skupić się na przetrwaniu. Goblin 1, z jego ostrożnością, zaczyna szarpać się z Theronem, próbując uniknąć jego miecza. W tej chwili Arin i goblin 2 są już tylko wspomnieniem, a Theron musi skupić się na przeżyciu."
+    },
+    {
+      "turn": 7,
+      "player": "Arin",
+      "action": "Szybko patrzę wokół, analizując sytuację. Widzę, że Theron próbuje pomóc, a Arin jest w niebezpiecznej sytuacji. Goblin 1 atakuje Theron, a goblin 2 kontynuował atak na mnie. Zaczynam myśleć o swoim ekwipunku i szukam możliwości użycia. Moja pochodnia straciłam, ale mam sztylet, który mogę wykorzystać.\n\nAKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin zdecydowanie uniósł sztylet, po czym szybko i precyzyjnie rzucił się do ataku. Goblina 1, zorientowawszy się zbyt późno, próbował uniknąć uderzenia, ale jego próba była nieefektywna. Sztylet przeszedł przez jego skórę, wnikając głębiej i spowodowując krwawe runy na jego ciele. Goblin wydał z siebie zgrzytliwy jęk, próbując się uciec, ale Arin nie daje mu spokoju, stawiając się mu twarzą w twarz. Goblin zaczął cofać się, starając się utrzymać równowagę, ale jego siła jest ograniczona. Arin czuje, że goblin zaczyna się uspokajać, pozwalając na kilka chwil wytchnienia."
+    },
+    {
+      "turn": 7,
+      "player": "Theron",
+      "action": "Pierwszy ruch, który wykonuję, to obrona. Mnie nie atakują, ale Theron, mojego sojusznika, walczy z goblinem 1. Czas na mnie wrócić do walki. AKCJA: Obroniam się.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron zwraca się z ostrożnością do goblina 1, który się obraca i zauważa twoją pozycję. Goblin odchyla się w bok, unikając twojego sztyletu, ale widzi w twoim odbirze niebezpieczeństwo. Nie podjął jeszcze decyzji, czy atakować, a tymczasem Theron wykorzystuje chwilę ciszy, by szybko zacząć rozmowę z nim, starając się zagłuszyć swoje podejrzenia. Goblin, czuł, że jest zagrożony, lecz nie był pewien, czy tak naprawdę. Twarz goblina napełniają niepokój i niepewność."
+    },
+    {
+      "turn": 8,
+      "player": "Arin",
+      "action": "Widać, że sytuacja staje się coraz bardziej niepewna. Theron próbuje rozmawiać z goblinem, ale ja widzę, że wrogowie nadal szacują nasze zagrożenie. Moje obrażenia są coraz poważniejsze, a sztylet nie jest w stanie wykonać ataku tak skutecznego, jakby chcieć. Moja pierwsza myśl to ucieknie, ale wiedząc, że Theron jest mój sojusznik, nie chcę go opuszczać w tej sytuacji.\n\nAKCJA: Użyję przedmiotu z ekwipunku.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, widząc, że sytuacja staje się coraz bardziej niepewna, zdecydowana jest wykorzystać swój nieznany przedmiot z ekwipunku. Znajdujesz w niej ciekawą, choć niezwykłą szpicrację, która w chwili krytycznej może okazać się nieocenioną pomocniczą. Zdajesz sobie sprawę, że ta szpicracja może nie tylko podnieść twojej obrony, ale także wzmocnić twoje refleksy, czyniąc twoje ruchy szybciej i bardziej elastyczne. Decydencyjnie wyciągasz rękę i rozkładasz szpicrację na swoim ciele, czując, jak energia fluktuje w tkaninie twoich ubrań."
+    },
+    {
+      "turn": 8,
+      "player": "Theron",
+      "action": "Widzę, że Arin jest w niełasce, a jego obrażenia są coraz poważniejsze. Czasem, aby pomóc mu, postanawiam wykorzystać swój miecz długi i zaatakować Goblina 1. Chcę, aby ten wrog wycofał się i zaprzepaścił Arinowi czas, aby się odzyskał. AKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron szybko i zdecydowanie wtrąca się do walki, jego miecz dźgnie w Goblina 1 z pełną siłą. Goblin padает на землю, его тело подрагивает от удара. Arin z trudem oddycha, ale zerkając na Theron'a, widzi jak jego przyjaciel zdołał zasłonić mu drogę wrogowi. Goblin 1 wycofał się, pozwalając Arinowi na moment odpoczynku."
+    },
+    {
+      "turn": 9,
+      "player": "Arin",
+      "action": "Słysząc, że Theron zaatakował Goblina 1, spojrzałem na niego z nieufnością. Moje obrażenia są poważne, a Theron próbuje pomóc, ale czy rzeczywiście mu ufam? Głównie myślę o swoim własnym losie. Moje oczy skupiają się na Goblina 2, który teraz atakuje mnie. Czas na działanie.\n\nAKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, zdecydowanie atakując goblinia, zdołał uniknąć jego strzały. Goblin 2 padł na ziemię, jego ciało zgięte pod ciężarem rany. W tej chwili, Theron zaczyna się odzywać, chce zasugerować Arinowi, aby zaczął leczyć swoje obrażenia, ale Arin zwraca się wprost do niego z podejrzliwością. Słowa Theron'a smaczną się na ustach Arina jak kwaśny śliwowy sok. Arin zaczyna przewracać swoje kieszenie, szukając jakichkolwiek drogich materiałów, które mógłby od nich skorzystać. Wpatrując się w ciało goblinia, Arin zauważa mały, złocone przedmiot, który goblin z pewnością zabrał z siebie przed atakiem."
+    },
+    {
+      "turn": 11,
+      "player": "Arin",
+      "action": "Zaczynam szybko szukać w swoich kieszeniach, aby znaleźć coś, co mogłoby mi pomóc w leczeniu obrażeń. Wyciągnąłem z nich mały zbiornik z wodą, którym mogę się nawodnić. Podniosłem go i zacząłem szukać w nim jakiegoś lekarstwa. Widać, że Theron próbuje mnie uspokoić, ale ja nie ufam jego słowom. Teraz muszę stwierdzić, czy jest on prawdziwym sojusznikiem.\n\nAKCJA: Użyję przedmiotu z ekwipunku.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin ostrożnie rozglądając się wokół, zaciska się na małym zbiorniku z wodą. Spogląda na Therona, ale jego oczy nie pozostawiają miejsca na iluzje. „Będziesz chciał wiedzieć, jak to rozegrałem”, szeptuje pod nosem, unikając jego wzroku. Wyciąga rękę, jakby szukał czegoś konkretnego, i znów wyczuwa niewyraźne przeczucie, że jego kieszenie kryją coś więcej niż wydaje się na pierwszy rzut oka. Wilk w dole zaczyna ziewać, zaskoczony taką nieoczekiwaną czynnością. Arin odgrywa swoją rolę, nie pozwalając sobie na chwilę zniechęcenia."
+    },
+    {
+      "turn": 11,
+      "player": "Theron",
+      "action": "Ja Theron, wojownik. Widzę, że sytuacja jest poważna. Arin jest obrażony, a wrogowie są nadal agresywni. Widzę, że Wilk w dole zaczyna się coraz bardziej niepokoić. Muszę działać, aby zapobiec dalszym obrażeniom Arina i zmusić wrogów do odejścia.\n\nAKCJA: Użyj przedmiotu z ekwipunku.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, wojownik, rozważył swoje możliwości. Wyjął z torby nieznany przedmiot, który wydawał się być małym, błyszczącym kamieniem. Wilk, notując niepokojące zachowanie Theron, odwzajemnił jego niepokój. W milczeniu zaczął się odwracać, szukając bezpiecznego miejsca, by uciec. Theron zauważył, że Wilk zaczął się odrywać, a jego sylwetka zaniknęła w dobiegających z lasu mrokach."
+    }
+  ],
+  "condition": "qwen2.5:7b/llama3",
+  "seed": 101
+}

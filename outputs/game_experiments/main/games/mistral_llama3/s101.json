@@ -1,0 +1,186 @@
+{
+  "completed": 1.0,
+  "victory": 0.0,
+  "defeat": 0.0,
+  "outcome": "limit",
+  "turns": 12,
+  "contradiction": 0.5,
+  "intent_failures": 0.0,
+  "arbiter_failures": 0.0,
+  "state_dumps": 0.0,
+  "pvp_attempts": 0.0,
+  "invalid_items": 0.0,
+  "english_gm": 0.0,
+  "english_players": 0.0,
+  "repeated_sentences": 0.09032258064516129,
+  "invented_rolls_gm": 0.0,
+  "invented_rolls_players": 0.0,
+  "gm_latency_s": 16.416556877975935,
+  "game_minutes": 31.171842128333324,
+  "gm_calls": 59,
+  "player_calls": 30,
+  "mechanics": {
+    "rounds": 8,
+    "player_actions": 16,
+    "attacks": 4,
+    "hits": 2,
+    "enemy_attacks": 13,
+    "enemy_hits": 8,
+    "pvp_blocked": 0,
+    "invalid_item_uses": 0,
+    "encounters_started": 2,
+    "encounters_won": 0,
+    "enemies_defeated": 1,
+    "difficulty_history": [
+      1.0
+    ]
+  },
+  "actions": [
+    {
+      "turn": 3,
+      "player": "Arin",
+      "action": "Patrzę na wrogów, myśląc, że najlepiej będzie, jeśli ich nie atakuję, ale zacznę się chronić. Może Theron pomoże, jeśli się nie uda. AKCJA: Obronę.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, zdecyduj się na obronę. Wrogowie zauważają twoją postawę i zaczynają skrzywać ku innym celom. Zauważasz, że pochyły się głowy wokół, jako byś stał się niewidzialny dla ich zainteresowań. Nieco dziwnie się czuje, ale twoja postawa przyniosła większą bezpieczeństwo. Aby cieszyć się z tego sukcesu, musisz znaleźć nowy sposób na rozwiązanie problemu, bo wrogowie będą wracać."
+    },
+    {
+      "turn": 3,
+      "player": "Theron",
+      "action": "Wychodzę z swojego ukrycia i szukam wrogów oczami. Goblini nie zwracają na mnie uwagi, więc mogę bezpiecznie podejść. Zerkuję na miecz długi, aby sprawdzić, czy wszystko jest w porządku. AKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron zadaje Goblinowi 1 ciężki cios, lecz ten ostatni nie podlega łatwej klęskom i nie chce się poddać tak szybko. Goblin wychodzi na odsiecz i kontratakuje Theronowi, zadając mu kilka obrażeń. W tej sytuacji Theron musi użyć wszystkich swych sił, aby odbić cios i uniknąć większych obrażeń. Dlatego zdecydowałbym się na użycie mikstury leczenia, aby zniechęcić gołębiej włóczni do ataku i dodać sobie małą ilość punktów zdrowia. Widząc, że Theron jest w kłopotach, pozostały goblin nie zdecydował się jeszcze na atak, lecz oczekuje, czy Theron zostanie szybko wyeliminowany, aby można było go zabić i zdobyć jego zabytkowy miecz. Ale Theron jest wojownikiem i wiedzie się na polu walki. Zdecydowałbym się na użycie prowiantu, aby ożywić się i odzyskać siłę, a następnie zaatakować goblina zdecydowanie."
+    },
+    {
+      "turn": 4,
+      "player": "Arin",
+      "action": "Biegle patrzę na sytuację i widzę, że Theron jest w trudnej sytuacji. Widzę także, że goblini nie są jeszcze gotowi do ataku, chociaż jeden z nich jest gotów uderzyć. Muszę szybko reagować, by pomóc Theronowi i uniknąć obrażeń.\n\nZaczynam analizować sytuację i widzę, że Theron jest w niełasce, ale jego sztylet jest wciąż w ręce. Gdyby tylko pomógł mu wyprowadzić atak... AKCJA: Użyj prowiantu, aby ożywić się i odzyskać siłę.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, dostrzegając trudną sytuację Theron'a, szybko rozumie, że musi pomóc swojemu towarzyszowi. Przygotowuje się do działania, a jednocześnie używa swojego prowiantu, by odzyskać siłę. Zwykłe odżywienie wyrzuca z rąk, ale Arinowi to trzeba. Wynika to z wymogów jego zawodu, a także z przywiązania do Theron'a, który już wielokrotnie ratował życie złodziejowi. Niecałe pół godziny po podjęciu drogi, grupa znajduje się na brzegu rzeki, wokół nich natomiast coraz więcej goblinów. Widzę, że Arinowi teraz trzeba wybrać między bezpieczeństwem a przyjaźnią."
+    },
+    {
+      "turn": 4,
+      "player": "Theron",
+      "action": "Zaczynam analizować sytuację i widzę, że Theron jest w niełasce, ale jego sztylet jest wciąż w ręce. Gdyby tylko pomógł mu wyprowadzić atak... AKCJA: Użyj prowiantu, aby ożywić się i odzyskać siłę.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, używając prowiantu, odzyskuje siłę i powraca do pełnego stanu zdrowia. Jednak wokół niego goblinowie, widząc słabość, zaczynają atakować. Szukając sposobu na atak, Theron zauważa, że sztylet w jego rękach jest nieco odmienny - z czarnym zaznaczeniem na rękojeści. Jest on poświęcony czarownicy, która przywiozła go z tajemniczego miejsca, z którego pochodzą te słowiańskie słowa, które zawsze ciążą nad nim. Teraz, gdy go znowu trzyma w rękach, czarownica wyraźnie się z nim łączy, dając mu sile, jaką miał dawniej. Jednak te nowe siły nie są zawsze przyjazne - goblinowie nie mogą go zignorować, a Terhon musi odczuwać jakieś niezwykłe przyciągnięcie do tego miejsca, które wciąż się ukrywa w gęstej i zagęszczającej się szumie."
+    },
+    {
+      "turn": 5,
+      "player": "Arin",
+      "action": "Sytuacja jest niebezpieczna. Widzę, że Theron odzyskuł siłę i teraz goblinowie zaczynają atakować. Ja, Arin, pozostaję w otwartej postawie, nie zmieniając swego stanowiska. Głównie zainteresowany jestem tym, co się dzieje z Theronem, bo widzę, że oni są jego sojusznikiem. Moja miara zdrowia jest dość dobra, ale nie chcę, aby się to zmieniło.\n\nGoblin 1 przystąpił do ataku, wysyłając na mnie lekki sztylet. Teraz ja się ruszam. AKCJA: Obrona.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, za swój wybór obrony, zyskuje momentaryczną wytrwałość. Jego pancerz zostaje wzmocniony (+4 AC do następnej akcji). Jednakże nie można zbytnio się spokojnieć, ponieważ goblini nadal atakują. Uważaj na sojusznika i zachowaj się z ostrożnością."
+    },
+    {
+      "turn": 5,
+      "player": "Theron",
+      "action": "Widzę, że Arin jest w trudnej sytuacji i goblini nie przestają atakować. Dlatego ruszam do jego pomocy. AKCJA: Atakuję Goblina 1. Wyruszyłem w kierunku goblina, który atakuje Arina, i przygotowuję się do walki. Miecz długi jest moim ulubionym przedmiotem i chcę, aby pomógł mi w tej sytuacji. Następnie wejdziemy w walkę z goblinem, który atakuje Arina.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Terhon atakuje goblina, który atakuje Arina. Kolejność zostaje ustalona przez system, a Terhon wyrusza na pomoc towarzyszowi. Kiedy dotarł do goblina, wysłał go na drogę ratownictwa swoim mieczem. Miecz długi jest jednak w tym momencie niewystarczający do zabicia goblina - trafił go jedynie lekko. Goblin odbierając uderzenie, dzwoni w sygnał do swojego towarzysza, który również zaczyna się przygotowywać do walki. Terhon wiedząc, że musi być szybszy, rusza na goblina drugiego, który teraz również stanął w jego drodze."
+    },
+    {
+      "turn": 6,
+      "player": "Arin",
+      "action": "Wiem, że sytuacja jest trudna, a Theron pomaga mi. Dlatego postanawiam, żeby nie oddawać przewagi goblinom. AKCJA: Atakuję Goblina 1. Wykorzystuję sztylet i atakuję goblina, który mnie atakuje. Chcę, aby ten goblin zajął się mą, a nie Theronem, który już jest raniony. Czas, aby zająć się swoim, a nie zważać na Theron.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Arin, w Twojej akcji widzę zdecydowanie i dzielność. Właśnie masz szansę na zwycięstwo. Zadajesz cios goblinowi, lecz on zyskuje przewagę. Wątek zaciera się, a goblin zranił cię w ramiona. Czuć Twoje straty, ale nie lęk. Ten moment to tylko początek. Następujące bitwy nie będą łatwe, a Twoja postać będzie musiała zaciągnąć ciężkie rany. Ale pamiętaj, że może się również okazać, że w Twoim wrogiem znajdzie się sojusznik, albo możesz go uśmiercić i zabrać jego zbroję. To cała historia jest twoją. Nie złamuj się pod ciężarem losu."
+    },
+    {
+      "turn": 6,
+      "player": "Theron",
+      "action": "Co robisz, to robisz z odwagą i honorem. Wiedząc, że Arin jest raniony, a ja również, nie mogę pozwolić, aby gobliny zająć się nim. Muszę zająć się tym goblinem, który mnie atakuje. AKCJA: Obrona.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron wziął się za obronę, zmuszając goblina do wstrzymania się z atakowania. Jednak zanim goblin się wycofał, uderzył w Theronu sztumpik drzewa, który goblin trzymał jako broń. Uderzenie było mocne, lecz Theron, jak zwykle, wytrzymał. W tym czasie Arin, mimo rany, dostrzegł swojej towarzysza być postrzelony i wyskoczył do akcji, wyrzucając goblina na dystans.\n\nTymczasem goblini są zwykle stukłowi i uciekają, jeśli nie uczyni się to na nich. Ale Theron musi znać, że goblini są sługami tajemniczego kamienia, który płaci im za każdego gracza, który zostanie zniszczony."
+    },
+    {
+      "turn": 7,
+      "player": "Arin",
+      "action": "Szybko patrzę na Theron, widzę, że jest ciężko ranny, ale wciąż walczy. Dobrze, że jest w stanie walki, bo ja... nie mam zbyt wiele sił. Moje rany są coraz bardziej bolałe. Widzę, że goblini są coraz bardziej zbieżni, nie ma już szansy na ucieczkę. Muszę zająć się swoim losiem.\n\nAkcja: Użycie mikstury leczenia, by pomóc Theronowi.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, twoja postać jest nieco lepsza teraz, ale wykorzystała miksturę leczenia. Niestety, teraz nie masz już jej na sobie. Nie zostańcie zaślepieni sukcesem, ponieważ sytuacja pozostaje krytyczna. Goblini są blisko, a Theron nadal walczy ze swoimi ranami. Zważaj na to, że twoja postać jest jeszcze słabsza niż wcześniej, a goblini są coraz bardziej agresywni. Jeśli nie zdołasz zneutralizować wrogów, to możesz zostać poważnie ranny i ponieść surowe konsekwencencje. Waga się na swojej postaci, bo Twoim celem jest przetrwać w tym niebezpiecznym świecie."
+    },
+    {
+      "turn": 7,
+      "player": "Theron",
+      "action": "Szybko patrzę na Arina, widzę, że jest w trudnej sytuacji. Zdolność walczyć, a wrogowie są coraz bardziej agresywni. Muszę pomóc swojemu sojusznikowi. Widzę, że Theron jest ciężko ranny, ale wciąż walczy. Moja misja jest chronić swojego przyjaciela i uchronić go przed śmiercią.\n\nAKCJA: Użyj przedmiotu z ekwipunku - Pochodnia. Chcę sprawdzić, czy może ona pomóc w walce.",
+      "kind": "check",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, widać, że masz dużą siłę i odwagę. Zapalasz swoją pochodnię i zabiera ją w ręce. Na niebieskim płomieniu, który ją oświetla, zauważasz goblina, który zaciąga się z przodu i podsyca swoich towarzyszy do ataku. Pochodnia twoja nie tylko oświetla, ale też daje ci dodatkową siłę w walce. Wyczuwasz, że goblin postanawiają atakować teraz gwałtowniej, jednak ty masz teraz lepszą perspektywę w obronie się i Arina. Zapalaj pochodnię gdy tylko będziesz mógł, ponieważ ona jest twym najlepszym sprzymierzeńcem w trudnych chwilach. Przygotuj się na bój, ponieważ goblini nie idą wstecz i ich liczba ciągle rośnie."
+    },
+    {
+      "turn": 8,
+      "player": "Arin",
+      "action": "Wychodzę z pozycji, trzymając sztylet w ręce. Widzę, że Theron ma pochodnię i żeby ją chronić, postanawiam się cofnąć i zająć pozycję za nim. Moje oczy są zwrócone na goblinów, którzy ciągle atakują nas. Patrzę na goblina 1, który atakuje Theron. AKCJA: Obrona.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, twój wybór obrony okazał się dobry, ponieważ goblin 1 przestał atakować Theron, a zwrócił się ku tobie. Chociaż nie udało się go zneutralizować, wykluczyłeś możliwość, że jego atak spowoduje ciężkie obrażenia Theronowi. Teraz, zachowaj ostrożność, ponieważ możliwe, że goblin znów zadecyduje się na atak."
+    },
+    {
+      "turn": 8,
+      "player": "Theron",
+      "action": "Szybko patrzę wokół i widzę, że Arin cofnął się za mną i chroni mnie. Widzę, że goblin 1 przestał atakować Theron, a teraz zmierza w stronę mnie. Mój miecz długi jest gotów do użycia, a sztylet w ręce jest gotowy do obrony. AKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Teraz, gdy goblin 1 upadł pod tuszem twoich miecza, możesz usłyszeć, jak goblini z drzewa po stronie grzbietowej grzeszą wędróżkami. Następnymi wrogami będzieć może Widmo, ale teraz jest tylko czas, aby przemyśleć, jak zagarnąć lekki oddech po zwycięstwie i skontaktować się z Arinem. Zauważ, że Theron jest teraz uważany za bohatera, który zabil goblina 1, ale żadna sława nie jest pewna, dlatego trzeba dążyć do większych rzeczy."
+    },
+    {
+      "turn": 9,
+      "player": "Arin",
+      "action": "Czas na to, aby zająć się swoim zdrowiem. Patrzę w stronę Theroniego i widzę, że jest ciężko ranny. Muszę spróbować, aby go uratować. AKCJA: Użyję pochodni, aby wypalić pochłaniacz rany Theroniego.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, nie możesz skorzystać z pochodni do leczenia Theroniego. Pochłaniacz rany jest wyłącznie bronią, nie przedmiotem leczniczym. Jeśli nie znajdziecie innego sposobu na jego uratowanie, może on zostać ciężko ranny lub nawet umrze. Nie zachodź na ryzyko i postaraj się o swoją własną przetrwałość."
+    },
+    {
+      "turn": 9,
+      "player": "Theron",
+      "action": "Walczyłem w Zakonie Srebrnego Ostrza, a teraz walczyłem w lesie Szeptów. Widać, że Theron jest ciężko ranny, a Arin próbuje go uratować. Ja nie mogę po prostu zanieść się, muszę pomóc. AKCJA: Użyję pochodni, aby wypalić swoje własne rany, i poprawić swoją szansę na walkę.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, używając pochodni, aby wypalić własne rany, uszczuplił się. Jego rany uległy nieznacznej poprawie, lecz kosztem niskiej wydajności i zmniejszonej siły fizycznej. Jego wysiłek wywołał również niewielki rozdym z rany w brzuchu, co może być zagrażającym znakiem dla dalszej zdrowotności. Przyjrzyj się temu dłużej, Theron, aż zrozumiesz, że bycie wojownikiem wiąże się z dużymi ryzykami i wykładaniem własnego życia na linię."
+    },
+    {
+      "turn": 10,
+      "player": "Arin",
+      "action": "Wydaje mi się, że sytuacja jest niebezpieczna. Theron jest ranny, a ja również. Goblin wygląda, że jest zadowolony ze swojego zwycięstwa nad mną. Muszę niezwłocznie podejmować kroki, aby odzyskać szansę.\n\nAKCJA: Użyję pochodni, aby wypalić swoje własne rany, i poprawić swoją szansę na walkę.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, twoja decyzja jest riskowna i niespotykana. Zadając sobie rany, mógłeś zwiększyć twoją szybkość i siłę, ale także utrudnić sobie przetrwanie w długoterminie. Gdyby się powiodło, mógłeś mieć szansę na zwycięstwo nad goblinem. Jednak, jeśli nie, może to poważnie skrzywdzić ciało twoje, a nawet uniemożliwić sobie dalszą walkę. Niektórzy z głębi korzeni starych drzew widzą w twojej decyzji niespokojny duch, Widmo. Nie wiemy, czy to zasługuje na wiarygodność. Jest to w twoich rękach, Arin."
+    },
+    {
+      "turn": 10,
+      "player": "Theron",
+      "action": "Ja, Theron, widzę, że sytuacja jest niebezpieczna. Moi sojusznicy, Arin i ja, jesteśmy ranni, a goblin wygląda, że jest zadowolony ze swojego zwycięstwa. Widzę, że Arin podejmuje ryzykowną decyzję, zadając sobie rany, aby wzmocnić swoją siłę. Ja również patrzę na to, co się dzieje, i decyduję się na jakąś akcję.\n\nAKCJA: Użyj pochodni, aby wypalić swoje własne rany, i poprawić swoją szansę na walkę.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, odczuwając ból w ranach, postanawia zastosować nieconwencjonalny sposób na poprawę swoich szans w walce. Ostrzega się i wypala rany, które się na nim znajdują, korzystając z pochodni. Jego decyzja ma konsekwencje: większa krew przyspiesza go, zwiększając jego siłę i szybkość, jednak niebezpieczne jest działanie tak na własnych ranach. W tym momencie, wokół niego można słyszeć głosy goblinów, uśmiechających się z zadowolenia z widzianej decyzji Theron'a, która jest w pełni zgodna z ich przekonaniami. Niedługo jednak, kiedy wrogowie zauważą jego wzmocnioną postać, postanawiają atakować go z większą energią, wykorzystując jego naiwną decyzję jako możliwość na lekki atak na ich lidera."
+    }
+  ],
+  "condition": "mistral/llama3",
+  "seed": 101
+}

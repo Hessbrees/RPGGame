@@ -184,7 +184,7 @@ def run_game(args, condition: str, seed: int, game_dir: Path, embed_model) -> di
             llm=gm_raw, embed_model=embed_model, vibe=args.vibe, scenario=args.scenario, num_players=2,
             gm_llm=gm_llm, player_llms=player_llms, new_session=True, seed=seed,
         )
-        print(orchestrator.start_adventure())
+        orchestrator.start_adventure()  # wstęp wypisuje SessionLog
         outcome = orchestrator.run_session(max_turns=args.turns)
     record = game_record(orchestrator, outcome, time.perf_counter() - start, gm_llm, player_llms)
     record["actions"] = orchestrator.action_log

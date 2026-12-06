@@ -1,0 +1,556 @@
+{
+  "conditions": {
+    "llama3/llama3": {
+      "completed": {
+        "n": 2,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "victory": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "defeat": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "turns": {
+        "n": 2,
+        "mean": 8.0,
+        "std": 0.0,
+        "ci95": [
+          8.0,
+          8.0
+        ]
+      },
+      "contradiction": {
+        "n": 2,
+        "mean": 0.14285714285714285,
+        "std": 0.20203050891044214,
+        "ci95": [
+          0.0,
+          0.2857142857142857
+        ]
+      },
+      "intent_failures": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "arbiter_failures": {
+        "n": 2,
+        "mean": 0.14583333333333331,
+        "std": 0.029462782549439473,
+        "ci95": [
+          0.125,
+          0.16666666666666666
+        ]
+      },
+      "state_dumps": {
+        "n": 2,
+        "mean": 0.05555555555555555,
+        "std": 0.07856742013183861,
+        "ci95": [
+          0.0,
+          0.1111111111111111
+        ]
+      },
+      "pvp_attempts": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "invalid_items": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "english_gm": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "english_players": {
+        "n": 2,
+        "mean": 0.010327022375215147,
+        "std": 0.014604615101959675,
+        "ci95": [
+          0.0,
+          0.020654044750430294
+        ]
+      },
+      "repeated_sentences": {
+        "n": 2,
+        "mean": 0.09953921276449416,
+        "std": 0.04700968949453217,
+        "ci95": [
+          0.06629834254143646,
+          0.13278008298755187
+        ]
+      },
+      "invented_rolls_gm": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "invented_rolls_players": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "gm_latency_s": {
+        "n": 2,
+        "mean": 7.065150624565155,
+        "std": 0.7178918560426979,
+        "ci95": [
+          6.557524424998767,
+          7.572776824131544
+        ]
+      },
+      "game_minutes": {
+        "n": 2,
+        "mean": 9.456884301666285,
+        "std": 0.48987561127036383,
+        "ci95": [
+          9.110489934999107,
+          9.803278668333466
+        ]
+      },
+      "n_games": 2
+    },
+    "qwen2.5:7b/llama3": {
+      "completed": {
+        "n": 2,
+        "mean": 1.0,
+        "std": 0.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "victory": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "defeat": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "turns": {
+        "n": 2,
+        "mean": 8.0,
+        "std": 0.0,
+        "ci95": [
+          8.0,
+          8.0
+        ]
+      },
+      "contradiction": {
+        "n": 2,
+        "mean": 0.07142857142857142,
+        "std": 0.10101525445522107,
+        "ci95": [
+          0.0,
+          0.14285714285714285
+        ]
+      },
+      "intent_failures": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "arbiter_failures": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "state_dumps": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "pvp_attempts": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "invalid_items": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "english_gm": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "english_players": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "repeated_sentences": {
+        "n": 2,
+        "mean": 0.11404655693995795,
+        "std": 0.06843378195608922,
+        "ci95": [
+          0.06565656565656566,
+          0.16243654822335024
+        ]
+      },
+      "invented_rolls_gm": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "invented_rolls_players": {
+        "n": 2,
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "gm_latency_s": {
+        "n": 2,
+        "mean": 9.9049448792844,
+        "std": 0.4378002863383308,
+        "ci95": [
+          9.595373328009154,
+          10.214516430559646
+        ]
+      },
+      "game_minutes": {
+        "n": 2,
+        "mean": 16.329310891667653,
+        "std": 0.919806572790444,
+        "ci95": [
+          15.678909426667571,
+          16.979712356667733
+        ]
+      },
+      "n_games": 2
+    }
+  },
+  "comparisons": [
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "completed",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": 0.0,
+      "std": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "victory",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": 0.0,
+      "std": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "defeat",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": 0.0,
+      "std": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "turns",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": 0.0,
+      "std": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "contradiction",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": -0.07142857142857142,
+      "std": 0.3030457633656632,
+      "ci95": [
+        -0.2857142857142857,
+        0.14285714285714285
+      ],
+      "significant": false
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "intent_failures",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": 0.0,
+      "std": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "arbiter_failures",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": -0.14583333333333331,
+      "std": 0.029462782549439473,
+      "ci95": [
+        -0.16666666666666666,
+        -0.125
+      ],
+      "significant": true
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "state_dumps",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": -0.05555555555555555,
+      "std": 0.07856742013183861,
+      "ci95": [
+        -0.1111111111111111,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "pvp_attempts",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": 0.0,
+      "std": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "invalid_items",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": 0.0,
+      "std": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "english_gm",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": 0.0,
+      "std": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "english_players",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": -0.010327022375215147,
+      "std": 0.014604615101959675,
+      "ci95": [
+        -0.020654044750430294,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "repeated_sentences",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": 0.014507344175463788,
+      "std": 0.1154434714506214,
+      "ci95": [
+        -0.0671235173309862,
+        0.09613820568191378
+      ],
+      "significant": false
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "invented_rolls_gm",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": 0.0,
+      "std": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "invented_rolls_players",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": 0.0,
+      "std": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "significant": false
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "gm_latency_s",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": 2.839794254719245,
+      "std": 1.1556921423810287,
+      "ci95": [
+        2.022596503877611,
+        3.6569920055608796
+      ],
+      "significant": true
+    },
+    {
+      "condition": "qwen2.5:7b/llama3",
+      "baseline": "llama3/llama3",
+      "metric": "game_minutes",
+      "n_pairs": 2,
+      "n": 2,
+      "mean": 6.872426590001366,
+      "std": 0.42993096152008015,
+      "ci95": [
+        6.568419491668465,
+        7.176433688334267
+      ],
+      "significant": true
+    }
+  ]
+}

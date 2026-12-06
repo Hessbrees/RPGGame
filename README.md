@@ -23,7 +23,8 @@ main.py
     │   ├── PromptBuilder         ← scena + karty postaci + stały blok stylu (budżet 75 tokenów CLIP)
     │   ├── ImageGenerator        ← Stable Diffusion 1.5 (diffusers) + adaptery LoRA
     │   └── Gallery               ← zapis PNG, index.jsonl, galeria HTML
-    └── GameState                 ← stan gry, tury, poziom trudności, wrogowie (NpcState), tajne notatki GM
+    ├── GameState                 ← stan gry, tury, poziom trudności, wrogowie (NpcState), tajne notatki GM
+    └── SessionLog                ← terminal (rich) + zapis sesji (events.jsonl, raport HTML)
 ```
 
 ## Struktura projektu
@@ -51,6 +52,11 @@ src/
 │   ├── combat.py             ← klasyfikacja i rozstrzyganie akcji, tura wrogów, trudność dynamiczna
 │   ├── scenario.py           ← wczytywanie scenariuszy i profili vibe z data/
 │   └── state_updater.py      ← parser odpowiedzi arbitra, stosowanie zmian HP/ekwipunku, filtr narracji
+├── session/
+│   ├── log.py                ← SessionLog: jedno wejście dla zdarzeń (terminal + zapis)
+│   ├── console.py            ← kolorowy terminal (rich) albo zwykły tekst przy przekierowaniu do pliku
+│   ├── recorder.py           ← folder sesji: events.jsonl, session.json, session.html, spis sesji
+│   └── report.py             ← raport HTML sesji i strona ze spisem sesji
 └── image_gen/
     ├── config.py             ← konfiguracja (zmienne IMAGE_*)
     ├── scene_director.py
@@ -83,7 +89,7 @@ data/
 ├── training/           ← zbiór treningowy LoRA (metadata.jsonl, podział train/val)
 └── evaluation/         ← scenes.json: 24 sceny z opisem referencyjnym do ewaluacji
 
-outputs/                ← generowane: images/ (galeria), lora/ (wagi), experiments/ (wyniki), figures/ (wykresy)
+outputs/                ← generowane: sessions/ (raporty sesji z ilustracjami), lora/ (wagi), experiments/ (wyniki), figures/ (wykresy)
 ```
 
 ## Wymagania
@@ -114,7 +120,7 @@ python main.py
 Z ilustracjami:
 
 ```bash
-python main.py --illustrate deferred --lora outputs/lora/style_r16/best --turns 6 --open-gallery
+python main.py --illustrate deferred --lora outputs/lora/style_r16/best --turns 6
 ```
 
 | Opcja | Opis |
@@ -130,20 +136,32 @@ python main.py --illustrate deferred --lora outputs/lora/style_r16/best --turns 
 | `--players 1-2` | liczba graczy AI (Arin, Theron) |
 | `--seed N` | ziarno rzutów kośćmi (powtarzalna mechanika; modele LLM nie są ziarnowane) |
 | `--debug-hang S` | po zakończeniu gry zrzuca stosy wątków, jeśli proces nie wyjdzie w S sekund |
-| `--open-gallery` | po sesji otwiera galerię HTML w przeglądarce |
+| `--no-open` | nie otwieraj raportu sesji w przeglądarce po grze (domyślnie raport się otwiera) |
+| `--plain` | zwykły tekst w terminalu zamiast kolorowych paneli |
 
 Przykład z różnymi modelami: `python main.py --gm-model qwen2.5:7b --player-model llama3 mistral`. Ollama sama wymienia modele w pamięci GPU, więc przy 6 GB VRAM każda zmiana modelu w trakcie tury chwilę trwa.
 
 ### Przebieg rozgrywki
 
-- **Rozmowa swobodna:** gracze rozmawiają (widzą całe ostatnie wiadomości i streszczenie kroniki). Słowa o działaniu tylko zgłaszają kandydata do zakończenia rozmowy, a decyzję potwierdza GM-LLM (rozmowa krótsza niż 4 wiadomości nie kończy się, dłuższa niż 10 kończy się zawsze). Koniec rozmowy wprowadza do sceny wrogów ze scenariusza.
-- **Starcie (tryb turowy):** gracz kończy odpowiedź linią `AKCJA: ...`, a GM-LLM klasyfikuje tylko tę deklarację (atak, obrona, przedmiot, ucieczka, sprawdzenie). **Kod rozstrzyga akcję**: rzut k20 + bonus vs AC, obrażenia zależne od broni z ekwipunku, tura wrogów, leczenie miksturą. Atak na sojusznika jest odrzucany, użycie przedmiotu, którego gracz nie ma, nie działa. GM dostaje wynik jako wiążący fakt i tylko go opisuje (prompty zabraniają mu i graczom podawania własnych wyników rzutów); w konsoli widać linie `[Mechanika]`. Starcie trwa do pokonania wrogów (maks. 8 rund, potem wrogowie się wycofują), po czym trudność jest korygowana (0,5–2,0) zależnie od kondycji graczy.
+- **Rozmowa swobodna (jak przy stole):** każdy gracz odpowiada w trzech liniach: `MÓWIĘ:` (co postać mówi do drużyny), `ROBIĘ:` (jedna czynność albo `-`) i `PYTAM MG:` (pytanie o świat albo `-`). Parser toleruje markdown, brak polskich znaków i etykiety w środku linii, a bez etykiet cały tekst jest wypowiedzią. Czynności niepewne (badanie, nasłuchiwanie, skradanie, wspinaczka…) rozstrzyga test k20 vs DC 12 w kodzie. Po każdej rundzie **Mistrz Gry odpowiada drużynie**: odpowiada na pytania, opisuje skutki czynności zgodnie z wynikiem testu i dodaje nowy szczegół, który popycha historię. Zna nadchodzące zagrożenie ze scenariusza, więc może je zapowiadać. Kończy linią `DALEJ: ROZMOWA` albo `DALEJ: STARCIE`; starcie zaczyna się najwcześniej po 2 odpowiedziach GM, a po 3 zagrożenie nadchodzi samo. Wrogów wprowadza system, a GM opisuje ich pojawienie się pod dokładnie tymi nazwami.
+- **Drużyna:** każdy gracz wie, kto jest w drużynie i że sobie ufacie, a w starciu widzi „walczysz ramię w ramię z …” (cechy w rodzaju „nie ufa obcym” nie dotyczą towarzysza).
+- **Starcie (tryb turowy):** gracz kończy odpowiedź linią `AKCJA: ...`, a GM-LLM klasyfikuje tylko tę deklarację (atak, obrona, przedmiot, ucieczka, sprawdzenie). **Kod rozstrzyga akcję**: rzut k20 + bonus vs AC, obrażenia zależne od broni z ekwipunku, tura wrogów, leczenie miksturą. Atak na sojusznika jest odrzucany, użycie przedmiotu, którego gracz nie ma, nie działa. Mikstura przy pełnym HP nie jest zużywana. GM dostaje wynik jako wiążący fakt razem z podsumowaniem w jednym zdaniu („AKCJA UDANA – cios trafił…”) i tylko go opisuje (prompty zabraniają mu i graczom podawania własnych wyników rzutów); w konsoli widać linie `[Mechanika]`. Starcie trwa do pokonania wrogów (maks. 8 rund, potem wrogowie się wycofują), po czym trudność jest korygowana (0,5–2,0) zależnie od kondycji graczy.
 - **Stan:** HP, ekwipunek i `active` zmienia kod. W starciu HP zmienia wyłącznie mechanika, a arbiter (drugie wywołanie LLM) ustala tylko zdobyte i utracone przedmioty. Poza starciem arbiter może jeszcze zmienić HP (np. pułapka).
 - **Koniec gry:** porażka, gdy wszyscy gracze są nieprzytomni; zwycięstwo po rozstrzygnięciu wszystkich starć scenariusza; w przeciwnym razie limit tur.
 - **Scenariusz** (`data/scenarios/*.md`) określa miejsce, wstęp, cel, listę starć i wskazówki dla GM. Wskazówki trafiają do `hidden_info` i do promptów GM, ale nie do stanu publicznego ani graczy.
 - **Ograniczenia:** jakość narracji zależy od modelu; NPC to na razie wrogowie z systemu walki (brak sojuszniczych NPC z dialogami); wiadomości prywatne są obsługiwane przez `visible_to`, ale nikt ich nie wysyła.
 
-Obrazy trafiają do `outputs/images/` (PNG, `index.jsonl` z promptami i seedami, `gallery.html`). Galeria to samodzielny plik HTML z osadzonymi obrazami (działa po otwarciu z dowolnego miejsca, kliknięcie powiększa obraz, prompt i seed są pod zdjęciem). Odbudowa z istniejących obrazów: `python -c "from src.image_gen.gallery import Gallery; Gallery('outputs/images').build_html()"`.
+### Raport sesji
+
+Każda gra ma własny folder `outputs/sessions/<data>_<scenariusz>/`:
+
+- `session.html` – czytelna kronika: wypowiedzi postaci jako dymki, narracja GM, rzuty kośćmi (trafienie / pudło, obrażenia), stan drużyny po każdej turze, ilustracje przy scenach, które przedstawiają. Przełączniki chowają mechanikę i stan, a kliknięcie powiększa obraz. W trakcie gry strona odświeża się co 20 s, a po grze otwiera się w przeglądarce.
+- `events.jsonl` – te same zdarzenia w formie danych (typ, mówca, tura, tekst, rzuty), do analizy,
+- `session.json` – metadane (scenariusz, modele, ziarno, wynik), `images/` – ilustracje z `index.jsonl`.
+
+Spis wszystkich sesji: `outputs/sessions/index.html`. Ilustracje są osadzone w `session.html`, więc raport to jeden samodzielny plik (można go wysłać albo otworzyć w podglądzie pliku). Otwarcie w przeglądarce bez szukania ścieżki: `python -m src.session` (ostatnia sesja) albo `python -m src.session --all` (spis sesji). Raport powstaje także po przerwaniu gry (Ctrl+C). W terminalu (biblioteka `rich`) każda postać ma własny kolor, rzuty są wyróżnione, a stan drużyny to tabela z paskami HP. Przy przekierowaniu wyjścia do pliku (np. transkrypty eksperymentów) wypisywany jest zwykły tekst.
+
+Galeria z osadzonymi obrazami (`images/gallery.html`) nadal powstaje w folderze sesji. Odbudowa z istniejących obrazów: `python -c "from src.image_gen.gallery import Gallery; Gallery('outputs/sessions/<folder>/images').build_html()"`.
 
 ## Style rozgrywki (vibe)
 

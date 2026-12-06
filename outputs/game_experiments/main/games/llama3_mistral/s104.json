@@ -1,0 +1,177 @@
+{
+  "completed": 1.0,
+  "victory": 0.0,
+  "defeat": 0.0,
+  "outcome": "limit",
+  "turns": 12,
+  "contradiction": 0.09090909090909091,
+  "intent_failures": 0.0,
+  "arbiter_failures": 0.26666666666666666,
+  "state_dumps": 0.0,
+  "pvp_attempts": 0.0,
+  "invalid_items": 0.0,
+  "english_gm": 0.0,
+  "english_players": 0.0,
+  "repeated_sentences": 0.030418250950570342,
+  "invented_rolls_gm": 0.0,
+  "invented_rolls_players": 0.0,
+  "gm_latency_s": 9.21716602592453,
+  "game_minutes": 20.501751309999964,
+  "gm_calls": 54,
+  "player_calls": 29,
+  "mechanics": {
+    "rounds": 8,
+    "player_actions": 15,
+    "attacks": 11,
+    "hits": 5,
+    "enemy_attacks": 10,
+    "enemy_hits": 3,
+    "pvp_blocked": 0,
+    "invalid_item_uses": 0,
+    "encounters_started": 2,
+    "encounters_won": 1,
+    "enemies_defeated": 2,
+    "difficulty_history": [
+      1.15
+    ]
+  },
+  "actions": [
+    {
+      "turn": 3,
+      "player": "Arin",
+      "action": " Arin: Przesuwam się w stronę goblinów i wysuwa się z ukrycia. Sztyletem w ręku, oglądam obydwu goblinów i wybieram cel.\n\nAKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Arin, Twoja sztyletowa atakę na Goblina 1 okazała się krytyczną porażką. Twoja broń przestała być skuteczna, a wrog jest teraz jeszcze bardziej agresywny. Goblin 1 ruszył w Twoją stronę, szukając zemsty za swojego rannego towarzysza. Arin, Twoja postać jest teraz w niebezpiecznym położeniu, bez szans na ucieczkę. Goblin 1 jest coraz bliżej, gotów zaatakować. Co teraz?"
+    },
+    {
+      "turn": 3,
+      "player": "Theron",
+      "action": " Theron: Skrzyknę do Goblina 2, aby odwrócił uwagę od siebie i zapewnił mnie czas na reakcję. Zagrabię pochodnię i zaciemnię połowę sali. Następnie, używając prowiantu, poprawię swą siłę i zdrowie. AKCJA: Używam prowiantu i pochodni, by zapewnić sobie lepsze warunki walki.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theronie, Twoja decyzja, aby odwrócić uwagę Goblina 2, przyniosła efekt. Goblin ten, niechętnie, odwrócił swoją uwagę od Ciebie, a teraz musi onięty się Twojego ataku. Jednakże, Twoja próba zaciemnienia połowy sali nie powiodła się, a pochodnia, którą zagrabiłeś, nie zaciemniła zbyt wiele. Goblinsi, widząc, że Ciebie nie jest przeszkadzał, zaczynają się podejść do Ciebie.\n\nGoblin 2, który wcześniej nie zwracał na Ciebie uwagi, teraz zaczyna się do Ciebie podejść, jego oczy pełne złościa. Goblin 1, który wcześniej atakował Ciebie, teraz zaczyna się odwracać i podejść do swojego towarzysza, gotów go wesprzeć. Theronie, Twoje następne kroki będą kluczowe do wyjścia z tej sytuacji. Co robisz teraz?"
+    },
+    {
+      "turn": 4,
+      "player": "Arin",
+      "action": " AKCJA: Zaczepię się Goblinem 2, używając sztyletu, którego w ekwipunku posiadam.\n\nArin rzucił się do ataku na Goblina 2, wpadając w sztyletem w jego ciało. Sztylet zadaje niewielkie, ale chyba trafne rany.\n\nArin nie chce za sprawą Goblina 1 ponownie znaleźć się w trudnej sytuacji, zatem zdecydował się zaciekle bronić się.\n\nArin zaczął względnie szybko i precyzyjnie rzucić się w taki sposób, by uniknąć kolejnego ataku Goblina 1, a zarazem zyskać czas na leczenie swoich rąk.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Arin, twoje sztyletowe ataku na Goblina 2 przyniosło tylko minimalne skutki. Twoje sztylet dotarło do ciała Goblina, ale nie zadało zbyt wiele szkody. Goblin 2 wyglądał, jakby się nieco uszkodzony, ale nie widać było znaczącej krwi.\n\nTeraz twoje uwagi powinny skupić się na Goblinie 1, który nie powstrzymał się od ataku. On ciągle próbuje sięgnąć do Ciebie, Arin. Twoje życie jest w niebezpieczeństwie, jeśli nie podejmiesz sięczególnych kroków.\n\nCo robisz teraz, Arin? Czy zaczniesz się bronić, czy próbujesz uciec? Twoje decyzja może mieć znaczny wpływ na Twoje życie."
+    },
+    {
+      "turn": 4,
+      "player": "Theron",
+      "action": " Arin zwraca uwagę na Goblina 1, który już nie pozwala mu na spokojne myślenie. Zaznał, że swoją obronę musi uzupełnić atakiem, aby odciągnąć go od siebie i zapewnić sobie czas na uzdrawianie ran zadanych przez sztylet. Wzywa się na to swój miecz długi.\n\nAKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Theron, Twój miecz długi uderzył Goblina 1 z pełnią siły. Atak ten był jednak niezbyt skuteczny, ponieważ Goblin 1, choć ranny, nie upadł. Zamiast tego, wykrzyczał i szarpał się, próbując odzyskać równowagę. Theron, zniechęcony brakiem efektu, nie zwraca uwagi na to, że Goblin 1 ma coraz mniej życia. Twoja postać pozostaje niezadowolona i nie wie, co dalej zrobić. Goblin 1, niezadowolony swoją sytuację, szuka sposobu, aby odeprzeć atak i zrewanżować się."
+    },
+    {
+      "turn": 5,
+      "player": "Arin",
+      "action": " Przygotowując się do walki, spojrzałem na swój sztylet i zacząłem go drążyć w nocy. Na tyle ciężko, aby było widoczne, że jest to broń wykonana z uczuciem. Zdecydowałem się na zasadzkę. Wyszedłem na otwarte pole i zapowiedziałem, że znajdą czego szukają. Goblina 1 upadł na słowo, a Goblin 2 podszedł zbyt blisko. Wtedy pospiesznie spaliłem pochodnię i użyłem mikstury leczenia, aby zabezpieczyć się przed drugim goblinem.\n\nAKCJA: Użyłem pochodni i mikstury leczenia przeciwko Goblinowi 2.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, twoja akcja była nieprzewidywalna, jak zwykle. Požżąłeś pochodnię i miksturę leczniczą przeciwko goblinowi 2, co wcale nie jest niewłaściwe, ale nie zawsze skutkujce. Twoja mikstura lecznicza została zużyta, a coś nieco zepsuło. Poza tym, twoje działanie wywołało niepokoję wśród goblinów, którzy teraz są bardziej niebezpieczni.\n\nTeraz, Arin, czas, abyś zaczął podejmować decyzje, które będą miały wpływ na Twoją dalszą przygodę. Czy chcesz uciec z tego miejsca, czy postanowisz stać się walki?"
+    },
+    {
+      "turn": 5,
+      "player": "Theron",
+      "action": " Wystawiam się w otwartą walkę, Goblina 2! Zagrzę się mieczem długim i zaatakuję go z wszystkich sił. (Atakuję Goblina 2)\n\nAKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron, Twoje ataki nie pozwalają się ukryć przed Twoimi wrogami. Goblin 2, któregoś Ty zaatakował, próbuje uniknąć Twojego miecza, ale nieudolnie. Czaszka Goblina 2 zaczyna krwawić, a on samego wypuszcza dźwięk krzyku bólu. Zostawił swoją broń i biegle ucieka w kierunku gęstych krzewów, szukając schronienia przed Twoją zemstą. Goblin 1, który się ukrywał za nimi, słyszy swego kolegę i rusza w jego pomoc, gotów do ataku. Theron, Twoje szanse są coraz słabsze. Co dalej zrobisz?"
+    },
+    {
+      "turn": 6,
+      "player": "Arin",
+      "action": " Widzę, że Goblin 1 jest mniejszy i lekki na nogach. Nie jestem zbyt zainteresowany tym zabijakiem, ale może być to przydatne dla mojego sojusznika, Theron. Aby mu pomóc, rzucam go sztyletem.\n\nAKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, twoja sztyletowa sprawa. Goblin 1, ten mały i lekki na nogach, leżąc już na ziemi, nie ma już szansy uciec. Twoja atakująca ręka uderzyła go w samo serce, i teraz on jest bliski śmierci. Goblin 1 wydychuje ostatnie powietrze, jego oczy ziewią na niebo, a jego ciało coraz bardziej osłabia się. Cośś niechętnieś dalej, Arin? Czy chcesz pozostać przy żywym ciele Goblina, albo odejść, pozostawiając go dla Widma? Decyzja jest Twoja."
+    },
+    {
+      "turn": 6,
+      "player": "Theron",
+      "action": " Mój serce jest załamane, gdy patrze na mojego przyjaciela, Theron, leżącego tu na ziemi. Widzę, że ten mały i lekki Goblin 1 stał się przyczyną jego osłabienia. Muszę go zlikwidować, by może umrzeć i oddać duszę Bogu. Więc ja, Arin, będę atakować Goblina 1.\n\nAKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron, Twoje ataki są skuteczne, ale Twoje wrażliwości są zbyt duże, abyś mógł kontynuować walkę w takim stylu. Theron, Twoje ciało jest pokryte krwią, a pęknący wyciek z Twojego szlachta przypomina, że Twoje zdrowie jest coraz słabsze. Goblin 1 poległ, ale wśród jego szczątków znajduje się szkielet, który przypomina, że wojna to nie tylko walka, ale również śmierć.\n\nTeraz, Theron, Twoja uwaga powinna być skupiona na Twoim otoczeniu, abyś mógł przetrwać ten niebezpieczny świat. Theron, Twoje szlachta jest coraz słabsze, a Twoje wrażliwości są coraz większe. Możesz tylko wierzyć w swoje siły i staranie się wytrwać."
+    },
+    {
+      "turn": 7,
+      "player": "Arin",
+      "action": " Zwracam uwagę na tajemniczą postać Goblina 2, który mimo wszystko zdołał uniknąć moich ciosów. Teraz muszę użyć swych umiejętności i zwinności, by zadać mu krzywdy.\n\nZdaję sobie sprawę, że w otoczeniu jest również moj sojusznik Theron, który walczy dla dobra i przeciwko złym. Pomogę mu, jeśli za to będzie potrzeba, ale teraz muszę zająć się Goblina 2.\n\nWięc, Goblin 2, ja Arin, atakuję Cię swoim sztyletem.\n\nAKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Goblin 2 upada martwy z uderzeniem Twojego sztyletu. Ciało Goblina 2 jest martwe, a jego szkielet jest pokryty krwią i śluzem. Wokół niego leży szata zniszczona, a jego szaty są rozpadające się. Świat wokół Ciebie staje się ciszej, ale nieco ciemniejszy. Głos Wroga jest słyszany w oddali, a wiatr wieje z niebezpiecznego kierunku.\n\nTeraz Twoja uwaga jest zwrócona w stronę pozostałych wrogów, które mogą się znów pojawić. Theron, Twojego sojusznika, szuka swojego miejsca w tych niebezpiecznych okolicznościach. Gdybyś chciał, Theron jest gotów pomóc Ci w walce przeciwko wrogom, ale nie zapomnij, że oni również mają swoje cele i motywy."
+    },
+    {
+      "turn": 9,
+      "player": "Arin",
+      "action": " AKCJA: Atakuję Wilka.\n\nArin: Jak zobaczyłem wilka, postanowiłem go natychmiast zaatakować, aby móc skupić się następnie na Goblinie 3. Wyszedłem na otwarte pole, aby móc go zaskoczyć, a potem użyłem swojego sztyletu do ataku na Wilka. Wyszedłem z całą siłą, aż w końcu udało mi się go zrazić. Na szczęście miałem moją pochodnię, żebym mógł ją zacytować i na chwilę zapomnieć o Goblinie 3, który jest naszym głównym celem. Po walce z Wilkiem wróciłem do Theronem i mówiłem mu, że Goblin 3 musi być zachwycony, że nam udało się zabić Wilka i zapewnić sobie naszą wolność w tej części lasu.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Arin, co zrobiłeś, to próbowałeś zaskoczyć Wilka, ale twoja sztyletka nie trafiła. Wilk pozostał nietknięty i kontynuuje swoją drogę, nie zauważając twojego ataku. Co więcej, twoja pochodnia nie mogła zapewnić Ci chwilowego zapomnienia o Goblinie 3, bo Wilk jest zbyt blisko, abyś mógł się skupić na nim.\n\nTeraz Wilk rusza w stronę, niechętnie, ale niezawodnie, do Ciebie. Co zrobisz teraz, Arin? Czy próbowasz ponownie zaatakować Wilka, czy uciekasz przed nim? Twoje decyzja będzie miała poważne konsekwencje."
+    },
+    {
+      "turn": 9,
+      "player": "Theron",
+      "action": " Widząc, jak Wilk ruszający w stronę mnie, postanowiłem zrobić wszystko, aby go zneutralizować. Wyszedłem na otwarte pole, aby móc go zaskoczyć. Zacisnąłem się za swoim mieczem długim i zaatakowałem Wilka. Ręka moja trafiła w jego grzbiet i dzięki temu udało mi się go ranić.\n\nAKCJA: Atakuję Wilka.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Theron, zacisnąłeś się za swoim mieczem długim i zaatakowałeś Wilka. Twoja ręka trafiła w jego grzbiet, raniąc go. Wilk, przerażony bólem, zaczął się kurczyć, a jego patrzony, pełne gniewu, patrzyły na ciebie.\n\nTeraz, Theron, twoja postać jest coraz bardziej podekscytowana i gotowa do dalszej walki. Twoje podejście do Wika wciąż jest groźne, ale Wilk nie jest jeszcze przegrany. On kontynuuje walkę, próbując odnieść rękę do Twojego miecza."
+    },
+    {
+      "turn": 10,
+      "player": "Arin",
+      "action": " Arin, złodziej, dostrzega wilka, który uderza swym sztyletem w jego kierunku. Mimo że jest ranny, postanawia użyć tego momentu, by wypełnić swoje zadanie. Zapiera się w tył, aby uniknąć kolejnego ataku wilka, a następnie wyskakuje z ukrycia i rzuca sztyletem w kierunku jego grzbietu.\n\nAKCJA: Rzucam sztylet w Wilka.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Arin, złodziej, próbuje swojego szczęścia i rzuci sztyletem w kierunku Wilka. Czy to było dobrym pomysłem? Wilk, widząc atak, uderzył swoim sztyletem, ale Arinowi udało się uniknąć. Teraz Arin wyskakuje z ukrycia i próbuje znowu.\n\nSztylet Arina zaczyna opadać, ale Wilk jest zbyt szybki. Zamiast dotknąć Wilka, sztylet Arina przecina jego grzbiet, ale nie powoduje poważniejszych szkód. Wilk, niezadowolony atakiem, puka i rusza w kierunku Arina. Arin czuje, że jest w niebezpieczeństwie. Co dalej?"
+    },
+    {
+      "turn": 10,
+      "player": "Theron",
+      "action": " Theron, wojownik, widząc jak Wilk atakuje Arina, odczuwa potrzebę pomocy. Wyskakuje z ukrycia i rzuca swoim mieczem długim w kierunku Wilka.\n\nAKCJA: Atakuję Wilka.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron, widząc, że Wilk atakuje Arina, próbuje pomóc swojemu towarzysowi. Wykonuje atak mieczem długim, a jego ostrze wniknie w Wilka z przeraźliwą siłą. Wilk, zanim upadnie, wydaje słaby, krzykliwy krzyk, a następnie upada martwy. Theron, chwaląc swoje umiejętności, nie zauważa, że w tym samym czasie Wilk zanim upadł, kopie swoją szczenię Wilczycą, która teraz szuka swojego szczeniastwa.\n\nKonsekwencje tej akcji są następujące: Theron, pomagając Arinowi, nie zauważył, że Wilczycą zacznie szukać swojego szczeniastwa. Aresztuje go w swoim ataku i nie podejmuje dalszych działań."
+    },
+    {
+      "turn": 11,
+      "player": "Arin",
+      "action": " Widzę, że Wilczyca jest na moim terytorium i szuka swojego szczeniastwa. Muszę ją przyprowadzić do bezpiecznego miejsca, aby nie powtórzyła się taka sytuacja.\n\nAKCJA: Zwołam Wilczycę i kieruję ją z powrotem do jej szczeniastwa, by upewnić się, że jest ono bezpieczne.",
+      "kind": "other",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, Twoja akcja nie jest tak szlachetna, jak próbujesz przedstawić. Wilczyca nie jest Twoim przyjacielem, a Twoja pomoc jest niepotrzebna. To Twoje terytorium, a Wilczyca to wroga Twoja. Twoje próby pomocy nie są potrzebne i mogą mieć negatywne skutki.\n\nW rezultacie Twoja akcja wywołuje reaktion Wilczycy. Wilczyca, początkowo podejrzana i nieprzyjazna, staje się agresywna i atakuje Ciebie, Arin. Twoja próba pomocy szczeniastwa Wilczycy skończyła się niepowodzeniem, a Ty musisz ponieść konsekwencje. Twoje zdrowie jest w niebezpieczeństwie."
+    },
+    {
+      "turn": 11,
+      "player": "Theron",
+      "action": " Akcja: Zwracam się do Wilczycy i proszę, aby się spokoiła. Widzę, że cierpi i musi być bolesna. Mówię jej, że nie ma potrzeby walczyć, może założyć swoje szczenię w bezpiecznym miejscu i spokoić się. Na wypadek, gdyby Wilczyca była agresywna, wychwytam miecz i wskazuję na to, że jestem przyjacielem jej szczenięcia i jej. Jeśli Wilczyca nie pozwoli mi zrobić tego, to będę musiał obronić się, ale nadal chcę zapewnić jej, że nie jest mną wroga.",
+      "kind": "check",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Wilkowa twarz wyraźnie się rozluźniła, a w jej oczach pojawił się podejrzany spojrzenie. Wilczyca podniósłszy głowę, patrzy na Ciebie z podejrzewstwem, a w jej szczeniach zaczął się słabo pęknąć. Czasami Wilk może być słaby, ale nie zawsze jest to taka sytuacja.\n\nWilkowa szczenię zaczyna pęknąć, ale Wilczyca nie odwróciła się od Ciebie. Jej oczy są pełne podejrzewstwa, a jej oddech jest ciężki. Czasami Wilk może być słaby, ale nie zawsze jest to taka sytuacja. Wilkowa szczenię pęknęło, a Wilczyca patrzy na Ciebie z podejrzewstwem."
+    }
+  ],
+  "condition": "llama3/mistral",
+  "seed": 104
+}

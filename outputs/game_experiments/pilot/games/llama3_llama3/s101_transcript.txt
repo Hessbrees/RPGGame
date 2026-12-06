@@ -1,0 +1,266 @@
+Twoje dwie postacie stają na skraju Lasu Szeptów, gdzie mgła utrzymuje się od wieczora. Ciche głosy szepczą imiona dawno zmarłych, a między czarnymi drzewami migoczą bladoniebieskie światła, które wciągają w swoją tajemnicę. Wieśniacy z pobliskiej osady, którzy tuż za wami, twierdzą, że z lasu znikają ludzie, a obiecują zapłatę temu, kto odkryje przyczynę.
+
+Widząc to, wasi postacie słyszą szepot, który zaczyna być coraz głośniejszy. Czasami słychać dźwięki, jakby coś szło przez las, a w innych momentach – zupełnie cisza. Wiatr szepcze w gałęziach, a liście srebrzy wyraźnie zmieniają kształt, jakby chciały coś powiedzieć.
+
+Twoje postacie wyciągnęły koniec, by zobaczyć, co w lesie się dzieje. Widzą cienie, które się ruchają, a szepot staje się coraz bliżej. Czasami widzą, jak goblini wyrastają z korzeni drzew, a ich oczy świecą w ciemności. Widzą, jak szepot przemienia się w głos, który mówi imiona dawno zmarłych.
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+Tura: 0
+Trudność: 1.0
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin: Patrzę wokół, starając się zrozumieć, co się dzieje. Mgiełę widać, ale nie widzę nikogo, ktoby mógłby być związany z tym szepotem. Czasami słyszę, jak coś szepcze w korzeniach drzew, a wiatr szepcze w gałęziach. To wszystko wydaje mi się niebezpieczne i szalone. Widać, że goblini wyrastają z korzeni drzew, ich oczy świecą w ciemności. Szepot przemienia się w głos, który mówi imiona dawno zmarłych. To wszystko mnie niepokoi. Zaczynam się martwić, żeby się nie wypatrzyć niebezpiecznego.
+
+Wyciągnęłam koniec, by zobaczyć, co się dzieje. Widzę, jak szepot staje się coraz bliżej. Czasami widzę, jak cienie się ruchają, a szepot przemienia się w głos, który mówi imiona dawno zmarłych. Widać, że to nie normalne, i że coś tu się dzieje. Zaczynam szukać jakiegoś wyjścia z tego chaosu.
+
+Theron: Zaczynam się martwić, żeby się nie wypatrzyć niebezpiecznego. Patrzę wokół, starając się zrozumieć, co się dzieje. Czasami widzę, jak szepot staje się coraz bliżej, a cienie się ruchają. Zaczynam szukać jakiegoś wyjścia z tego chaosu.
+
+Pamiętam swoją szkołę wojskową, a w Zakonie Srebrnego Ostrza, gdzie nauczyliśmy się bronić się przed niebezpożecznymi sytuacjami. Zdecydowanie, że to nie będzie kolejnym razem, gdybym się szukał schronienia. Wyciągnęłam koniec, by zobaczyć, co się dzieje. Teraz widzę, że goblini wyrastają z korzeni drzew, ich oczy świecą w ciemności. Czasami szepot przemienia się w głos, który mówi imiona dawno zmarłych. To wszystko mnie niepokoi.
+
+Decyduję się, że czas wyjść i zobaczyć, co się dzieje. Zaczynam się przesuwać wzdłuż korzeni drzew, gotowa wypatrzeć i zacząć walczyć, jeśli to konieczne. Widzę, że Gobin 1 wyrasta z korzeni drzew, jego oczy świecą w ciemności. Wyciągam miecz, gotowa atakować, jeśli on atakuje mnie.
+
+Arin: Widać, że sytuacja staje się coraz bardziej niebezpieczna. Patrzę na Gobina 1, który wyrasta z korzeni drzew, jego oczy świecą w ciemności. Czasem myślę, że być może powinnam się ukryć, ale Arin, złodziej, nie ukrywa się przed niebezpieczeństwem. Zdecydowanie, że czas wyjść i zobaczyć, co się dzieje. Wyciągnęłam miecz i zaczynam się przesuwać wzdłuż korzeni drzew, gotowa wypatrzeć i zacząć walczyć, jeśli to konieczne. Czasem patrzę na Gobina 1, gotowa atakować, jeśli on atakuje mnie.
+
+Theron: Wyciągnąłem swoją szlachetnie zdobioną szpadę i ruszam wzdłuż korzeni drzew, gotowy konfrontować Gobina 1. Patrzę na niego, starając się rozpoznać jego intencje, ale jego oczy świecą w ciemności, co utrudnia mi odczytanie jego nastroju. Zdecydowanie, że czas zaatakować, jeśli on atakuje mnie. Goblin 1, patrzę na ciebie, gotowy pójść do walki.
+
+
+[GM kończy rozmowę swobodną]
+
+[System] Na scenę wkraczają wrogowie: Goblin 1 (HP 18), Goblin 2 (HP 18).
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 1: HP 18/18
+👹 Goblin 2: HP 18/18
+Tura: 1
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Czyjaś to sytuacja! Patrzę na Gobina 1, a on wyrasta z korzeni drzew, jego oczy świecą w ciemności. Ja, Arin, złodziej, nie chcę uciekać, bo to nie jest moje styl. Postanawiam zacząć wypatrywać i zacząć walczyć, jeśli to konieczne.
+
+AKCJA: Atakuję Goblina 1.
+[Mechanika] Arin atakuje: Goblin 1 (sztylet): k20=19+3=22 vs AC 12 - trafienie, 6 obrażeń (Goblin 1: HP 18 -> 12).
+GM: Arin, złodziej, pozwolił się skusić przez Goblina 1. Twoje sztylet trafiło cel, Goblin 1 pada na ziemię, krwawiąc. Mimo to, Goblin 1 nie zginął, jego oczy wciąż świecą w ciemności. Widać, że jest on bardzo niebezpieczny, chociaż nie jest już tak agresywny. Goblin 1 próbuje uciec, ale jego ruchy są powolne i niebezpieczne, bo jego ciało jest ciężkie i krwawiące. Arin, złodziej, powinien być ostrzeżony, że Goblin 1 może w każdej chwili atakować go ponownie.
+
+
+Theron: Wygląda na to, że niebezpieczny Goblin 1 nie rezygnuje ze swojego ataku, pomimo że został dotknięty przez Arina. Ja, Theron, wojownik, nie mogę pozwolić mu uciec i powrócić do ataku. AKCJA: Atakuję Goblina 1.
+[Mechanika] Theron atakuje: Goblin 1 (miecz długi): k20=18+4=22 vs AC 12 - trafienie, 12 obrażeń (Goblin 1: HP 12 -> 0). Goblin 1 pada.
+GM: Theronie, twoja sztuka wojownicza nie pozostawiła szans Goblina 1. Ciałego przeciwnika zabił twoją szturmującą broń. Goblin 1 nie jest już w stanie ataku, lecz jego śmierć nie oznacza konca. Zostawił po sobie swoich towarzyszy, którzy będą dążyli do zemsty.
+
+Wkrótce, nowy wrog, Goblin 2, staje przed tobą, Theronie. On też nie jest zadowolony ze śmierci swojego kolegi. Czas na nową walkę. Co robisz?
+
+[Mechanika]
+Goblin 2 atakuje: Theron: k20=2+3=5 vs AC 15 - pudło.
+
+GM: Goblin 2 zdecydował się na kontratak. Szybkim ruchem ruszył naprzód, zbroczony w agresję. Theron, nieświadomy o ataku, nie mógł mu przeciwdziałać. Miecz goblina bijący w rytm, szukał szansy na zranienie przeciwnika. Theron nie mogł się bronić, jego ruchy były spowolnione, a goblin wykorzystał to, aby uderzyć go z całą siłą.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 2: HP 18/18
+Tura: 2
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Siedzę w cieniu i analizuję sytuację. Theron, mojemu sojusznikowi, nie szkodzi, ale ten goblin nie jest przeciwnikiem, którego mogę zawsze szanować. Muszę być ostrożny. Patrzę na Goblina 2, który atakuje Theronie. Widać, że jest on agresywny i nie chce przegapić szansy na zemstę. Muszę interweniować, aby ochronić mojego sojusznika.
+
+AKCJA: Używam sztyletu, aby chronić Theronie.
+[Mechanika] Arin przyjmuje postawę obronną (+4 AC do swojej następnej akcji).
+GM: Wciągnęliśmy się w szereg wydarzeń, Arin. Twoja postawa obronna wykazała, że jesteś przynajmniej niezdecydowany. Przyjąłeś postawę obronną, co nie jest źle, ale nie wykazałeś większego wyczulenia. Goblin 2 nie jest przeciwnikiem, którego należy szanować, a Theron nie potrzebuje twojej ochrony. Teraz twoja postawa obronna sprawi, że Theron musi czekać, aż jego ruchy zostaną zablokowane. To nie jest najlepsze rozwiązanie, ale to, co zrobiłeś, to konsekwencja twojej decyzji.
+
+Teraz Twoim celem jest oczekiwanie, co zrobią wrogowie. Goblin 2 nie zrezygnował z ataku, a Theron musi czekać, aż jego ruchy zostaną zablokowane. Twoja postawa obronna jest przynajmniej skuteczna, ale nie jest pewne, czy to ci pomoże w dalszej gry. Musisz wziąć to pod uwagę i zdecydować, co robisz dalej.
+
+
+Theron: Zaczynam analizować sytuację. Theron nie potrzebuje ochrony, a Goblin 2 nie jest przeciwnikiem, którego mogę zawsze szanować. Moja postawa obronna była zbyt skuteczna, a Theron musi czekać, aż jego ruchy zostaną zablokowane. Teraz muszę zdecydować, co robisz dalej.
+
+AKCJA: Używam miecza długiego, aby atakować Goblina 2.
+[Mechanika] Theron atakuje: Goblin 2 (miecz długi): k20=17+4=21 vs AC 12 - trafienie, 10 obrażeń (Goblin 2: HP 18 -> 8).
+GM: Theron, Twoja postawa jest ostrożna, ale nie dostatecznie ostrożna. Twoja sztuka mieczowa jest zbyt skuteczna, a Goblin 2 nie ma szans, aby zacząć wypierać. Teraz, kiedy Twoja ataka przyniosła tak duże obrażenia, Goblin 2 pada na ziemię, śmiertelnie ranny. To nie koniec jego akcji, Theron, bo jego towarzysze już się szykują do ataku. Wszystko to, co widziałeś dotąd, to tylko wstęp do kolejnego, o wiele bardziej niebezpiecznego starcia.
+
+[Mechanika]
+Goblin 2 atakuje: Arin: k20=10+3=13 vs AC 17 - pudło.
+
+GM: Goblin 2, zębiąc się gniewem, szarpał szponami, próbując zaskoczyć Arina. Wyrzucił swoją krótką szpadę, która znikąd wyłoniła się, aby ciąć się w kierunku Arina. Ten, nie wiecznie gotów, nie zdążył uniknąć ataku, ale jego sztylet, wyjątkowo sprytny, odparował szpadę.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 2: HP 8/18
+Tura: 3
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Zaczynam analizować sytuację i patrzę na Goblina 2, który próbuje zaskoczyć mnie swoją krótką szpadą. Widzę, że Theron jest na mojej lewej stronie, więc nie mogę go zignorować. Wyciągam swojego sztyleta i gotuję się do obrony. Patrzę na Goblina 2 i widzę, że jego atak jest zbyt powolny, aby go uniknąć.
+
+AKCJA: Obrona.
+[Mechanika] Arin przyjmuje postawę obronną (+4 AC do swojej następnej akcji).
+GM: Arin, zaczynasz analizować sytuację i patrzysz na Goblina 2, który próbuje zaskoczyć cię swoją krótką szpadą. Widzisz, że Theron jest na twojej lewej stronie, więc nie możesz go zignorować. Wyciągasz swój sztylet i gotujesz się do obrony. Patrzysz na Goblina 2 i widzisz, że jego atak jest zbyt powolny, aby go uniknąć.
+
+Twoja postawa obronna jest gotowa, ale Goblin 2 nie jest zainteresowany Twoją obroną. Wcale nie próbuje atakować cię, ale kontynuuje swoją próbę zaskoczenia. Po prostu, czekasz na swoją szansę.
+
+Teraz, Arin, czekasz na swoją następną akcję. Twoja postawa obronna zwiększa Twoją odporność na ataki, ale to nie oznacza, że Twoja obrona jest bezwzględnie skuteczna. Musisz kontynuować swoją obronę i czekać na swoją szansę. Może wtedy zaczniesz atakować.
+
+
+Theron: Aniutko, widzę, że Goblin 2 próbuje zaskoczyć mnie swoją krótką szpadą, ale jego atak jest zbyt powolny, aby go uniknąć. Muszę się postawić na obronę i czekać na swoją szansę. Może wtedy zacznę atakować. Chcę się skupić na swojej postawie obronnej i czekać na moment, aby móc zareagować.
+
+AKCJA: Obrona.
+[Mechanika] Theron przyjmuje postawę obronną (+4 AC do swojej następnej akcji).
+GM: Theron, zaczniesz czekać na swoją szansę. Twoja postawa obronna jest solidna, a Twoja szpada, gotowa do ataku. Goblin 2, widać, że nie jest zbyt pewny siebie, ale wciąż próbuje atakować. Twoja postawa obronna +4 AC do Twojej następnej akcji, co oznacza, że Twoja szansa na atak jest coraz większa.
+
+Widmo, duch zaginionego strażnika, przeciąga się niepojętnym szeptem, co wciąż niepokoi. Szepty pochodzą z kamienia ukrytego w korzeniach najstarszego drzewa, a goblini są jego sługami. Widać, że coś niepokoi w tym miejscu, ale co? To tylko szept, a nic więcej. Twoja misja jest egzekucją zasad, a nie pomaganiem. Czas na decyzję, Theron. Co zrobisz dalej?
+
+[Mechanika]
+Goblin 2 atakuje: Theron: k20=7+3=10 vs AC 19 - pudło.
+
+GM: Goblin 2, zaniepokojony obecnością bohaterów, ruszył do ataku. Theron, nie spiesząc się, przygotował się do parowania. Miecz długi, w jego rękach, świecił w słabym świetle pochodni. Goblin 2, zdecydowany na szybki kontratak, uderzył swoją broczą. Theron, ze swoją szybką reakcją, uniknął trafienia, ale jego postawa nie była zbyt pewna.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 2: HP 8/18
+Tura: 4
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Czyżby nie szło mi o niczym innym, niż o swoim wygodzie. Goblin 2, ten mały i niepewny siebie, próbuje atakować. Czyżby nie wiedział, że ja jestem Arin, złodziej, który nie stracił swojego zdrowia na drodze. Widać, że ten goblin, ten mały, nie ma zamiaru dać mi spokojnego wieczoru. Czyżby, ale ja jestem przeciwnie. Ja jestem Arin, złodziej, który wie, jak wygrać. AKCJA: Obrona.
+[Mechanika] Arin przyjmuje postawę obronną (+4 AC do swojej następnej akcji).
+GM: Arin, złodziej, który uważa się za mistrza wygrywania. Czasami myśli, że swoje zdrowie nie jest mu potrzebne, ale teraz okazało się, że błąd. Goblin 2, ten mały i niepewny siebie, próbuje atakować, a ty, Arin, próbujesz się bronić. Czyżby nie wiedział, że gobliny są sługami Szeptów, które mogą powiedzieć ci, co się stało z twoim zdrowiem.
+
+Teraz, Arin, twoja postawa obronna jest gotowa. Czas na następną akcję. Co ty zdeczysz się teraz zrobić?
+
+
+Theron: Wcielam się w postać Theron, wojownika. Patrzym na sytuację i widzę, że goblin 2 próbuje atakować. Widać, że nie jest on zbyt pewny siebie, ale to nie zmienia faktu, że jest wrogiem.
+
+Postawa obronna, którą przygotowałem, jest gotowa. Teraz czas na następną akcję. Głównym wrogiem jest goblin 2, który ma 8 punktów życia z 18 możliwych. Decyduję się na atak, aby odeprawić jego atak i zmusić go do rezygnacji z walki.
+
+AKCJA: Atakuję Goblina 2.
+[Mechanika] Theron atakuje: Goblin 2 (miecz długi): k20=11+4=15 vs AC 12 - trafienie, 14 obrażeń (Goblin 2: HP 8 -> 0). Goblin 2 pada.
+GM: Theronie, widocznie Twoja sztuka mieczem długim sprawiła, że goblin 2 przestał istnieć. Ciało wroga leży przed Tobą, a jego szkieletowy głos przeciął się w długim, nagłym rykiem. Zanim to nastąpiło, goblin próbował wykazać swoją inteligencję, próbując przestraszyć Cię swoimi sarkastycznymi komentarzami. Teraz, jego ciało leży bezwładnie, a jego umysł znikł w nieznanym kierunku.
+
+Theronie, pamiętaj, że nie wszystkie wrogowie są tacy łatwi do pokonania. Goblini są sługami szepy, i jeśli nie zwrócisz uwagi na jego wypowiedzi, możesz ponownie spotkać się z tym, co pozostało z goblinem 2. Teraz, Twoja postać stoi przed ciałem wroga, który nie jest już szansą na atak. Co robisz dalej?
+
+
+[GM kończy starcie: wrogowie pokonani; trudność 1.0 -> 1.15]
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+Tura: 5
+Trudność: 1.15
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin: Zaczynam się podejrzewać, że ten goblin 2 miał nieco więcej w ręku niż tylko swoje 8 punktów życia. Widać, że szepał coś, przedtem, kiedy Theron go zabił. Teraz, patrzę na jego ciało i czuję, że nie powinnam przepuszczać tej szansy na wypytanie się, co szepał. Wygląda na to, że Theron nie zwracał uwagi na jego słowa, a mogą one mieć ważne znaczenie. Postanawiam, że podejmię się rozmowy z tym ciałem, aby dowiedzieć się, co szepał. Goblin 1, który jeszcze żyje, wygląda niebezpiecznie, ale nie mogę zapomnieć o tej szepowskiej wypowiedzi.
+
+Theron: Podejmuję się rozmowy z goblinem, który już nie żyje. Patrzę na jego ciało i słucham, co szepał. Czasem słyszę, że ktoś szepcze coś w ucho, a czasem szepcze coś w usta. Myślę, że mogę usłyszeć coś ważnego, co mogłoby pomóc w naszym pochodzie. Zaczynam słuchać, starając się wyodrębnić te słowa, które szepał. Goblin 1 widać patrzy na mnie z niepokojem, ale ja nie zwracam na niego uwagi, skupiony jestem na słuchaniu szepotu martwego goblina.
+
+Arin: Zaczynam się skupić na słuchaniu szepotu martwego goblina. Słyszę, że szepał coś, co brzmi... "Głęboka... dolina... szukać..." Czasem słyszę tylko słowa, a czasem całą wypowiedź. Chcę usłyszeć, co szepał, bo to mogłoby mieć wpływ na nasz pochód. Goblin 1 widać patrzy na mnie z niepokojem, ale ja nie zwracam na niego uwagi, skupiony jestem na słuchaniu. Wygląda na to, że ten szepot jest ważny, a ja muszę go usłyszeć.
+
+Theron: Słucham szepotu martwego goblina, skupiony na każdym słowie, które szepał. Głęboko wiem, że to może być ważne dla naszego pochodu, a ja chcę usłyszeć, co szepał. Szepot brzmi coraz bardziej wyraźnie, a ja mogę usłyszeć, że szepał coś o głębokiej dolinie, w której trzeba szukać czegoś. Goblin 1 patrzy na mnie z niepokojem, ale ja nie zwracam na niego uwagi, skupiony jestem na słuchaniu. Teraz szepot przestaje być słyszalny, a ja muszę zdecydować, co robić dalej. Patrzę na ciało goblina, starając się wyodrębnić coś ważnego.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+Tura: 6
+Trudność: 1.15
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin: Wreszcie mogłem usłyszeć, co szepał ten martwy goblin. Teraz muszę zdecydować, co robić dalej. Patrzę na ciało goblina, starając się wyodrębnić coś ważnego. Czasem ludzie mówią, że złodzieje mają szczególny zmysł, i teraz czuję, że to prawda. Czytam w goblinie, próbuję odgadnąć, co szepał. Widać, że szepot jest ważny, a ja muszę go zrozumieć. Teraz patrzę na Goblina 1, ale nie zwracam na niego uwagi, skupiony jestem na swoich przemyśleniach.
+
+Theron: Wziąłem się w pomyślność, skupiony na słowie martwego goblina. Czasami takie szepoty mogą być ważne dla naszego pochodu. Patrzę na ciało goblina, starając się wyodrębnić coś ważnego. Mogę wyodrębnić coś, co powiedział, a to może pomóc nam w dalszym marszu. Teraz patrzę na Goblina 1, ale nie zwracam na niego uwagi, skupiony jestem na swoich przemyśleniach. Następnie zaciskam rękę na rękojeści miecza, gotów do dalszej drogi.
+
+Arin: Zaczynam analizować szepot martwego goblina. Czytam w nim coś, co wydaje się ważne. Mogę wyodrębnić coś, co może pomóc nam w dalszym marszu. Patrzę na ciało goblina, starając się wyodrębnić każde słowo. Czasem ludzie mówią, że złodzieje mają szczególny zmysł, i teraz czuję, że to prawda. Teraz patrzę na Goblina 1, ale nie zwracam na niego uwagi, skupiony jestem na swoich przemyśleniach.
+
+Theron: Staję się Theronem, wojownikiem, i wyciągam rękę, by dotknąć rękojeści miecza. Patrzę w dół, ku ciału goblina, i skupiam swoją uwagę na szepotach martwego stworzenia. Czasem słowa te mogą być ważne, a ja nie chcę przegapić niczego ważnego. Wyciągam rękę, by dotknąć goblinowi, a następnie patrzę w jego oczy. "Goblin 1", mówię, "co powiedział, skoro zginął?" Mam nadzieję, że jego słowa będą miały znaczenie dla naszego pochodu.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+Tura: 7
+Trudność: 1.15
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin: Zaczynam analizować szepot martwego goblina. Patrzę na niego, starając się wyodrębnić każde słowo. Wydaje się, że szepał coś o "Głębokiej dolinie" i "szukaniu". Czasem ludzie mówią, że złodzieje mają szczególny zmysł, i teraz czuję, że to prawda. Mogę wyodrębnić coś, co może pomóc nam w dalszym marszu.
+
+Szybko patrzę na Goblina 1, ale nie zwracam na niego uwagi, skupiony jestem na swoich przemyśleniach. Czasem szepot goblina może być ważny, a ja nie chcę przegapić niczego ważnego. Zaczynam się gotować, by szybko odejść, i szukać Głębokiej doliny.
+
+Theron: Zaczynam się gotować do odejścia, szukając w ekwipunku najlepszych przedmiotów na trasę. Zwracam uwagę na miecz, który jest moją najważniejszą bronią. Chwilę wyciszałem, aby nie przegapić niczego ważnego. Teraz gotów do wyjścia, podchodzę do Goblina 1 i patrzę mu w oczy. "Goblin 1, powiedź, co szepał, zanim zginął", mówię. Czasem słowa te mogą być ważne, a ja nie chcę przegapić niczego ważnego.
+
+Arin: Zaczynam podejrzewać, że Głębokiej dolina może być ważnym miejscem, które warto odnaleźć. Rozglądam się, próbując odnaleźć jakieś wskazówki, co mogłoby pomóc nam w dalszym marszu. Patrzę na Goblina 1, ale nie widzę niczego, co mogłoby mi pomóc. Wyciszyłem się, aby nie przegapić niczego ważnego, i zacząłem szukać w swoim ekwipunku najlepszych przedmiotów na trasę. Zwracam uwagę na swój miecz, który jest moją najważniejszą bronią. Teraz gotów do wyjścia, zaczynam się oddalać od ciała Goblina 2, szukając Głębokiej doliny.
+
+Theron: Zaczynam się gotować do odejścia, szukając w ekwipunku najlepszych przedmiotów na trasę. Moje oczy przeszły przez ekwipunek, aż doszło do mojego plecaka, w którym znajduje się moja wewnętrzna mapa. Wyjmuję ją i rozglądam się, aby upewnić się, czy nie przegapiłem niczego ważnego. Teraz widzę, że mapa jest przekreslowana i oznaczona w różnych miejscach. Patrzę na nią, starając się zrozumieć, co oznacza to. Widać, że oznaczenia te mogą prowadzić nas do Głębokiej doliny. Głębokiej doliny, które Goblin 1 szepnął przedtem. Czasem słowa te mogą być ważne, a ja nie chcę przegapić niczego ważnego. Teraz gotów do wyjścia, zaczynam się oddalać od ciała Goblina 2, szukając Głębokiej doliny. Patrzę na Goblina 1, patrzę na Arina, ale nic nie powiedział. Wybiegam, szukając drogi, która mogłaby nas do niej prowadzić.
+
+
+[GM kończy rozmowę swobodną]
+
+[System] Na scenę wkraczają wrogowie: Wilk (HP 25).
+
+
+------------------------------------------------------------
+

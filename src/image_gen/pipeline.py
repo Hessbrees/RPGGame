@@ -21,6 +21,7 @@ class RenderJob:
     prompt: str
     negative_prompt: str
     seed: int
+    event_id: int | None = None
 
 
 class IllustrationPipeline:
@@ -73,7 +74,8 @@ class IllustrationPipeline:
 
         self._ensure_tokenizer()
         prompt, negative = self.builder.build(scene, game_state.players)
-        job = RenderJob(turn, scene, prompt, negative, self.config.base_seed + self._counter + len(self.queue))
+        job = RenderJob(turn, scene, prompt, negative, self.config.base_seed + self._counter + len(self.queue),
+                        event_id=message.get("event_id"))
         self._last_turn = turn
 
         if self.config.mode == "deferred":
@@ -111,6 +113,7 @@ class IllustrationPipeline:
             model_id=self.config.model_id,
             loras=list(self.config.lora_paths),
             scene=job.scene.to_dict(),
+            event_id=job.event_id,
         )
         self._counter += 1
         path = self.gallery.save(image, record)

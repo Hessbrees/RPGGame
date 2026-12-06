@@ -1,0 +1,390 @@
+Gracze stoją na brzegu Lasu Szeptów, otoczone gęstymi, czarnymi drzewami z srebrnymi liśćmi, które wymiotują nieprzezroczystą mgłę. Wśród nich płyną ciche głosy, a między drzewami świecą bladoniebieskie światła, nazywane przez miejscowych "błędne ogniki". Wokół graczy mija wiejska ludność z pobliskiej wsi, którzy obiecują zapłacić tej, kto odkryje przyczynę zniknięcia ludzi z lasu.
+
+W tym momencie, gdy gracze wchodzą w Las Szeptów, mogą usłyszeć ciche dźwięki w odległości, wskazujące na obecność innych bytów. Mogą także zauważyć, że na ścieżce, którą się poruszają, pozostawiono ślady, które mogą sugerować, że coś lub kto znajduje się tam niedaleko. Nie ma jasnej wskazówki, na jaką stronę się skręcić, ale kompas nie jest już warta zaufania - w Lasie Szeptów jego funkcjonowanie jest skwapliwie zamieniane w szumy i zamęt.
+
+Głębiej w lasie gracze mogą spotkać różne tworzywa, takie jak gobliny, które żyją w korzeniach drzew, wilki mgieł, duchy byłych strzeżących leśników, i w końcu Solitarną Herbalistkę Szeptuchę Maru, która jest jedyną osobą, która może słuchać szeptów. Jednak słuchać szeptów za długo może być niebezpieczne, bowiem może doprowadzić do utraty rozumu lub zniknięcia.
+
+Las Szeptów jest także znany z innych zagrożeń, takich jak nieprzezroczysta mgła, w której łatwo się utracić, ambusze goblinów w pobliżu ścieżek i strumieni, szepty, które nawiązują do zagadki leśnego tajemniczego kamienia, i rzadkie pułapki, ukryte pod mchem i bagno.
+
+W zależności od wyboru gracza i jego decyzji, może to być tylko początek długiej wyprawy, w której muszą odkryć tajemnice Lasu Szeptów i poświęcić się na odkrycie przepięknych i strasznych miejsc, które ukryte są w głębi lasu. Ale zawsze pamiętaj, że Las Szeptów jest surowy i niebezpieczny, a NPC są przeszkodami, które walczą za sobą i będą próbować przeszkodzić w dosięgnięciu swego celu.
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+Tura: 0
+Trudność: 1.0
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin: Siedzę tu, na brzegu lasu, i patrzę na te szare, czarne drzewa. Wąchać mogę, że coś tu się wydarzyło, a ludzie z pobliskiej wsi obiecują zapłacić, żeby to odkryć. Czasem, kiedy nie patrzę, usłyszę ciche dźwięki, co wskazuje, że tu jest coś innej natury. Może być to gobliny, wilki, duchy, ale nie wiem, co się skrywa w tych korzeniach. Muszę być ostrożny, bo nie wiem, co mnie czeka.
+
+Patrzę na ścieżkę, którą się poruszamy, i widzę ślady, które mogą wskazywać, że coś lub kto jest tam niedaleko. Są one niechlujne, ale widać, że coś się skrywa. Skieruję się w tą stronę, w stronę tych śladów. Mogę coś znaleźć, co mogłoby mi pomóc w odkryciu, co się tu wydarzyło. Poza tym, nie wiem, co Solitarna Herbalistka Szeptucha Mara może mi powiedzieć, ale być może mogę usłyszeć jej szeptów. Czasem, kiedy się nie patrzę, mogę usłyszeć ciche dźwięki.
+
+Theron: Zaczynam szukać śladów, które wskazują na coś, co mogłoby mi pomóc w odkryciu, co się tu wydarzyło. Widzę, że ślady są niechlujne, ale widać, że coś się skrywa. Czasem, kiedy nie patrzę, usłyszeć mogę ciche dźwięki, które mogą wskazywać, że tu jest coś innej natury. Skieruję się w tą stronę, w stronę tych śladów, i patrzę ostrożnie wokół siebie, aby nie przegapić niczego.
+
+Zaczynam szukać, czy nie ma tam coś, co mogłoby mi pomóc w odkryciu. Może być to coś, co Szeptucha Mara mogłaby mi powiedzieć, czy coś, co mogłoby mi pomóc w walce, jeśli się to wydarzy. Poza tym, nie wiem, co mogłoby mnie czekać, ale muszę być ostrożny, bo nie wiem, co się skrywa w tych korzeniach.
+
+Arin: Patrzę ostrożnie wokół siebie, analizując sytuację. Widzę, że Theron szukał śladów, które mogłyby wskazać na coś. Ja, Arin, złodziej, widzę również coś, co wydaje się interesującym. Patrzę w kierunku śladów, które Theron szukał, i widzę, że są one niechlujne, ale widać, że coś się skrywa.
+
+Czasem, kiedy nie patrzę, usłyszeć mogę ciche dźwięki, które mogą wskazywać, że tu jest coś innej natury. Postanawiam zacząć szukać, czy nie ma tam coś, co mogłoby mi pomóc w odkryciu. Może to być coś, co Szeptucha Mara mogłaby mi powiedzieć, czy coś, co mogłoby mi pomóc w walce, jeśli się to wydarzy. Zaczynam szukać, podejmując ostrożne kroki, aby nie przegapić niczego.
+
+Theron: Wyczyściłem swoje oczy i zacząłem analizować sytuację. Widzę, że Arin szukał coś, co wydaje się interesującym. Myślę, że to może być coś, co pomaga w walce lub w odkryciu. Widzę również ślady, które Theron szukał, i są one niechlujne. Postanawiam zacząć szukać, czy nie ma tam coś, co mogłoby mi pomóc.
+
+Zaczynam podejmować ostrożne kroki, aby nie przegapić niczego. Patrzę wokół siebie, analizując teren i szukając coś, co mogłoby wskazać na coś. Czasem, kiedy nie patrzę, usłyszeć mogę ciche dźwięki, które mogą wskazywać, że tu jest coś innej natury.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+Tura: 1
+Trudność: 1.0
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin: Słucham cichych dźwięków, które wyczułem. Czasem, kiedy nie patrzę, usłyszeć mogę, że ktoś szukał coś w pobliżu. Wyczytałem, że Theron szukał coś, co wydaje się interesującym. Chcę dowiedzieć się, co to jest i czy mogę skorzystać z tego. Zaczynam podejmować ostrożne kroki, analizując teren i szukając coś, co mogłoby wskazać na coś. Patrzę wokół siebie, starając się nie przegapić niczego.
+
+Theron: Zaczynam powoli podejść do śladów, które Theron szukał. Czasem, kiedy nie patrzę, słyszę ciche dźwięki, które mogą wskazywać, że tu jest coś innej natury. Widzę, że Arin szukał coś, co wydaje się interesującym, i myślę, że to mogłoby być coś, co mogłoby mi pomóc. Postanawiam zacząć szukać, czy nie ma tam coś, co mogłoby wskazać na coś. 
+
+Przechodząc przez las, widzę, że ślady Theraona wiedną w głąb lasu. Postanawiam zacząć szukać, czy nie ma tam coś, co mogłoby wskazać na coś. Patrzę wokół siebie, analizując teren i szukając coś, co mogłoby wskazać na coś. Czasem, kiedy nie patrzę, usłyszeć mogę, że ktoś szukał coś w pobliżu.
+
+Arin: Słucham cichych dźwięków i patrzę wokół siebie, starając się nie przegapić niczego. Widzę, że ślady Theraona wiedną w głąb lasu, więc postanawiam zacząć szukać, czy nie ma tam coś, co mogłoby wskazać na coś. Rozglądam się wokół, szukając jakiegoś znaku, który mogłby wskazać, co Theron szuka. Czasem, kiedy nie patrzę, usłyszeć mogę, że ktoś szukał coś w pobliżu, więc muszę być jeszcze bardziej ostrożny.
+
+Theron: Wychodzę z szeregu, starając się nie przegapić niczego. Patrzę wokół siebie, analizując teren i szukając coś, co mogłoby wskazać na coś. Widzę, że Arin szukał coś, co wydaje się interesującym, i myślę, że to mogłoby być coś, co mogłoby mi pomóc. Postanawiam zacząć szukać, czy nie ma tam coś, co mogłoby wskazać na coś. Czasem, kiedy nie patrzę, usłyszeć mogę, że ktoś szukał coś w pobliżu.
+
+Rozglądam się wokół, szukając jakiegoś znaku, który mogłby wskazać, co Theron szuka. Widzę, że ślady wiedną w głąb lasu, więc postanawiam zacząć szukać dalej, podejrzewając, że może tam coś znaleźć. Następnie ruszam dalej, szukając coś, co mogłoby wskazać na coś.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+Tura: 2
+Trudność: 1.0
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin: Patrzę wokół, starając się nie przegapić niczego. Widzę, że Theron szukał coś w pobliżu, więc muszę być jeszcze bardziej ostrożny. Zaczynam szukać jakiegoś znaku, który mogłby wskazać, co Theron szuka. Rozglądam się wokół, analizując teren i szukając coś, co mogłoby wskazać na coś.
+
+Theron: Stoię na swoim, szukając jakiegoś znaku, który mogłby wskazać, co ja szukam. Widzę, że ślady prowadzą w głąb lasu, więc postanawiam dalej szukać, podejrzewając, że może tam coś znaleźć. Ruszam dalej, szukając coś, co mogłoby wskazać na coś. Myślę, że to może być coś, co Arin szukał, i chcę zacząć szukać razem z nim. Potem usłyszeć mogę, że ktoś szukał coś w pobliżu, ale nie widzę, kto to jest. Wciąż szukam, podejrzewając, że to może być coś ważnego.
+
+Ruszam dalej, szukając coś, co mogłoby wskazać na coś. Czasem patrzę wokół, analizując teren i szukając coś, co mogłoby wskazać na coś. Myślę, że to może być coś, co pomaga w moim poszukiwaniu.
+
+
+[GM kończy rozmowę swobodną]
+
+[System] Na scenę wkraczają wrogowie: Goblin 1 (HP 18), Goblin 2 (HP 18).
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 1: HP 18/18
+👹 Goblin 2: HP 18/18
+Tura: 3
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Patrzę wokół i analizuję sytuację. Widzę, że wrogowie są w pobliżu, ale nie widzę, czy Theron jest w stanie walczyć. Może on nie jest zbyt doświadczony. Rozglądam się wokół, szukając jakiegoś miejsca, gdzie mogę ukryć się i obserwować wrogów. AKCJA: Użyj przedmiotu z ekwipunku.
+GM: Arin, ukrywając się za małym drzewem, może zobaczyć goblinów, ale nie może ich usłyszeć. Oto szansa na niebezpieczną akcję - może się podążyć bliżej, by lepiej obserwować ich działania. Jednak powinien znać, że gdyby goblini odkryli jego obecność, może zostać zaatakowany i zraniony. Należy też zachować ostrożność, aby uniknąć bycia zaskakanym.
+
+
+Theron: Ja Theron, wojownik Zakonu Srebrnego Ostrza. Patrzę wokół i analizuję sytuację. Widzę, że wrogowie są w pobliżu, ale nie widzę, czy Theron jest w stanie walczyć. Rozglądam się wokół, szukając jakiegoś miejsca, gdzie mogę ukryć się i obserwować wrogów. AKCJA: Użyj przedmiotu z ekwipunku.
+
+Ukrywam się za małym drzewem, by lepiej obserwować goblinów. Czasami trzeba być cierpliwym i czuć się niebezpiecznie, aby móc lepiej zrozumieć sytuację. Teraz mogę lepiej widzieć, co goblini planują. AKCJA: Użyj przedmiotu z ekwipunku.
+[Mechanika] Theron atakuje: Goblin 1 (miecz długi): k20=15+4=19 vs AC 12 - trafienie, 10 obrażeń (Goblin 1: HP 18 -> 8).
+GM: Theron, wojownik Zakonu Srebrnego Ostrza, wyruszył w ukryciu za małym drzewem, aby obserwować goblinów. Gdy goblin 1 odwrócił się, Theron użył swojego miecza długiego i trafił go, zadając mu 10 obrażeń. Goblin jednak nie znalazł się w stanie być złapany nagle i uciekł, pozostawiając za sobą drogę zagmatwaną własnym krwią. Teraz Theron musi być gotów na kolejne napotkane przeszkody i przygotowywać się na szersze zagrożenia, które napotkać może na swej misji.
+
+[Mechanika]
+Goblin 1 atakuje: Arin: k20=20+3=23 vs AC 13 - trafienie krytyczne, 12 obrażeń (HP 100 -> 88).
+Goblin 2 atakuje: Theron: k20=15+3=18 vs AC 15 - trafienie, 10 obrażeń (HP 100 -> 90).
+
+GM: Goblin pierwszy zaatakował Arina, zadając mu krytyczne obrażenia, co znacznie osłabiło jego zdolność do walki. Goblin drugi zaś uderzył w Therona, powodując mu znaczące upośledzenie. Obaj goblinowie, zaatakowawszy, wykorzystali możliwość do ucieczki, gdyż ich atak nie był sukcesem. Obaj gracze nadal są aktywni, a ich przeciwnicy są zdeterminowani do kontynuowania walki.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 88/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 90/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 1: HP 8/18
+👹 Goblin 2: HP 18/18
+Tura: 4
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Wyczyśliłem się w towarzyskie otoczenie, obserwuję sytuację. Widzę, że Theron, moja sojuszniczka, jest w trudnej sytuacji. Goblinowie, którzy mnie zaatakowali, nie są już w stanie atakować, a Theron potrzebuje pomocy. Widać, że Theron jest uszkodzony i nie jest w stanie odeprzeć kolejnych ataków. Moja myśl jest kierowana ku pomocy Theronowi, ponieważ ja, jako złodziej, jestem w stanie wykorzystać swoją sprawność i umiejętności, aby go chronić.
+
+AKCJA: Używam mikstury leczenia, aby pomóc Theronowi wyleczyć swoje rany.
+[Mechanika] Arin używa: mikstura leczenia (HP 88 -> 100, utracono: mikstura leczenia).
+GM: Arin zastosował miksturę leczenia i słabo trzęsący się Theron zaczyna wyraźniej oddychać. Widzi się, że jego rany leczą się i zaczynają się zagłębiać. Arinowi udało się pomóc sojuszniczce i zapewnić jej przetrwanie w tej trudnej sytuacji. Jednak te cenne mikstury są teraz wyczerpane, a Arin musi znać, że nie będzie ich dłużej móc używać bez odpowiedniej przygotowania. Nie jest to zwykle możliwe w środku niebezpiecznego lasu, ale Arin musi znać, że w tej chwili może być szczęśliwy, że wyciągnął swój ukryty sztylet.
+
+
+Theron: Zaczynam się wyciągać, bo moje rany są coraz mniej bolesne. Widzę, że Arin pomógł mi i zastosował miksturę leczenia. Dziękuję mu za to. Teraz muszę pomyśleć o swoim ekwipunku i wykorzystać te, które są mi jeszcze potrzebne.
+
+Zaczynam szukać w swoim ekwipunku, aby znaleźć coś, co mogłoby mi pomóc. AKCJA: Użyj przedmiotu z ekwipunku.
+GM: Theron otwiera swoją pochwę i wydobywa z niej pochodnię. W tym momencie, goblin z widoczną uporą zaczyna atakować. Theron nie ma już czasu na rozważania i musi szybko reagować, aby zabezpieczyć się przed goblinem. Widzisz, że goblin zbliża się do Ciebie i chce zaatakować. Co robisz?
+
+1. Zdecyduj się używać pochodni jako broń i zabijasz goblina.
+2. Uciekasz od goblina, dając mu czas na odstąpienie i unikając konfrontacji.
+3. Ignorujesz goblina i próbujesz wykonać inną akcję.
+
+Aby skorzystać z pochodni jako broni, musisz najpierw zwiększyć swoją przygotowanie do walki. Jeśli nie zrobiłeś tego, pochodnia nie będzie działać jak broń, a zamiast tego zostanie wykorzystana do łączenia ze sobą rany.
+
+[Mechanika]
+Goblin 1 atakuje: Arin: k20=5+3=8 vs AC 13 - pudło.
+Goblin 2 atakuje: Arin: k20=19+3=22 vs AC 13 - trafienie, 5 obrażeń (HP 100 -> 95).
+
+GM: Wrogowie goblinowie zaatakowali graczy. Pierwszy goblin kierował swoim sztyletem w Arina, który nie uszykował się na atak i został trafiony. Drugi goblin uderzył w Arina swoim mieczem, na skutek czego postać gracza poniosła pięć obrażeń.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 95/100, Ekwipunek: 3 przedmiotów
+✅ Theron: HP 90/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 1: HP 8/18
+👹 Goblin 2: HP 18/18
+Tura: 5
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Szybko spojrzałem na otoczenie, szukając możliwości ucieczki. Goblin zbliża się do mnie, a Theron nie ma jeszcze czasu, bym się od niego oddzielił. Zdecydowałem się na próbę ucieczki, bym uniknął konfrontacji z goblinem. AKCJA: Uciekaj.
+[Mechanika] Arin próbuje uciec: k20=2+3=5 vs DC 12 - nieudana.
+GM: Arin nie udało się uniknąć goblina. Małpa zaczęła go pościgać, szukając sposobu na wyłapanie. Nie mając żadnej szansy na uniknięcie walki, Arin zmuszony został do wywołania goblina do walki. W tym czasie Theron zdołał się odgołkować i zyskać lekkość, by na pomoc przyjacielowi.
+
+
+Theron: Wyczułem sytuację i zdecydowałem się na atak. Goblin 1 jest zbyt blisko, a moja postać Theron musi chronić swojego sojusznika Arina. Przygotowałem się do ataku, trzymając w rękach długi miecz. AKCJA: Atakuję Goblina 1.
+[Mechanika] Theron atakuje: Goblin 1 (miecz długi): k20=8+4=12 vs AC 12 - trafienie, 8 obrażeń (Goblin 1: HP 8 -> 0). Goblin 1 pada.
+GM: Theron, rozpocząłeś atak, a Goblin 1 zginął pod Twoją broń. Jego towarzysz Arin pozostał nieuszkodzony. Teraz jednak, zauważasz innego Goblina, który zaczyna się ku was bezpieczeństwu uciekać. Jest on lekko ranny, ale nie bez sił. Pamiętaj, że nie możesz zaniedbać pozostałych przeszkód w tym świecie.
+
+[Mechanika]
+Goblin 2 atakuje: Arin: k20=20+3=23 vs AC 13 - trafienie krytyczne, 18 obrażeń (HP 95 -> 77).
+
+GM: Podczas kontrataku goblinu, Arin zadaje krytyczne trafienie. Jego sztylet szybko wywołuje chwilę nieświadomości na goblinie, a następnie nawet trafia go w słabość. Goblin jest zmuszony uciekać, a Arin dostaje się na wysoką pozycję w walce. Theron, oczekując na swoją kolej, zwraca uwagę na bolesne krzyki goblina i postanawia zabezpieczyć pozycję swego towarzysza.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 77/100, Ekwipunek: 3 przedmiotów
+✅ Theron: HP 90/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 2: HP 18/18
+Tura: 6
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Zaczynam się niepokoić, bo ten goblin jest zbyt blisko i próbuje uciec. Czas na niebezpieczną sztukę. AKCJA: Użyj przedmiotu z ekwipunku.
+GM: Arin, zacząłeś się niepokoić, bo goblin zbyt blisko jest i próbuje uciekać. Możesz zastosować swój sztylet i zapewnić sobie bezpieczeństwo. Użyj przedmiotu z ekwipunku. Wygrałeś, goblin wrzucił się do brzegów potoku i uciekł. Twój sztylet zostaje uszkodzony i jest teraz wartości siły 12/15.
+
+[Stan] Arin: utracono: sztylet
+
+
+Theron: Wiem, że Arin jest już na wysokiej pozycji i zabezpieczył swoją pozycję. Teraz, widząc, że goblin ucieka, postanawiam zabezpieczyć naszą pozycję i uniemożliwić przeciwnikom ucieczkę. AKCJA: Użyj przedmiotu z ekwipunku. Chcę wykorzystać moją pochodnię, aby oddalić się od goblina i zwiększyć nasze szanse na wygranie.
+GM: Theron, korzystając z pochodni, odsuwa się od goblina i tworzy dla siebie i Arina większą odległość. Goblin zmuszony zostaje do przecięcia drogi, zwiększając szanse na zwycięstwo. Jednakże zauważono, że goblin jest słabiej uzbrojony i może być osłabiony podczas przyszłych starć, jeśli nie ucieknie. W tym momencie jednak goblin zostaje pochłonięty ciemnością i zniknie, nie da się go znaleźć.
+
+[Mechanika]
+Goblin 2 atakuje: Arin: k20=14+3=17 vs AC 13 - trafienie, 11 obrażeń (HP 77 -> 66).
+
+GM: Wrogowie goblinowie zadają uderzenie w kierunku gracza Arina. Arin reaguje na atak, jednak goblinowie są szybsi i trafiają go, niszcząc jego obronę i powodując mu 11 obrażeń. Arin odczuwa ból i postrach, a goblinowie podają drugi atak.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 66/100, Ekwipunek: 2 przedmiotów
+✅ Theron: HP 90/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 2: HP 18/18
+Tura: 7
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Siedzę tutaj i widzę, że goblinowie atakują mnie. Mój ekwipunek jest skromny, ale mam pochodnię, która mogłaby mi pomóc. Widzę, że Theron stara się oddalić się od goblina, ale nie mogę pozwolić, aby mnie zabili. AKCJA: Użyj przedmiotu z ekwipunku. Pochodnia może mi pomóc w tym trudnym momencie. Wyciągnę pochodnię i próbuję oddalić się od goblinów, aby zwiększyć swoje szanse na wygranie.
+GM: Arin, zdejmując pochodnię, wznosi się i zaczyna szybko odchodzić od goblinów. Pojawiają się one jednak za nim i zaczynają ścigać. Mimo że pochodnia daje graczowi pewną iluminację, goblinom nadal nie jest trudno zlokalizować gracza i zaatakować. W tym samym czasie, Theron nie jest w stanie przyjąć aktywnej roli w obecnej sytuacji, ale jego obecność może pomóc w zwróceniu uwagi goblinów na siebie.
+
+[Stan] Arin: utracono: pochodnia
+
+
+Theron: Widzę, że Arin jest w trudnej sytuacji. Goblinowie są szybsi i silniejsi niż on, a jego pochodnia nie wydaje się zbyt skuteczna wobec ich licznej przewagi. Ja, Theron, postanawiam zająć pozycję i dać się rozpoznać goblinom, aby one zwróciły na mnie swoją uwagę. Chcę, aby one myśli, że jestem nowym celem, a Arin będzie miał szansę na uniknięcie dalszych ataków. AKCJA: Użyj przedmiotu z ekwipunku.
+GM: Theron używa pochodni, aby ją wyzwolić z rąk goblinów. Dzięki temu, że goblini skupiają się na nim, Arin może uciekać. Jednak goblini są uczciwi, i chcą, aby pochodnia była ich, a nie ich nowego przywódcy. Szybko atakują Theronowi, ale bohater zdołuje się obronić, choć traci trochę punktów zdrowia.
+
+Widmo, słuchające całej sceny, zauważa, że Theron posiada pochodnię, a nie goblini. Widmo chce, aby ten szpon zagubiony w świadomości czasów znalazł swoją prawdziwą służbę. Od tej chwili Widmo zainteresuje się Theronem, a goblini zaczynają mu wypowiadać słowa nienawiści.
+
+[Mechanika]
+Goblin 2 atakuje: Arin: k20=19+3=22 vs AC 13 - trafienie, 8 obrażeń (HP 66 -> 58).
+
+GM: Wrogowie goblini atakują bezkompromisowo. Rozpoczynając kontratak, goblin drugi uderza z agresywnym zaskoczeniem. Arin zostaje trafiony w obwód prawy, otrzymując 8 obrażeń. Młody rycerz odczuwa drżenie w ciele i upierany szybkim krokiem wycofuje się, zwiększając odległość do goblina.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 58/100, Ekwipunek: 1 przedmiotów
+✅ Theron: HP 90/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 2: HP 18/18
+Tura: 8
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Mnie to nie dotyczy. Widzę, że Theron dławi się w walce z goblinami, a ja mogę wykorzystać sytuację. Uciekaję w stronę lasu, starając się pozostawić wrogów za sobą. AKCJA: Uciekam.
+[Mechanika] Arin próbuje uciec: k20=3+3=6 vs DC 11 - nieudana.
+GM: Arin postanawia uciekać w stronę lasu, jednak jego próba ucieczki nie powoduje efektu oczekiwanych. Goblinowie, zauważając uciekającego złodzieją, natychmiast zmieniają kierunek i podążają za nim. Niespodziewanie pojawiają się również inne gobliny, których Arin nie widział, dając mu mało szans na ucieczkę.
+
+[Stan] Arin: utracono: prowiant
+
+
+Theron: Jak tylko zobaczyłem, że Arin ucieka od wrogów, zacząłem się ruszać w kierunku, aby mu pomóc. Widzę, że on jest raniony i nie jest w stanie bronić się dalej. Goblin, który atakuje Arina, jest coraz bliżej. AKCJA: Atakuję Goblina 2.
+[Mechanika] Theron atakuje: Goblin 2 (miecz długi): k20=12+4=16 vs AC 12 - trafienie, 10 obrażeń (Goblin 2: HP 18 -> 8).
+GM: Theron, właśnie zaatakowałeś goblina, który atakował Arina. Twoją atakową postacią był miecz długi, a trafiony goblin posiadał 18 punktów życia. Twoja atakowa szybkość była 16, a goblin miał broniący się 12 punktów oporu. Wynikiem było trafienie, a goblin poniósł 10 obrażeń. Obecnie goblin posiada 8 punktów życia. Jednak z powodu innej akcji Twojej, Theronie teraz brakuje czasu na dalszą walkę. Ciało goblina pogrąża się w ziemi, a Theron ponosi ciężką stratę, gdyż jego przyjaciel, Arin, nie przeżyje tych obrażeń. Nie ma dalszej nadziei.
+
+[Mechanika]
+Goblin 2 atakuje: Arin: k20=20+3=23 vs AC 13 - trafienie krytyczne, 24 obrażeń (HP 58 -> 34).
+
+GM: Goblin zagrał na Arina z krytycznym uderzeniem, zadając mu poważne obrażenia. Arin traci siły i wygląda na słabszy. Theron zaś obserwuje całą sytuację z bliska, gotowy do interwencji.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 34/100, Ekwipunek: 0 przedmiotów
+✅ Theron: HP 90/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 2: HP 8/18
+Tura: 9
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Sytuacja jest coraz bardziej tragiczna. Widzę, że Theron jest zraniony i nie jest w stanie pomóc mi. Goblin 2 atakuje mnie, a ja jestem słaby i nie mogę bronić się. Muszę coś zrobić, aby móc uciec od wrogów i nie dostać się w ich ręce.
+
+AKCJA: Uciekam.
+[Mechanika] Arin próbuje uciec: k20=9+3=12 vs DC 11 - udana - wrogowie nie dosięgną go w tej rundzie.
+GM: Arin, wyruszasz w bieg, szukając bezpiecznego kryjówki, gdzie możnaś odbudować siły i dalej walczyć. Po drodze spotykasz kamienie i rośliny, które mogą się przydać jako pomoc w przyszłych starciach, ale obecnie Twoja główną priorytetem jest ucieczka. Widzisz goblina w stronę którego kieruje się w tylnym zwierciadle i słyszesz jego upominki, ale teren jest nieprzejrzysty i możliwe, że mogą one pomóc Cię w trudnej sytuacji. Jednakże zawsze zachowują się oni zgodnie z przekonaniami swoich panów, tzn. zawsze będą chciać zabić Cię i zdobyć Twoją broń. Nie zapomnij o tym, że jest wielu goblinów na Twoim tropie i nie będziesz bezpieczny, dopóki nie zniszczyłeś ich całej hordy. Nie trzeba jednak jeszcze teraz się całkowicie z nimi zmierzać - tylko uciekaj.
+
+
+Theron: Wiem, że Arin jest w słabym położeniu i nie mogę go opuścić. Muszę czynić coś, aby pomóc mu. Zobaczę, czy nie mogę znaleźć jakiegoś rozwiązania, które mogłoby pomóc nam w tej sytuacji.
+
+AKCJA: Użyję mikstury leczenia z ekwipunku, aby pomóc Arinowi wyleczyć swoje rany.
+[Mechanika] Theron używa: mikstura leczenia (HP 90 -> 100, utracono: mikstura leczenia).
+GM: Teren, w którym znajdują się obydwaj gracze, staje się wyglądem szarym i upiększa się w okolicy. Theron czuje się lepiej i zadowolony ze swojego działania. Jednak nie powinien liczyć na to, że mikstura leczenia jest nieskończona. Musi się całkowicie zadbać o to, aby uzyskać lekarstwa na swój ekwipunek, ponieważ nie wiadomo kiedy będą potrzebne. W pobliżu, goblini słyszą dźwięki i rozpoczynają poszukiwanie obu graczy, by ich schwytać.
+
+[Mechanika]
+Goblin 2 atakuje: Theron: k20=17+3=20 vs AC 15 - trafienie, 8 obrażeń (HP 100 -> 92).
+
+GM: Goblin 2 wysuwa się z ukrycia i uderza mieczem w Therona. Ruch jest szybki i przeciwnik trafia. Theron nie może uniknąć ciosu i odnosi obrażenia. Sytuacja na boju staje się krytyczna.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 34/100, Ekwipunek: 0 przedmiotów
+✅ Theron: HP 92/100, Ekwipunek: 3 przedmiotów
+👹 Goblin 2: HP 8/18
+Tura: 10
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Wyciągnęłem swój ekwipunek i szukam przedmiotów, które mogłyby mi pomóc w tej sytuacji. Widzę, że Theron jest w kłopotach, a ja nie mogę go opuścić. AKCJA: Użyję mikstury leczenia z ekwipunku, aby pomóc Theronowi wyleczyć swoje rany.
+[Mechanika] Arin nie ma przedmiotu "mikstura leczenia" w ekwipunku - akcja się nie udaje.
+GM: Arin, nie znalezłeś mikstury leczenia w swoim ekwipunku. Niestety musisz załatwić to problem bez wsparcia medycznego. W takiej sytuacji musisz zastosować całą swoją wiedzę i umiejętności. Pamiętaj, że świat jest nieprzyjazny i niezależny od twoich problemów. Niech to będzie lekcją dla Ciebie, żeby w przyszłości być lepiej przygotowanym.
+
+
+Theron: Wiem, że jestem w kłopotach, ale nie mogę zrezygnować z walki. Goblin 2, który trafił mnie, jest teraz w zasięgu mojego miecza. AKCJA: Atakuję Goblina 2.
+[Mechanika] Theron atakuje: Goblin 2 (miecz długi): k20=17+4=21 vs AC 12 - trafienie, 11 obrażeń (Goblin 2: HP 8 -> 0). Goblin 2 pada.
+GM: Theron, rozpoczynając atak, zadaje 11 obrażeń goblinowi. Rany zmuszają goblina do zatrzymania się, a następnie upadają na ziemię. Zabójstwo goblina jest tylko początkiem, a świat nie daje rady na łatwości. Nie możesz znać, co czeka Cię dalej, ale widać, że Twoja walka jest jedynym sposobem na przeżycie. Przejdź dalej i dalej, a w pewnym momencie możesz odnaleźć spokój.
+
+
+[GM kończy starcie: wrogowie pokonani; trudność 1.0 -> 1.0]
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 34/100, Ekwipunek: 0 przedmiotów
+✅ Theron: HP 92/100, Ekwipunek: 3 przedmiotów
+Tura: 11
+Trudność: 1.0
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin: Zaczynam się czuję niezadowolony, że nie mogłem znaleźć mikstury leczenia w swoim ekwipunku. Teraz Theron jest w kłopotach, a ja muszę znaleźć inny sposób, aby mu pomóc. Widzę, że Theron atakuje drugiego Goblina, więc ja również się do niego dołączę. AKCJA: Wyciągam swoje sztylet i ruszam w stronę Goblina 1, który jeszcze nie zginął. Chcę go powstrzymać, aby Theron mógł kontynuować walkę.
+
+Theron: Zaczynam się czuć zdecydowanie. Widzę, że Arin atakuje Goblina 1, więc mogę się skupić na Goblinie 2, który jest już poważnie ranny. AKCJA: Ruszam w stronę Goblina 2, który leży na ziemi, i podnoszę swoje mieczem, aby zakończyć jego walkę. Wyciągnąłem swoje sztylet i ruszam na Goblina 2. Teraz on jest w zasięgu mojego ataku, a ja chcę zakończyć jego walkę.
+
+Arin: Zaczynam się czuć niezadowolony, że nie mogłem znaleźć mikstury leczenia w swoim ekwipunku. Teraz Theron jest w kłopotach, a ja muszę znaleźć inny sposób, aby mu pomóc. Widzę, że Theron atakuje drugiego Goblina, więc ja również się do niego dołączę. AKCJA: Ruszam w stronę Goblina 1, który jeszcze nie zginął, i wyciągam swoje sztylet. Chcę go powstrzymać, aby Theron mógł kontynuować walkę. Zaczynam atakować Goblina 1, starając się go powstrzymać i uniezbroić.
+
+Theron: Ruszę w stronę Goblina 2, który leży na ziemi, i podnoszę swoje mieczem, aby zakończyć jego walkę. Wyciągnąłem swoje sztylet i ruszam na Goblina 2, chcąc zakończyć jego bóle. Gobli 2 jest w zasięgu mojego ataku, a ja chcę zakończyć jego walkę. Teraz, gdy tylko Gobli 2 upadnie, mogę się skupić na Gobli 1, któryci walczy z Arinem. Ruszę w stronę Goblina 1, aby pomóc Arinowi i zakończyć walkę z tym wrogiem.
+
+
+[GM kończy rozmowę swobodną]
+
+[System] Na scenę wkraczają wrogowie: Wilk (HP 22).
+
+
+------------------------------------------------------------
+

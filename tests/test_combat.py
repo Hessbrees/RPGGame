@@ -93,6 +93,9 @@ def test_using_missing_item_fails_and_potion_heals_and_is_consumed():
     missing = resolve_player_action(arin, ActionIntent("use_item", item="granat"), state, ConstRng(1))
     assert missing.invalid_item and "nie ma przedmiotu" in missing.lines[0]
 
+    wasted = resolve_player_action(arin, ActionIntent("use_item", item="mikstura"), state, ConstRng(3))
+    assert "pełne zdrowie" in wasted.lines[0] and "mikstura leczenia" in arin.inventory  # przy 100 HP nie marnuje
+
     arin.hp = 40
     healed = resolve_player_action(arin, ActionIntent("use_item", item="mikstury"), state, ConstRng(3))
     assert arin.hp > 40 and "mikstura leczenia" not in arin.inventory and not healed.invalid_item
@@ -192,3 +195,15 @@ def test_parse_scenario_handles_missing_sections():
 def test_vibe_profile_comes_from_player_preferences_file():
     assert "Surowe konsekwencje" in load_vibe_profile(GameVibe.HARD)
     assert "Mix akcji" in load_vibe_profile("zrównoważona")
+
+
+def test_potion_can_heal_an_ally_and_item_typos_are_tolerated():
+    state = make_state("goblin", 1)
+    arin, theron = state.players
+    theron.hp = 50
+    given = resolve_player_action(arin, ActionIntent("use_item", item="mikstura", target="Theron"), state, ConstRng(3))
+    assert theron.hp > 50 and arin.hp == 100 and "mikstura leczenia" not in arin.inventory
+    assert "na Theron" in given.lines[0]
+    arin.inventory.append("prowiant")
+    food = resolve_player_action(arin, ActionIntent("use_item", item="proviants"), state, ConstRng(3))
+    assert not food.invalid_item

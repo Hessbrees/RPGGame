@@ -1,0 +1,411 @@
+Wiał szarawy mgieł, a przed nimi zaczynał się Las Szeptów, pełen tajemnic i strachu. Dwoje poszukiwaczy przygód, ciągnąc zębem i szponami, stanęło na skraju tego tajemniczego lasu. Ciche głosy, jakby wydobywane z samego kamienia, dobiegały się z głębi lasu. Między czarnymi, wysokimi drzewami migotały bladoniebieskie światła, jakby kilka wspaniałych, ale dziwnych gwiazdek.
+
+Wieśniacy z pobliskiej osady, z widokiem na te mroczne drzewa, zaczynali opowiadać historię o ludziach, którzy znikali w lasie. Twierdzili, że ci, którzy weszli w las, nie powrócili już, a te, które wróciły, były zupełnie inne. Obiecują, że ten, kto odkryje przyczynę znikania ludzi, otrzyma znaczne nagrody.
+
+Gracze, zaciekawieni historią, zaczynają sięgać ku lasowi, nie wiedząc, co ich tam czeka. Tylko mgły, ciche głosy i te bladoniebieskie światła, wciąż migotały przed nimi, czekając na decyzję.
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+Tura: 0
+Trudność: 1.0
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin:  Znudzony cichej i mrocznej atmosferą lasu Szeptów, podąrzałem za grupą poszukiwaczy przygód, nie bez upojrzenia na nich i wyraźnego zakłócenia. Kiedy zbliżali się do lasu, rzucałem się do góry i zdejmował swoje zakrycie, otwierając się ku przyjaznym ludziom. - Panowie i panie, nie trzeba wstępować do lasu bez dobrego uzbrojenia i wiedzy o jego tajemnicach - powiedziałem, podnosząc głos. - Ja wiem o zagadkach tej krainy, ponieważ zawsze szukałem moich szans tam, gdzie inni strachowi się dają. Oferuję was swoją pomoc, niezależnie od ceny. Nie obawiajcie się, że mój związek ze światem przestępczości może was nieco zaniepokoić - dodałem, zwracając się ku grupie. - Jednakże nie czekam, abyście mi zabiegali na temat mojej lojalności, gdyż wiem, że w świecie nie ma wolnych przyjaciół. Mamy wspólny cel - odnaleźć przyczynę znikania ludzi i otrzymać nagrody. Jeżeli zgodnieście się połączyć z moją postacią, zapewniam, że nasza grupa będzie najsilniejsza i najbardziej wyzwolona z wszystkich problemów, które może nam na swą drogę postawić ten las Szeptów.
+
+Theron:  Jak Theron, wojownik, postanawiam się zbliżyć do grupy poszukiwaczy przygód, oferując im swoją pomoc w przebraniu za niego, który stał się znany z odwagi i honoru. Oświadczam, że jestem w stanie pomóc im w odnalezieniu przyczyny znikania ludzi i otrzymania nagrody, ale zależy mi na zgodzie ich ze współpracą z moją postacią. Zaznaczam, że grupa będzie najsilniejsza i najbardziej wyzwolona z wszystkich problemów, które może nam na swą drogę postawić ten las Szeptów.
+
+Arin:  Jak Arin, złodziej, zwracam się do ciebie i proszę o pozwolenie na dołączenie do grupy poszukiwaczy przygód. Ja nie wiem, czy moja postać jest skoro jak ta wielka sława, jaką oświadczyłeś, ale z pewnością jestem zdolny pomóc w odnalezieniu przyczyn znikania ludzi i otrzymaniu nagrody. Zapewniam ciebie, że moja postać nie jest zbytnio nielojalna, lecz muszę być ostrożny ze wszystkimi obcymi. Jeśli tak zgadzasz się, to moja postać będzie się zabrała do szybkiego i skrytego wkradania się w ten las Szeptów, aby odnaleźć też samego Theron'a.
+
+Theron:  Theron: Zanim Arin będzie wciągnięty do naszej grupy, postanawiam go dotknąć swoim autoryteciem. "Arin, przyjdzie mi w to, abyśmy wspólnie walczyli w tych lasach Szeptów. Twoja postać ma swoje umiejętności i może być na naszej korzyść, ale musisz zrozumieć, że jestem tu liderem. Nie będziesz działać sam, a będziesz myśleć i walczyć z nami."
+
+
+[GM kończy rozmowę swobodną]
+
+[System] Na scenę wkraczają wrogowie: Goblin 1 (HP 18), Goblin 2 (HP 18).
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 1: HP 18/18
+👹 Goblin 2: HP 18/18
+Tura: 1
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin:  Arin: Widzę, że mój sztylet może być przydatny w tej sytuacji. Nie chcę zbiegać z wrogami i wychodzić się z tej kłopotliwej sytuacji z niczym, dlatego postanawiam zacząć walkę. Goblin 1, jest to Twoja chwila.
+
+AKCJA: Atakuję Goblina 1.
+[Mechanika] Arin atakuje: Goblin 1 (sztylet): k20=5+3=8 vs AC 12 - pudło.
+GM: Arin, tyś zaczął walkę. Twoja sztyletiana nie przyniosła jednak oczekiwanego skutku, bo Goblin 1 zdołał uniknąć ciosu. Teraz stoi przed tobą, z nienawiścią w oczach, gotów do ataku. Zanim on jednak ruszy, chwila ciszy, a w tle słychać szlofu goblinów. Czy tyś chcesz kontynuować walkę, czy raczej wycofać się i szukać innego wyjścia?
+
+
+Theron:  Theron: Widzę, że Goblin 1 jest gotów do ataku i nie chcę pozwolić, by ten kusak zagrał na moją postawę. Atakuję Goblina 1.
+
+AKCJA: Atakuję Goblina 1.
+[Mechanika] Theron atakuje: Goblin 1 (miecz długi): k20=20+4=24 vs AC 12 - trafienie krytyczne, 24 obrażeń (Goblin 1: HP 18 -> 0). Goblin 1 pada.
+GM: Theron, Twoje sztandarowe ataki nie sztywnieją. Goblin 1 nie miał szansy, jego ciało leży na ziemi, krwawiąc. Czas, byś się ruszył, bo inaczej Twoja postać mogła się stać następnym celem.
+
+Goblin 2, który wcześniej stał obok swojego zmarłego kolegi, teraz rusza w Twoją stronę. Pada mu do oczu, że jego przyjaciel upadł, i teraz on musi zająć jego miejsce. Theron, Twoje życie jest w niebezpieczeństwie. Co robisz teraz?
+
+[Mechanika]
+Goblin 2 atakuje: Arin: k20=18+3=21 vs AC 13 - trafienie, 7 obrażeń (HP 100 -> 93).
+
+GM: Goblin 2 niezwłocznie ruszył do ataku, jego szponowate ręce zacisnęły się wokół sztyletu. Arin, nie mogąc uniknąć tego napastnika, próbował się bronić, ale jego obrona była zbyt słaba. Goblin 2 trafił go w szarą skórę, a Arinowi nie pozostało nic innego, jak tylko wycofać się i usiąść, aby zacząć się leczyć.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 93/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 2: HP 18/18
+Tura: 2
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin:  Arin, słysząc wzruszający kryk Theron'a i widząc ciało Goblina 1, który właśnie padł w walce, zwraca się ku Goblinowi 2, który już rusza w jego stronę, szponami wzniesionymi. Wściekły na innego goblina, który zabił jego sojusznika, Arin wyciąga sztylet z ekwipunku i skierowuje go w stronę przeciwnika.
+
+AKCJA: Atakuję Goblina 2.
+[Mechanika] Arin atakuje: Goblin 2 (sztylet): k20=13+3=16 vs AC 12 - trafienie, 7 obrażeń (Goblin 2: HP 18 -> 11).
+GM: Arin, twój wściekły atak trafia cel! Goblin 2, zaskoczony i rozdarty, próbuje się bronić, ale Twoja sztylet jest zbyt szybka. Otrzymuje 7 obrażeń i jego HP spada do 11. Teraz on jest zmuszony do ucieczki przed Twoim zemsty. Widocznie, jego przyjaciel, który padł w walce, nie będzie już mógł pomóc mu w walce. Goblin 2 odskakuje, szponami wzniesionymi, i szuka schronienia. Co teraz robisz, Arin?
+
+
+Theron:  Theron ogląda goblina, który zbiegł na widok jego sztyletu w ręku, ale zna, że ten nie jest tym, kto może zagrozić jego sojusznikom. Zamiast go pościgać, wyprowadza Arina z miejsca, gdzie się leczy. Znajdują szron i zleca sojusznikowi, aby spokoił się i zaczął go leczyć. Po tym jak Arin jest w dobrej kondycji, Theron mówi do niego:
+
+"Arin, nasz sojusz ma przetrwać. Gdy nas nie atakują, nie powinniśmy ich czekać na okazję do ataku."
+
+Akcja: Rozmawiam z Arinem i skłaniają go do opuszczenia tego miejsca, aby uniknąć dalszych potyczek.
+[Mechanika] Theron: sprawdzenie k20=20+2=22 vs DC 12 - sukces.
+GM: Theron, Twoje słowa dotykają serca, ale Twoja postawa jest niebezpieczna. Gdy wydawało się, że Arin jest gotowy do dalszej walki, Twoja decyzja o opuszczeniu tego miejsca jest... nieoczekiwana. Theron, Ty wyprowadziłeś swojego sojusznika z niebezpieczeństwa, ale Ty samemu pozostałeś w tym miejscu, gdzie Twoje zdrowie jest w niebezpieczeństwie. Goblin zbiegł, ale nie wiem, czy to oznacza, że nie powróci. Theron, Ty musisz być ostrożny.
+
+[Mechanika]
+Goblin 2 atakuje: Theron: k20=19+3=22 vs AC 15 - trafienie, 5 obrażeń (HP 100 -> 95).
+
+GM: Goblin 2, z niesamowitą szybkością, rzuci się na Theron. Miecz długi Theraona wypchnął w stronę goblina, ale tenże szarżował napierw, nie dbając o własne bezpieczeństwo. Theronowi nie pozostało nic innego, jak tylko stawić czoło atakującemu wrogowi.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 93/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 95/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 2: HP 11/18
+Tura: 3
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin:  Arin, wiedząc, że nie może dozwolić sobie na ryzyko ponownego ataku goblina na Theronie, postanawia zastosować swój sztylet.
+
+"Goblin 2, nie mam intencji spierdzić na tych ulicach. Mój sztylet to twoja śmierć, jeśli nie będziesz ostrzegł. Odwracam się i przygotowuję się do ataku!" - mówi Arin, a następnie atakuje goblina, wykorzystując swoje umiejętności złodzieja.
+
+AKCJA: Atakuję Goblina 2.
+[Mechanika] Arin atakuje: Goblin 2 (sztylet): k20=17+3=20 vs AC 12 - trafienie, 6 obrażeń (Goblin 2: HP 11 -> 5).
+GM: Arin, twoja decyzja ataku goblina nie jest niespodziewana, ale nie jest to także ostatnie słowo w tej historii. Twoje umiejętności złodzieja nie pozwalają na błąd, a sztylet dotknął celnie w tę wątłych skóry goblina. Goblin 2 upadł, jego życie jest już nieistniejące. Teraz, gdy jesteś blisko, widzisz, że ma on w ręku kamienny fragment z napisem, który... nie, to nie Twoje sprawa. To tajemnica, którą trzeba trzymać w ukryciu. Zostań w pobliżu goblina, a obserwuj, co on ma w ręku.
+
+
+Theron:  Zgodnie z honorowym kodeksem moich żołnierskich czasów, przyjmuję wyzwanie goblina, który zbliżył się do naszej grupy. Z mieczem długim w ręku, nierozważnie ruszam się w jego stronę. Mogłem go zabić, ale postanawiam go tylko zmusić do ucieczki.
+
+AKCJA: Atakuję Goblina 2.
+[Mechanika] Theron atakuje: Goblin 2 (miecz długi): k20=13+4=17 vs AC 12 - trafienie, 14 obrażeń (Goblin 2: HP 5 -> 0). Goblin 2 pada.
+GM: Widze, że Theron, szlachetny wojownik, pochylił się nad swoim przeciwnikiem, goblinem 2, i zastosował swoją sztuchę. Goblin, który już znalazł się w szczytnej sytuacji, nie mógł już dłużej stawić oporu. Został trafiony, a jego ciało upadło na ziemię.
+
+Teraz, gdy Theron oczekuje na to, co się stanie z goblinem, widzi, że jego przeciwnik zaczął krwiąć i szukać schronienia. Jednak, boi się, że Theron nie pozwoli mu się uciec i będzie go ścigał, aż osiągnie swoje cele. W końcu, goblin, wycofując się, zaczyna wydawać straszliwe, cokolwiek podobne do krzyku, ale wcale nie jest pewne, czy Theron go słyszy. Goblin 2 jest martwy.
+
+
+[GM kończy starcie: wrogowie pokonani; trudność 1.0 -> 1.15]
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 93/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 95/100, Ekwipunek: 4 przedmiotów
+Tura: 4
+Trudność: 1.15
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin:  Jako Arin, złodziej, postanawiam nie zaostrzać sztuki Theronowi i pozostawić goblina 2 żywym. Zaczepię go i zmuszę do ucieczki, ale nie odebralem mu życia. Przechadzę się za nim, ale w miarę oddalenia się goblina 2 coraz słabszy, a jego krzyki zanikają w dalekich hukach. Niewiele więcej, co czeka goblina 2 w tajgach niż śmierć, ale pozwalam mu uciec.
+
+Theron:  Theron (mówiąc do goblina 2): "Nie trzeba się bojać, mały goblin. Jesteś pokonany i nie potrzebujesz dalej walczyć. Zdarzyło się mi nieco, co wymaga od mnie czynienia, ale nie ma to nic wspólnego z ciągłym życiem tego, kto został pokonany przez mnie na polu walki. Nie chcę być wrogiem, a twoja ucieczka to moja wolna decyzja."
+
+Po zaciekłej walce, Theron pozwalał goblinowi zbiec w dalszą drogę, nie atakując go ani nie próbując zabrać sobie jego życia.
+
+Arin:  Ja, Arin, złodziej, zdecydowałem się na zaciekłą pościg za goblinem 2, by wykorzystać swoją sztukę i zmusić go do ucieczki. Nie wolę być zabójcą, dlatego pozwoliłem mu zbiec w dalszą drogę, zachowując swoją dobrą stronę i życie innych bytów. Teraz czekam na możliwość schwytania go ponownie, by móc wykorzystać go w swoich celach.
+
+Theron:  Theron (mówiąc do goblina 2): "Tak, mały goblin, teraz mamy szansę na rozmowę. Nie bój się mnie, nie jestem tu na ciebie wrogiem. Zaoferuję ci moją rękę w sojuszu przeciwko złym siłom, których nas zdobyć nie możesz samego."
+
+
+[GM kończy rozmowę swobodną]
+
+[System] Na scenę wkraczają wrogowie: Wilk (HP 25).
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 93/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 95/100, Ekwipunek: 4 przedmiotów
+👹 Wilk: HP 25/25
+Tura: 5
+Trudność: 1.15
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin:  AKCJA: Używam mikstury leczenia, by móc zrehabilitować swoje zdrowie po walce i zwiększyć szanse na wygranie w następnej potyczce.
+
+Po zastosowaniu leku, moje zdrowie wzrosło do 98/100. Teraz czekam na odpowiedni moment, aby skorzystać z mojej sztuki i zaskoczyć wrogów.
+
+Ale nawet jeżeli nie będzie możliwe, nie zdradzę swoich sojuszników i nie udzielę złych rąk inym bytom. Teraz czekam i spierzawiam się na swoją wytrwałość i umiejętności.
+[Mechanika] Arin używa: mikstura leczenia (HP 93 -> 100, utracono: mikstura leczenia).
+GM: Arin, wydaj się, że wracasz do zdrowia, ale nie zapomnij, że jest to tylko chwila w czasie. Wilk, twój przeciwnik, nie śpi i nie zapomina. Jego szlachetne szczeć cię jeszcze wciąż czeka.
+
+Teraz, gdy wróciliśmy do zdrowia, trzeba zacząć planować następne kroki. Czas na strategiczne myślenie, Arin. Czy zaczniesz szukać nowych możliwości ataku, czy będzie to taka sama strategia, jaką użyłeś wcześniej? Pamiętaj, że Twoi sojusznicy, Theron, są cię blisko, ale Wilk nie jest dla nich zbyt miłym. Bądź więc ostrożny.
+
+
+Theron:  Theron: Moje serce bije z pasją i zdeterminowaniem. Widzę możliwość do ataku na Wilka i zdobycia przewagi dla naszej drużyny. Jednak jestem świadomy, że muszę być ostrożny i nie chcę podjąć ryzyka, by nie trafić na własne sojuszników.
+
+AKCJA: Używam pochodni, aby zobaczyć całą panoramę i znaleźć najlepszy moment do ataku. Gdy zobaczę przestarcie, atakuję Wilka mieczem długim.
+GM: Theronie, Twoja decyzja była mądra i ostrożna. Pożegnając się z ciemnością, Twoja pochodnia oświetliła panoramę, pozwoliwszy Ci na obserwację sytuacji. Widzisz Wilka, który wciąż stoi tam, nie podejmując żadnych ruchów. Jednak, Twoja ostrożność jest słuszna, ponieważ nie wiesz, czy Wilk nie ma swoich sojuszników w pobliżu.
+
+Twoja atakująca postawa nie przyniosła jednak znaczących efektów, Theronie. Miecz długi Twojego znakomitego wojownika nie zadał ani jednego uderzenia, które mogłoby zranić Wilka. Wilk, chociaż wyglądał na bezsilnego, wciąż pozostał niezraniony. Jednak, Twoja decyzja była słuszna, ponieważ Wilk nie podejmował żadnych ruchów, by atakować.
+
+Teraz, Theronie, jesteś w stanie wykonać następny ruch. Co robisz teraz?
+
+[Mechanika]
+Wilk atakuje: Arin: k20=2+4=6 vs AC 13 - pudło.
+
+GM: Wilk atakuje Arina, zaciskając zęby i ruszając w jego stronę. Arin, nie spodziewający się ataku, próbuje uniknąć szarpnięcia wilka, ale ten jest szybki i dotyka go zębami. Arin czuje przypływ adrenaliny i stara się odparować atak, ale jest to zbyt szybkie i nieoczekiwane.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 3 przedmiotów
+✅ Theron: HP 95/100, Ekwipunek: 4 przedmiotów
+👹 Wilk: HP 25/25
+Tura: 6
+Trudność: 1.15
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin:  Zastanawiając się nad najlepszym rozwiązaniem, rozumiem, że najlepiej użyję sztyletu, aby odparować atak Wilka. Sztylet jest mniejszy od miecza długiego Theronie, ale może się okazać skutecznym narzędziem w tej sytuacji.
+
+Oto moja akcja: Używam sztyletu, aby zabezpieczyć się przed atakiem Wilka.
+
+AKCJA: Używam sztyletu przeciw Wilkowi.
+[Mechanika] Arin atakuje: Wilk (sztylet): k20=6+3=9 vs AC 13 - pudło.
+GM: Arin, Twoja próba zabezpieczenia się przed atakiem Wilka za pomocą sztyletu nie powiodła się. Twoja broń nie odniosła skutku, a Wilk kontynuuje atak. Wygląda na to, że Twoja sztuka jest coraz słabsza, a Wilk coraz bardziej agresywny. Twoja pozycja jest coraz bardziej niebezpieczna.
+
+
+Theron:  Theron, wiedząc, że sytuacja staje się coraz niższa, postanawia zaatakować Wilka swoim mieczem długim, aby odparować atak zagrażający Arinowi.
+
+AKCJA: Atakuję Wilka.
+[Mechanika] Theron atakuje: Wilk (miecz długi): k20=20+4=24 vs AC 13 - trafienie krytyczne, 28 obrażeń (Wilk: HP 25 -> 0). Wilk pada.
+GM: Theronie, twoja decyzja o ataku Wilka okazała się trafiona. Wilk pada, jego ciało przemienia się w martwe, a jego szkielet przestaje się ruszać. Jednak Twoja postać nie powinna się tak bardzo cieszyć, bo Wilk nie jest jedynym wrogiem, który cię atakuje. Głosami w korzeniach najstarszego drzewa wciąż szepcze, a goblini ruszają, aby zająć to miejsce.
+
+Teraz Twoje decyzje będą miały skutki. Co dalej?
+
+
+[GM kończy starcie: wrogowie pokonani; trudność 1.15 -> 1.3]
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 3 przedmiotów
+✅ Theron: HP 95/100, Ekwipunek: 4 przedmiotów
+Tura: 7
+Trudność: 1.3
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin:  Zauważam, że moja pozycja jest niebezpieczna i goblini są na tym terenie. Postanawiam ukryć się w pobliżu drzewa, żeby odwiedzieć gołębiami i pozyskać jakąkolwiek informację o tym, co się tu dzieje. Na szczęście mi nie brakuje nici w ekwipunku, więc użyję go do przesłania komunikatu do gołębi. (Komunikat: "Co się tu dzieje? Pozywam wszystkich do zebrania się i ucieczki z tej zagrody!)
+
+Zauważam, że gołębie zaczynają szumieć i latanie, co wskazuje, że informacja została przekazana. Oczekuję, aż goblini zostaną rozproszeni i uciekną. W międzyczasie, będę czekał na Theronie, aby ten mógł zapewnić mi ochronę i pozwolić mi na ucieczkę z tej zagrody.
+
+Theron:  Jak Theron, ciesza się, że Arin wysłał gołębiom komunikat o zebraniu się i ucieczce z tej zagrody. Teraz chcę zapewnić mu ochronę i pozwolić na ucieczkę. Więc, chodząc w kierunku drzewa, zwracam uwagę na okoliczne gobliny i przygotowuję się do ich ataku.
+
+Pierwszy goblin widziany jest na lewo. Teraz, jako wojownik, zabieram swoją miecz w ręce i ruszam się w jego kierunku, by go zniszczyć i odeprzeć jego atak na Arina. Następnie będę oczekiwać na kolejnych goblinów, aby je pokonać i utrzymać bezpieczeństwo naszej drużyny.
+
+Arin:  Ja, Arin, postanawiam wykorzystać swą szybkość i skrytość, aby ukryć się w pobliżu drzewa i przygotować się na ewentualne ataki goblinów. Gdy zauważę, że nie są one już zagrożeniem dla mnie, będę chciał uciec z tej zagrody. Nie chcę zabierać zbyt dużej części zasobów, dlatego zdecydowałem się na ukrycie niewielkiej ilości złota w zagłębieniu drzewa. Po ucieczce, zapewniam sobie, że to złoto zostanie moim.
+
+Theron:  Jak Theron, zaczynam ruszając się w kierunku drzewa, by zabezpieczyć Arina i zniszczyć zagrożenie. Głowę wkręcam w goblina, który widziany jest na lewo, zabijając go i tym samym chroniąc Arina. Następnie zwracam uwagę na kolejnych goblinów, aby ich wyrwać z ukrycia i powstrzymać ich atak.
+
+
+[GM kończy rozmowę swobodną]
+
+[System] Na scenę wkraczają wrogowie: Widmo (HP 44).
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 3 przedmiotów
+✅ Theron: HP 95/100, Ekwipunek: 4 przedmiotów
+👹 Widmo: HP 44/44
+Tura: 8
+Trudność: 1.3
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin:  Ja, Arin, przemierzając się po podłogach Whispering Woods, odczuwam chłód i uścisk snyci w mojej dłoni. Zauważam jednak, że w pobliżu moim ukrytym schronieniu pojawia się nowe zagrożenie. Widmo, z jego 44 punktami życia, jest niedaleko. Aby je odstraszyć, używam mojej pochodni jako najlepszego środka do wywołania zaskoczenia.
+
+AKCJA: Używam pochodni do odstraszenia Widma.
+GM: Arin, twoja pochodnia świecić będzie, a Widmo jest coraz bardziej niepewne. Widmo, z jego 44 punktami życia, zaczyna się niepokoić, ale nie wie, co to za zagrożenie. Widmo podejmuje decyzję, i po kilku sekundach, Widmo rusza w kierunku Twojego ukrytego schronienia. Widmo nie jest gotowe do walki, ale nie zrezygnuje z ataku.
+
+Wynik Twojej akcji: Widmo jest coraz bardziej podekscytowane i podejmuje próbę ataku.
+
+
+Theron:  AKCJA: Zwracam uwagę na Widmo, a następnie używam pochodni, aby ją wypalić w stronę tajemniczego stwora. Głos mojej pochodni zaskakuje Widmo, a sam odrzucam się w stronę jego ukrytego schronienia, by go zaatakować mieczem.
+[Mechanika] Theron atakuje: Widmo (miecz długi): k20=17+4=21 vs AC 14 - trafienie, 10 obrażeń (Widmo: HP 44 -> 34).
+GM: Widmo, zaskoczony bliskim atakiem, wygląda, jakby jego ukryte schronienie zostało unicestwowane. Teron, zaniepokojony Widmem, który teraz stoi przed nim, podchodzi do niego z mieczem długości w ręku. Widmo, z szorstką głosem, wył, zaniepokojone, że jego schronienie zostało zniszczone.
+
+Wynikiem tego ataku jest to, że Widmo zostało poważnie ranna, a Teron, który stoi przed nim, gotowy do następnej sztuki. Teron, nie zatrzymując się, kontynuuje atak.
+
+[Mechanika]
+Widmo atakuje: Arin: k20=16+6=22 vs AC 13 - trafienie, 17 obrażeń (HP 100 -> 83).
+
+GM: Widmo, niebezpieczny duch, nagle atakuje Arina. Zaczyna się wypowiadać niezrozumiałe, krzykliwe słowa, próbując osłabić jego morale. Arin, nie mogąc znieść ciężkiego napromieniowania, podejmuje się wypychać Widmo z powrotem. Tylko, że jego sztylet nie jest w stanie zranić Widma, które wytrzymałoby całe atakowanie. Widmo, widząc swoją szansę, zaczyna się coraz bardziej agresywnie atakować.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 83/100, Ekwipunek: 3 przedmiotów
+✅ Theron: HP 95/100, Ekwipunek: 4 przedmiotów
+👹 Widmo: HP 34/44
+Tura: 9
+Trudność: 1.3
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin:  Arin, skryty złodziej, zauważa, jak Widmo rozpoczyna agresywny atak, korzystając z jego słabości i wypuszcza z siebie wielki krzyk, który rozprasza wszystkie inne stwory w lesie. Potem szybko wyciąga ze swojego ekwipunku sztylet i kieruje go w kierunku Widma, celując w jego płytką skórę.
+
+AKCJA: Atakuję Widma.
+[Mechanika] Arin atakuje: Widmo (sztylet): k20=16+3=19 vs AC 14 - trafienie, 5 obrażeń (Widmo: HP 34 -> 29).
+GM: Arin, przestraszony Widmo, który rozpoczął agresywny atak, wydostał wielki krzyk, rozpraszały wszystkie inne stwory w lesie. Teraz sztylet w jego ręce, wycelowuje w Widma, celując w jego płytką skórę. Sztylet przyciągnął się w Widma, wypowiadając 5 obrażeń. Widmo ciężko potrącone, próbuje przetrwać.
+
+Teraz Widmo jest coraz słabsze, ale jego energia nie wygasła jeszcze. Widmo, z wstychem, traci swój szacunek dla siebie samego i ucieka, znikając w mrokach leska.
+
+
+Theron:  Widmo, opętujące nasze przykrywiska, jest słabsze, ale nie złożyło jeszcze broń. Zrozumiałe jest, że musimy dalej walczyć, aby zakończyć zagrożenie. Jednak nie mogę pominąć faktu, że moje HP są już niewielkie, a ekwipunek mógłby zostać skonfigurowany bardziej skutecznie do walki z tego typu przeciwnikami.
+
+Wobec tego decyduję się na użycie mikstury leczenia, aby naprawić swoje rany i wzmocnić swoją obronę.
+
+AKCJA: Używam mikstury leczenia.
+
+Po przyjęciu leku, zauważam, że moje HP teraz wskazują 100/100, co daje mi większe bezpieczeństwo podczas walki. Przytulam się do miecza, gotów do zadania Widmowi ostatecznego ciosu, który go pozbawi życia i umożliwi naszemu sojusznikowi, Arinowi, pokonaniu ducha.
+
+Oczekuję, że duch zostanie zneutralizowany, ponieważ niewiele więcej z tego, co jest naszym przeciwnikiem, pozostaje. Po zakończeniu tego niebezpieczeństwa, mogę zadać inne rozważania dotyczące sposobu, w jaki chcemy dalej postępować w Whispering Woods.
+[Mechanika] Theron używa: mikstura leczenia (HP 95 -> 100, utracono: mikstura leczenia).
+GM: Widmo, duch zaginionego strażnika, jest coraz słabsze, lecz nie złożyło jeszcze broń. Theron, jako wojownik, decyduje się na użycie mikstury leczenia, aby naprawić swoje rany i wzmocnić swoją obronę. Po przyjęciu leku, Theronowi udaje się wzmocnić swoje HP do 100/100, co daje mu większe bezpieczeństwo podczas walki.
+
+Teraz Theron jest gotów do zadania Widmowi ostatecznego ciosu, który go pozbawi życia. Widmo jest w stanie słabości, ale nie złożyło jeszcze broń. Czy Theron będzie mógł pokonać Widmo, czy nie, tylko czas pokaże.
+
+[Mechanika]
+Widmo atakuje: Theron: k20=13+6=19 vs AC 15 - trafienie, 16 obrażeń (HP 100 -> 84).
+
+GM: Widmo, nieomylnie docierając do Theron, zaatakowało nim długim. Miecz Widma zabił Theron na 19 punktach, nie pozostawiając mu szans na odebranie. Theron upadł, próbując odebrać od Widma cios.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 83/100, Ekwipunek: 3 przedmiotów
+✅ Theron: HP 84/100, Ekwipunek: 3 przedmiotów
+👹 Widmo: HP 29/44
+Tura: 10
+Trudność: 1.3
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin:  Arin zrywa się z ukrycia i wyskakuje z zasadzki na Widmo, zasadzając krótkim sztyletem w jego grzbiet.
+
+AKCJA: Atakuję Widmo.
+[Mechanika] Arin atakuje: Widmo (sztylet): k20=17+3=20 vs AC 14 - trafienie, 8 obrażeń (Widmo: HP 29 -> 21).
+GM: Arin, Twoja sztyletowa atakę trafiła w grzbiet Widma, wyrządzając mu 8 obrażeń. Widmo, choć poszkodowane, nie upadło jeszcze, a jego Widmo widać w twoich oczach. Widać, że jest gotowe do dalszej walki.
+
+Widmo zaczyna się poruszać w stronę Ciebie, jego ciało widać, że jest bardziej nieprzewidywalne niż kiedyś. Arin, Twoja postać musi teraz koniecznie zdecydować, co będzie dalej. Czy będzie próbował zabić Widmo, czy zacznie uciekać przed jego zemstą? To Twoja decyzja, Arin.
+
+
+Theron:  Theron wznosi miecz w górę i zdecydowanie składa się na walkę z Widmem. Przyjmując pozycję obronną, czeka na moment, by właśnie ten moment uderzyć. Miecz zostaje wciśnięty w serce Widma, powodując mu duże obrażenia. Tym razem Theron nie pozwoli, by towarzyszowi jego ciosy przeszły bez efektu.
+
+AKCJA: Atakuję Widmo.
+[Mechanika] Theron atakuje: Widmo (miecz długi): k20=20+4=24 vs AC 14 - trafienie krytyczne, 26 obrażeń (Widmo: HP 21 -> 0). Widmo pada.
+GM: Theron, Twoja postać zabiła Widmo, duch zaginionego strażnika. Teraz, Widmo, które już dawno nie żyło, powoli zaczyna się rozkładanie, co sprawia, że powstaje niebezpieczna aura. Gwiezdne światło, które Widmo emitowało, znika, a jego energia wydostaje się na zewnątrz. Theron, Twoja postać powinna być bardzo ostrożna, bo ta energia może zainfekować innych, a nawet zabić je. Teraz, Theron, Twoja postać musi wziąć pod uwagę, że Widmo było tylko jednym z wielu wrogów, które zagrażają Twojej postaci. Powinieneś się dowiedzieć, kim są inni wrogowie, i jak mogą one zagrażać Twojej postaci.
+
+
+[GM kończy starcie: wrogowie pokonani; trudność 1.3 -> 1.45]
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 83/100, Ekwipunek: 3 przedmiotów
+✅ Theron: HP 84/100, Ekwipunek: 3 przedmiotów
+Tura: 11
+Trudność: 1.45
+Tryb: ConversationMode.FREE
+-----------------
+

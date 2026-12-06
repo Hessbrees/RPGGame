@@ -1,0 +1,255 @@
+Dwoje poszukiwaczy przygód staje na skraju Lasu Szeptów, gdzie mgła wisząca nad ziemią tworzy nieprzenikniony zasłonę. Drzewa, starsze niż pamięć ludzka, zasłaniają niebo, pozostawiając las w półmroku, który tylko z trudem przebija przez migoczące w dawnych gałęziach bladoniebieskie światła. Z mgły dobiegają ciche szepty, które nagle się zastopowują, gdy twarze poszukiwaczy uderzają w otaczający ich szarzy mrok.
+
+Jednym z poszukiwaczy, chłopak imieniem Aldor, zauważa, jak jego kompas wypełnia się dziwnym bladością. Wiadomość, którą od notatnika z wyczerpanych sił wyciąga jego przyjacielka, Elen, brzmi: "Kamień Szeptów ukryty w korzeniach drzewa Najstarszego Strzegącego".
+
+"Chodź, Elen, widzę, że kompas zaczyna się rozmywać," mówi Aldor, gdy zaczyna biec w stronę, wskazaną przez notatkę. "Może to nas prowadzi do tego, czego szukamy."
+
+Elen, z uśmiechem pełnym determinacji, pakuje się za nim. "Tak, musimy znaleźć ten Kamień. Wieśniacy mówią, że z niego wypływa strach."
+
+Przed nimi drzewa stają jak szary zasłonę, a migoczące światła zaczynają się mniej. Aldor i Elen postępują ostrożnie, bo słyszą ciche szepty, które teraz są już odszedłymi głosami. Temperatura zaczyna się zimnoć, jakby lód zaczynał się rozsadzać w ich pleśniejącym sercu. Ciemność zaczyna się plasować wokół nich, a szepty stają się gęstsze i bardziej niepokojące.
+
+"Słyszałeś to, Aldor?" pyta Elen, jej głos dźwięczy tylko przez mgłę. "Szepty są bliżej."
+
+"Wiem, Elen," odpowiada Aldor, zmuszając się do niepokojącej odwagi. "Dobrze, zaczniemy szukać."
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+Tura: 0
+Trudność: 1.0
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin: Stoję cicho, obserwując poszukiwaczy, którzy szli przed siebie. Aldor i Elen, to ludzie, którzy szukają wiedzy, nie szukają skarbu. Może to dla mnie korzystne. Zaczynam się coraz bliżej do nich, ale nie wykazuję to, że ich obserwuję. Wyciągam rękę i dotykam kolan, starając się wyglądać, jakbym nie zwracał uwagi na nich. Są moimi sojusznikami, ale to nie znaczy, że mogę im zaufać. Czasami, złodzieje muszą działać szybko i sprawnie, by uniknąć niebezpieczeństwa. Moje oczy są skupione na drzewach, które stoją przed nami, szukając jakiegoś wycinka, który mogłby ukrywać się w korzeniach. Czasami, najlepiej jest działać w nocy, kiedy mgła jest największa.
+
+Theron: Przyglądam się wycinkom w korzeniach drzew, szukając coś, co mogłoby ukrywać się tam. Aldor i Elen szli przed siebie, a ja czuję, że mogę się im przybliżyć, bez ich zauważenia. Czasem, wojownik potrzebuje czasu na refleksję, a ja czuję, że taka chwila się nasunęła. Wyciągam rękę i dotykam kolan, starając się wyglądać, jakbym nie zwracał uwagi na nich. Po coś szukać, jeśli nie wiedzą, że jestem tu? Czasami, najlepiej działać szybko i sprawnie, by nie popełnić błędu.
+
+Arin: Pozwolę im niezauważnie się przybliżyć, a potem, kiedy będą zajęci, wyciągnę rękę i podejmę coś, co mogłoby ukrywać się w korzeniach drzew. Może to będzie coś wartościowego, co mogłoby pomóc mi w przetrwaniu. Czasami, złodzieje muszą działać szybko i sprawnie, by uniknąć niebezpieczeństwa. Wyglądam, jakbym nie zwracał uwagi na Aldora i Elen, ale moje oczy są skupione na drzewach, szukając jakiegoś wycinka, który mogłby ukrywać się w korzeniach.
+
+Theron: Pochylając się, próbuję dotknąć kolan, aby wyglądać, jakbym nie zwracał uwagi na Aldora i Elen. Moje oczy są skupione na korzeniach drzew, szukając wycinka, który mogłby ukrywać się tam. Zaczynam szukać coś, co mogłoby się tam ukrywać, patrząc na wycinki, aby nie popełnić błędu. Czasami, najlepiej działać szybko i sprawnie, by nie popełnić błędu. Wybieram jeden z wycinków i staraję się wyciągnąć rękę, aby go dotknąć.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+Tura: 1
+Trudność: 1.0
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin: Zaczynam szukać wycinka, który mogłby ukrywać się w korzeniach drzew. Moje oczy są skupione na wycinkach, szukając coś wartościowego. Wybieram jeden z nich, który wyglądałby na nietypowy, i staraję się wyciągnąć rękę, aby go dotknąć. Po chwili, moja ręka dotyka czegoś twardego i nietypowego.
+
+Theron: Wyciągnąłem rękę i próbuję dotknąć czegoś twardego i nietypowego, co dotknęło moją rękę. Wygląda na to, że Arin znalazł coś wartościowego. Czasami, złodzieje muszą działać szybko i sprawnie, by uniknąć niebezpieczeństwa. Wybieram jeden z wycinków i staraję się wyciągnąć rękę, aby go dotknąć. Wygląda na to, że Arin znalazł coś wartościowego. Teraz, gdy mamy coś w ręce, musimy dalej szukać, aby dowiedzieć się, co to jest.
+
+Arin: Zaczynam analizować coś, co dotknąłem ręką. Wygląda na to, że to niezwykły przedmiot. Czasami, złodzieje muszą być przystojni i szybko działać, by nie popełnić błędu. Wybieram jeden z wycinków, który wyglądałby na nietypowy, i staraję się wyciągnąć rękę, aby go dotknąć. Po chwili, moja ręka dotyka czegoś nietypowego i niezwykłego. Teraz, gdy mamy coś w ręce, musimy dalej szukać, aby dowiedzieć się, co to jest.
+
+Theron: Wyciągnąłem rękę i przeszedłem obok Arina, starając się zobaczyć, co on dotknął. Gdy mnie dotknęło, widzę, że to coś nietypowe, wygląda na to, że jest wykonane z metalu i ma nietypowy kształt. Czasami, złodzieje muszą być przystojni i szybko działać, by uniknąć niebezpieczeństwa. Wybieram jeden z wycinków, który wyglądałby na nietypowy, i staraję się wyciągnąć rękę, aby go dotknąć. Po chwili, moja ręka dotyka czegoś nietypowego i niezwykłego. Teraz, gdy mamy coś w ręce, musimy dalej szukać, aby dowiedzieć się, co to jest.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+Tura: 2
+Trudność: 1.0
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin: Pierwszy ruch. Zaczynam analizować, coś, co dotknąłem ręką. Wygląda na to, że to niezwykły przedmiot. Teraz, że już go dotknąłem, muszę dalej szukać, aby dowiedzieć się, co to jest. Patrzę na Theron, ale nie widzę niczego podejrzanej. Czasami, złodzieje muszą być przystojni i szybko działać, by uniknąć niebezpieczeństwa. Wybieram jeden z wycinków, który wyglądałby na nietypowy, i staraję się wyciągnąć rękę, aby go dotknąć. Po chwili, moja ręka dotyka czegoś nietypowego i niezwykłego. Teraz, gdy mamy coś w ręce, musimy dalej szukać, aby dowiedzieć się, co to jest. 
+
+Zaczynam szukać wokół, aby dowiedzieć się, co to jest. Pamiętam, że czasami, złodzieje muszą być przystojni i szybko działać, by uniknąć niebezpieczeństwa. Wybieram jeden z wycinków, który wyglądałby na nietypowy, i staraję się wyciągnąć rękę, aby go dotknąć. Po chwili, moja ręka dotyka czegoś nietypowego i niezwykłego. Teraz, gdy mamy coś w ręce, musimy dalej szukać, aby dowiedzieć się, co to jest.
+
+Theron: Wstaję z miejsca i patrzę wokół, starając się zaobserwować, co się dzieje. Widzę Arina, który szuka coś wokół, więc nie ma przekonania, że jest coś podejrzanej. Mój wzrok przemieszcza się po wycinkach, szukając czegoś, co mogłoby pomóc w uchwyceniu sytuacji. Widzę, że Arin dotknął coś nietypowego, ale nie wiem, co to jest. Moja ręka siada na sztylecie, gotowa do działań, jeśli sytuacja będzie wymagać.
+
+Rozpoczywam poszukiwania wokół, szukając jakiegoś wskazówki, co mogłoby pomóc w uchwyceniu sytuacji. Patrzę na Arina, ale nie widzę niczego podejrzanej. Czasami, wojownicy muszą być czujni i szybko działać, by uniknąć niebezpieczeństwa.
+
+
+[GM kończy rozmowę swobodną]
+
+[System] Na scenę wkraczają wrogowie: Goblin 1 (HP 18), Goblin 2 (HP 18).
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 1: HP 18/18
+👹 Goblin 2: HP 18/18
+Tura: 3
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Patrzę wokół i nie widzę niczego podejrzanej. Goblini wychodzą z cienia, ale ja się nie ruszę. Czasem, najlepiej jest czekać i obserwować, zanim się ruszymy. Patrzę na Therona, ale oni nie mieliby być w niebezpieczeństwie. AKCJA: Użyj przedmiotu z ekwipunku.
+[Mechanika] Arin: sprawdzenie k20=5+1=6 vs DC 12 - porażka.
+GM: Arin zaczyna ostrożnie ruszać się w kierunku wrogów, nie chcąc ich zaskoczyć. Goblinsi zauważają jego ruchy i zaczynają się od nich oddalać. Arin zatrzymuje się, starając się ukryć za kamieniem, ale jego przedeśmiała pochodnia zaczyna zasłaniać widok. Goblini zauważają ten ruch i wyciągają miecze, gotowi do walki. Arin czuje sztywność w plecach, świadomy, że teraz musi szybko się zdecydować.
+
+[Stan] Arin: utracono: pochodnia
+
+
+Theron: Patrzę wokół i widzę, że sytuacja się komplikuje. Arin próbuje ukryć się, ale jego pochodnia zaciera widok. Goblini są gotowi do walki, a ja nie mogę pozwolić, by mi sojusznicy zginęli. AKCJA: Atakuję Goblina 1.
+[Mechanika] Theron atakuje: Goblin 1 (miecz długi): k20=15+4=19 vs AC 12 - trafienie, 14 obrażeń (Goblin 1: HP 18 -> 4).
+GM: Theron, twój miecz lśni w tchnieniu nocy, kiedy uderzasz na goblina z pełną siłą. Twój cień tańczy blisko, gdy goblin wzdryga się od bólu, cofając się o krok. Jego drgające ręce gryzą pustkę, ale nie może wydobyć noża. Twarz goblina, z wrażeniem przewyższonym przez zgrozę, jest zimnym świadectwem twojego umiejętności. On zacina się, próbując uciec, ale jego nogi są uniesione, a ciało drży z wysiłku. W tej chwili, goblin przetrzymuje twój atak, ale nie możesz zwalniać. Znajdź chwilę, aby ocenić sytuację i podejmować decyzje, które ocalią twoich towarzyszy.
+
+[Stan] Theron: zdobyto: goblin's knife
+
+[Mechanika]
+Goblin 1 atakuje: Arin: k20=13+3=16 vs AC 13 - trafienie, 10 obrażeń (HP 100 -> 90).
+Goblin 2 atakuje: Theron: k20=17+3=20 vs AC 15 - trafienie, 6 obrażeń (HP 100 -> 94).
+
+GM: Arin wyczuł bliskość zagrożenia i próbował uniknąć ataku, lecz goblin 1 zdecydowanie zaoferował mu przeciwdziałanie, wpierw osłaniając go strachem, a następnie uderzając z siłą. Theron zareagował szybko na zagrożenie, ale goblin 2 był mądrzejszy, pozwalając, aby jego pochodnia oświetliła teren, co pomogło mu w osiągnięciu przewagi, zanim uderzył z silnym mieczem.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 90/100, Ekwipunek: 3 przedmiotów
+✅ Theron: HP 94/100, Ekwipunek: 5 przedmiotów
+👹 Goblin 1: HP 4/18
+👹 Goblin 2: HP 18/18
+Tura: 4
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Zaczynam się cierpieć, bo moja pochodnia zaciera widok. Widzę, że sytuacja się komplikuje, a goblini są gotowi do walki. Theron atakuje goblina, a ja muszę się zająć swoim ekwipunkiem. Moja pierwsza troska to to, aby chronić się przed atakami wrogów. Patrzę na Thera, widzę, że on ma już jednego goblina na rękach, a drugi jest gotów do uderzenia. Muszę coś zrobić, aby chronić się przed atakami.
+
+AKCJA: Użyj przedmiotu z ekwipunku.
+[Mechanika] Arin używa: mikstura leczenia (HP 90 -> 100, utracono: mikstura leczenia).
+GM: Arin z trudem zauważa, że ma miksturę leczenia w swoim ekwipunku, który teraz wydaje się nieco mniej ciężki. Szybko ją wyciąga, mierzwiąc się i zrywając się na nogi. Ściskając miksturę w dłoni, czuje, jak siła powraca do jej ciałem, jakby strach i zmęczenie zaczynają się odchodzić. Wiedza, że jest w stanie ocalić życie, chwyta ją za okazję. Niekokorzystny widok na wrogów, gotowych do walki, jest teraz tylko tłem, gdy Arin dąsa mikstrę do swojej gardełki.
+
+
+Theron: Jako Theron, wojownik, patrzę na sytuację i widzę, że Arin jest w trudnej sytuacji, jego pochodnia zaciera widok. Widzę, że goblini są gotowi do walki i Theron atakuje jednego z nich. Ja również widzę, że Theron ma już jednego goblina na rękach, a drugi jest gotów do uderzenia.
+
+W tej sytuacji, postanawiam użyczyć przedmiotu z ekwipunku. AKCJA: Użyj przedmiotu z ekwipunku - wyjmuję miecz długi i gotuję się do walki.
+[Mechanika] Theron atakuje: Goblin 1 (miecz długi): k20=15+4=19 vs AC 12 - trafienie, 11 obrażeń (Goblin 1: HP 4 -> 0). Goblin 1 pada.
+GM: Theron, z mieczem w dłoni, szybko zanurza go w brzuch przeciwnika. Goblin pada na kolana, z trucizną w oczach, ale nie ma czasu, by wykorzystać swoją lastykę. Przytłumione syczenie wypływa z jego ciała, a jego pleśniejące ciało zaczyna się rozlagodzać. Theron odzyskuje zmysł swej sprawiedliwości, choć nie może ukryć uczucia repulse z tego, co właśnie się wydarzyło. Goblin 1 pozostaje bez życia, jego ciało zaczyna rozkładanie się w ziemi.
+
+[Mechanika]
+Goblin 2 atakuje: Arin: k20=7+3=10 vs AC 13 - pudło.
+
+GM: Arin zareagował na atak goblin 2, ale nie był gotów. Goblin uderzył z przerwaniem jego ruchu, co sprawiło, że strach przemigał przez jego twarz, gdy uciekało mu z myślów jak uniknąć takiego ataku przyszłego.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 2 przedmiotów
+✅ Theron: HP 94/100, Ekwipunek: 5 przedmiotów
+👹 Goblin 2: HP 18/18
+Tura: 5
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Chyba, że Theron nie zauważył, jak goblini szukają szansy na atak. Zaczynam się gotować do walki, wyjmuję miecz długi i czuję się coraz bardziej bezpieczniejszy. AKCJA: Użyj przedmiotu z ekwipunku - wyjmuję sztylet i gotuję się do walki.
+GM: Arin, zgodnie z twoim czuciem bezpieczeństwa, wyjęła sztylet. Goblini zauważa, że nieznajoma postać gotuje się do walki. Mężczyźni zaczynają rozmawiać szepcąc, podziwiając twoją zręczność. Wkrótce Theron również zauważa tą niepokojącą sytuację, ale jest zbyt zajęty przygotowywaniem do walki, aby zauważyć szczegóły. Goblini, zdecydowani uniknąć konfrontacji, zaczynają się zatracić w lesie, szukając bezpieczniejszego miejsca. Arin czuje, że pora na ostrożność i zaczyna śledzić ich ruchy.
+
+
+Theron: Wchodzę w stan gotowości, czując swoją siłę i odwagę. Mnie nie szuka szczegółów, bo w tym momencie nie interesuję mnie szczegóły, tylko to, że goblini są blisko i mogą zaskoczyć nas. Czas na ostrożność. AKCJA: Użyj przedmiotu z ekwipunku - wyjęcie sztyletu, aby mieć go blisko.
+GM: Theron, czujesz się silny i odwagcięszy, gdy wyciągasz sztylet z mieczu. Gwizd goblina rozbrzmiewa w zimnym powietrzu, a twój sen zemsta rośnie w sercu. Goblin 2 zatrzymuje się, podnosząc się z ukrytego miejsca. Jego oczy błyszczą z zaciekłości, ale także z niepokoju. Goblin zauważa twoje zainszenienie i odwagę, co może go skłonić do bardziej ostrożnego podejścia. Czas na decyzję, Theron. Czy zaczniesz rozmowę, czy zorientujesz się, że najlepszym rozwiązaniem jest przygotowanie się do walki?
+
+[Mechanika]
+Goblin 2 atakuje: Theron: k20=8+3=11 vs AC 15 - pudło.
+
+GM: Theron zareagował na atak goblinia 2, ale jego defensywny gest nie przyniósł skutku. Płomienie jego pochodni nie mogły znieść natężenia ataku, a miecz z trzaskiem odskoczył od ciepłej skóry goblinia.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 2 przedmiotów
+✅ Theron: HP 94/100, Ekwipunek: 5 przedmiotów
+👹 Goblin 2: HP 18/18
+Tura: 6
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Czy mogę być pewny, że Theron nie próbuje mnie zabić? Bo, szczerze, nie ufam obcym. W każdym razie, widzę, że Theron się gotuje do walki. Może to oznacza, że goblini są blisko, a on chce ich zabić. Ja jestem Arin, złodziej, a mnie nie interesuje walka. Chcę się ukryć i czekać, aż ten chaos się rozwiąże. AKCJA: Użę przedmiot z ekwipunku - wyjęcie prowiantu, aby mieć coś do jedzenia.
+[Mechanika] Arin używa: prowiant (utracono: prowiant).
+GM: Arin decyduje się ukryć i skorzystać z drobnej porcji prowiantu, który przynosi troche siły do ciał. Wcisnął kawałek chleba za pas, szczerze mówiąc, nie przeszkadza mu ani Theron, ani jego gotowość do walki. Teraz trwa cichy moment, pełen napięcia, podczas którego Arin spogląda na okolice, szukając bezpiecznego miejsca do ukrycia. Goblini nadal są w pobliżu, ale Arin nie zamierza się z nimi stykać, dopóki nie będzie musiał.
+
+
+Theron: Wstanąłem z powodu ataku goblinia, ale moja pochodnia nie mogła znieść jego natężenia. Mój miecz z trzaskiem odskoczył od ciepłej skóry goblinia. Teraz widzę, że Arin, złodziej, ukrywa się i próbuje nie wziąć udziału w walce. Ja się gotuję do walki, bo honorowy wojownik nie zginie bez walki. Moim celem jest ochrona sojuszników i wyeliminowanie wroga.
+
+AKCJA: Użyję przedmiotu z ekwipunku - wyjęcie mikstury leczenia, aby przygotować się do dalszej walki.
+[Mechanika] Theron używa: mikstura leczenia (HP 94 -> 100, utracono: mikstura leczenia).
+GM: Theron, zasłaniając twarz przed rozmachującą ręką goblinia, wyjmie miksturę leczenia z torby. Szerokie ręce zaczną mocno drżeć, gdy wskoczy z powrotem do stanowiska, gotów do walki. Cięcie goblinia trafia w miksturę, która błyskawicznie zniknie, pozostawiając Therona oczami pełne determinacji. Czuje, jak jego siła powraca, gotów do odwrotnej walki. W tej chwili goblin odwraca się i biegnie w kierunku lasu, zostawiając Therona samemu ze swoim zdecydowanym wrogiem. Arin nadal ukrywa się w cieniu, monitorząc sytuację, nie chcąc wziąć udziału w konfrontacji.
+
+[Mechanika]
+Goblin 2 atakuje: Arin: k20=7+3=10 vs AC 13 - pudło.
+
+GM: Arin unosi się na nogi, gotów do reakcji, ale goblin 2 zakońчив atak, tylko przerzuca nożem w jego kierunku. Noż przelewa się światłem z pochodni, ale Arin jest przygotowany i unika go, lecz poczucie niepokoju zastyga w jego sercu.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 1 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 2: HP 18/18
+Tura: 7
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Czuję, że niebezpieczeństwo szybko rośnie, a Theron gotów do walki. Ja, Arin, wciąż ukrywam się w cieniu, obserwuję sytuację i analizuję ruchy goblinów. Goblin 2, który atakuje Theron, wygląda na niebezpiecznego, a ja nie chcę, aby Theron poniósł jakiekolwiek szkody. AKCJA: Uciekaj.
+[Mechanika] Arin próbuje uciec: k20=12+3=15 vs DC 11 - udana - wrogowie nie dosięgną go w tej rundzie.
+GM: Arin zdecydowanie przesuwa się w cieniach, starając się uniknąć uwagi goblinów. Sytuacja wygląda na niebezpieczną, ale jego cień i mądre podejście pozwalają mu zniknąć z pola widzenia przeciwników. Goblin 2 nadal koncentruje się na Theronze, pozostawiając Arina w bezpiecznej odległości. Znikąd nie dochodzi jednak żaden dźwięk alarmowy, co sugeruje, że jego ruchy nie zasiliły niepokoju w sercach przeciwników. Arin pozostaje ukryty, gotów do działania, jeśli potrzeba będzie.
+
+
+Theron: Wciąż czuję się niezadowolony ze zmiany sytuacji, ale jako wojownik Zakonu Srebrnego Ostrza nie mogę pozwolić, aby gobliny zniszczyli nas. Widzę, że Arin ukrywa się w cieniu, starając się uniknąć uwagi przeciwników. Ja, Theron, zdecydowałem się na kontynuację walki. AKCJA: Atakuję Goblina 2.
+[Mechanika] Theron atakuje: Goblin 2 (miecz długi): k20=12+4=16 vs AC 12 - trafienie, 13 obrażeń (Goblin 2: HP 18 -> 5).
+GM: Theron, używając swojego długiego miecza, biegnie w kierunku Goblina 2, tworząc szarpnięte cień na ziemi. Goblina zdaje sobie sprawę z zagrożenia i szybko unosi swoją niewielką sztylet, aby obronić się przed atakiem. W tle słyszysz odgłos skrawania kamienia i szemrze w nieskończoności, jakby stworzenia z drugiej strony rzeczywistości się buntowały. Miecz Theron'a chwyta powietrze, tworząc biały błysk, który zaskakuje glinianego stworzenia. Goblin krzywisze twarz, wiedząc, że jego ciało zaczyna krwawić. Z trudem wytrzymuje na nogach, jego siła zaczyna się wyczerpywać.
+
+[Stan] Theron: utracono: prowiant
+
+[Mechanika]
+Goblin 2 atakuje: Theron: k20=13+3=16 vs AC 15 - trafienie, 12 obrażeń (HP 100 -> 88).
+
+GM: Goblin 2 zreflektował się na swoim przeciwniku, Theron, i szybko przyjął postawę bojową. Z niepokojącego cichego szeptu zaszkolił sztylet, a potem rzucił się w przód. Mocny uderzenie trafiło Therona w bark, wyrywając z niego zarysowanej wściekłości westchnienie.
+
+
+------------------------------------------------------------
+

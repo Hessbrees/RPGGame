@@ -1,4 +1,5 @@
 """Rozstrzyganie akcji graczy i wrogów w kodzie (wynik trafia do GM jako wiążący fakt)."""
+import difflib
 import json
 import random
 import re
@@ -13,7 +14,7 @@ from .mechanics import (
     roll_dice,
     skill_check,
 )
-from .state_updater import StateUpdate, apply_state_update
+from .state_updater import MAX_HP, StateUpdate, apply_state_update
 
 INTENT_KINDS = {"attack", "defend", "use_item", "flee", "check", "other"}
 JSON_BLOCK = re.compile(r"\{.*\}", re.DOTALL)
@@ -23,6 +24,12 @@ ATTACK_STEMS = ("atak", "uderz", "tnę", "rąb", "dźg", "dzg", "strzel", "zabij
 DEFEND_STEMS = ("bronię", "bronić", "obron", "osłani", "osłon", "blokuj", "unik", "zasłani", "tarcz")
 FLEE_STEMS = ("ucie", "wycof", "czmych", "zwiew")
 ITEM_STEMS = ("używ", "użyj", "użyc", "wypij", "piję", "pij", "zażyw", "opatru", "zjadam")
+# Czynności poza walką, których wynik nie jest pewny - rozstrzyga je test k20.
+CHECK_STEMS = (
+    "szuk", "przeszuk", "bada", "badam", "zbada", "nasłuch", "nasluch", "śledz", "śledź", "tropi", "skrad",
+    "zakrad", "wspina", "wspin", "otwier", "otwor", "rozpozn", "odczyt", "wypatr", "przekon", "zagaduj", "wyważ",
+)
+FREE_CHECK_DC = 12
 
 
 @dataclass
@@ -76,6 +83,13 @@ def heuristic_intent(action: str) -> ActionIntent:
     else:
         kind = "other"
     return ActionIntent(kind=kind, from_llm=False)
+
+
+def free_deed_intent(deed: str) -> ActionIntent | None:
+    """Czynność z rozmowy swobodnej wymagająca testu (badanie, skradanie, nasłuchiwanie); None = bez rzutu."""
+    if deed and _word_starts(deed, CHECK_STEMS):
+        return ActionIntent(kind="check", dc=FREE_CHECK_DC, from_llm=False)
+    return None
 
 
 def parse_intent(raw: str) -> ActionIntent | None:
@@ -150,7 +164,10 @@ def _find_item(item_text: str, inventory: list[str]) -> str | None:
     for item in inventory:
         if wanted_words & {w[:5] for w in re.findall(r"\w+", item.lower())}:
             return item
-    return None
+    # Literówki klasyfikatora ("proviant", "prowad") - dopasowanie przybliżone do nazw z ekwipunku.
+    lowered = {i.lower(): i for i in inventory}
+    close = difflib.get_close_matches(wanted, lowered, n=1, cutoff=0.6)
+    return lowered[close[0]] if close else None
 
 
 def resolve_player_action(
@@ -210,12 +227,20 @@ def resolve_player_action(
         result.lines.append(f"{player.name}: sprawdzenie k20={check.roll}+{player.attack_bonus // 2}={check.total} vs DC {check.dc} - {outcome}.")
 
     elif intent.kind == "use_item":
-        _resolve_item(player, intent, rng, result)
+        _resolve_item(player, intent, rng, result, state)
 
     return result
 
 
-def _resolve_item(player: PlayerState, intent: ActionIntent, rng: random.Random, result: Resolution) -> None:
+def _ally_target(intent: ActionIntent, player: PlayerState, state: GameState | None) -> PlayerState | None:
+    """Sojusznik wskazany jako cel użycia przedmiotu (np. podanie mikstury towarzyszowi)."""
+    if state is None or not intent.target:
+        return None
+    return next((p for p in state.players if p is not player and _mentions(intent.target, p.name)), None)
+
+
+def _resolve_item(player: PlayerState, intent: ActionIntent, rng: random.Random, result: Resolution,
+                  state: GameState | None = None) -> None:
     if not intent.item:
         return  # nie wiadomo, o jaki przedmiot chodzi - zostaje opis narracyjny
     owned = _find_item(intent.item, player.inventory)
@@ -226,8 +251,17 @@ def _resolve_item(player: PlayerState, intent: ActionIntent, rng: random.Random,
     heal_dice = next((d for key, d in HEAL_ITEMS.items() if key in owned.lower()), None)
     if heal_dice is None:
         return  # przedmiot bez efektu mechanicznego (np. pochodnia) - opisuje go GM
-    changes = apply_state_update(player, StateUpdate(hp_change=roll_dice(heal_dice, rng), items_lost=[owned]))
-    result.lines.append(f"{player.name} używa: {owned} ({', '.join(changes) or 'bez efektu'}).")
+    patient = _ally_target(intent, player, state) or player
+    if patient.hp >= MAX_HP:
+        result.lines.append(f"{patient.name} ma pełne zdrowie - {player.name} nie zużywa przedmiotu: {owned}.")
+        return
+    if patient is player:
+        changes = apply_state_update(player, StateUpdate(hp_change=roll_dice(heal_dice, rng), items_lost=[owned]))
+        result.lines.append(f"{player.name} używa: {owned} ({', '.join(changes) or 'bez efektu'}).")
+        return
+    apply_state_update(player, StateUpdate(items_lost=[owned]))
+    changes = apply_state_update(patient, StateUpdate(hp_change=roll_dice(heal_dice, rng)))
+    result.lines.append(f"{player.name} używa: {owned} na {patient.name} ({', '.join(changes) or 'bez efektu'}).")
 
 
 def resolve_enemy_turn(state: GameState, rng: random.Random) -> Resolution:

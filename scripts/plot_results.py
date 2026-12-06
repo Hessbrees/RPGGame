@@ -134,7 +134,7 @@ GAME_PLOT_METRICS = [
     ("arbiter_failures", "Błędy JSON arbitra"),
     ("pvp_attempts", "Ataki na sojuszników"),
     ("repeated_sentences", "Powtórzone zdania"),
-    ("gm_latency_s", "Czas odpowiedzi GM [s]"),
+    ("gm_latency_s", "Czas odpowiedzi MG [s]"),
 ]
 
 
@@ -154,7 +154,7 @@ def plot_game_experiment(summary_path: Path, out_dir: Path) -> list[Path]:
             ax.set_visible(False)
             continue
         _bars_with_ci(ax, [c for c, _ in valid], [s for _, s in valid], title, "średnia")
-    fig.suptitle("Porównanie modeli w rolach GM/gracz (format gm/player)")
+    fig.suptitle("Porównanie modeli w rolach mistrza gry i gracza (warunek: model MG / model graczy)")
     fig.tight_layout()
     path = out_dir / "game_experiment.png"
     fig.savefig(path, dpi=150)

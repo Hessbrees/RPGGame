@@ -1,0 +1,15 @@
+{
+  "conditions": [
+    "llama3/llama3",
+    "qwen2.5:7b/llama3"
+  ],
+  "games": 2,
+  "seed_start": 100,
+  "turns": 8,
+  "scenario": "las_szeptow",
+  "vibe": "zrównoważona",
+  "out": "outputs/game_experiments/pilot",
+  "ollama_url": "http://localhost:11434",
+  "embed_model": "nomic-embed-text",
+  "summarize_only": false
+}

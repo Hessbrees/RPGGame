@@ -1,0 +1,81 @@
+<!doctype html><html lang='pl'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>RPGGame – sesje</title><style>
+:root{--bg:#f6f1e7;--paper:#fffdf8;--ink:#2b2620;--muted:#7a6f62;--line:#e4dccd;--gm:#a86b00;--gm-bg:#fbf3e2;
+--sys:#8a3ea8;--hit:#2f7d32;--miss:#a33;--heal:#1f6fa8;--chip:#efe8da;--p0:#2f8a5b;--p1:#2a6fc0;--p2:#9a46b8;--p3:#c26a12;
+--shadow:0 1px 2px rgba(60,40,10,.08),0 4px 14px rgba(60,40,10,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#16130f;--paper:#201c17;--ink:#ece4d6;--muted:#a59a8a;--line:#3a332a;
+--gm:#e0a73a;--gm-bg:#2a2216;--sys:#c98be0;--hit:#6cc070;--miss:#e07a7a;--heal:#6fb3e8;--chip:#2c2620;
+--p0:#5cc48f;--p1:#6aa6ef;--p2:#c98be0;--p3:#e9a15a;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:28px 20px 80px}
+a{color:inherit}
+.hero{margin-bottom:22px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font:600 34px/1.2 Georgia,"Times New Roman",serif;margin:6px 0 8px}
+.meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 16px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--chip)}
+.badge.victory{background:#d9f0da;color:#1d5e22}.badge.defeat{background:#f6d8d8;color:#7d1f1f}
+.badge.running{background:#fff0c7;color:#7a5600}
+@media (prefers-color-scheme:dark){.badge.victory{background:#1f3a22;color:#9fdca4}.badge.defeat{background:#3d1f1f;color:#f0a8a8}
+.badge.running{background:#3a2f12;color:#f0cf7a}}
+.live{margin:14px 0;padding:10px 14px;border-radius:10px;background:var(--gm-bg);border:1px solid var(--line);font-size:14px}
+.party{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0 8px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.card h3{margin:0;font-size:16px}.card .sub{color:var(--muted);font-size:13px}
+.bar{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin:8px 0 4px}
+.bar>i{display:block;height:100%;border-radius:99px}
+.hpnum{font-size:13px;color:var(--muted)}
+.items{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.item{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--chip)}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);
+display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13px;margin-bottom:8px}
+.toolbar label{cursor:pointer;user-select:none}
+.turns{display:flex;flex-wrap:wrap;gap:4px}
+.turns a{text-decoration:none;padding:2px 9px;border-radius:99px;background:var(--chip);font-variant-numeric:tabular-nums}
+.turns a:hover{background:var(--line)}
+section.turn{scroll-margin-top:60px}
+h2.turn{font:600 13px/1 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+display:flex;align-items:center;gap:10px;margin:30px 0 12px}
+h2.turn:after{content:"";flex:1;height:1px;background:var(--line)}
+.phase{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;margin:6px 0 10px;
+background:var(--chip);color:var(--muted)}
+.phase.combat{background:#f6d8d8;color:#7d1f1f}
+@media (prefers-color-scheme:dark){.phase.combat{background:#3d1f1f;color:#f0a8a8}}
+.msg{display:grid;grid-template-columns:38px 1fr;gap:10px;margin:12px 0}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.bubble{background:var(--paper);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:10px 14px;box-shadow:var(--shadow)}
+.who{font-size:13px;margin-bottom:2px}.who b{font-size:14px}.who span{color:var(--muted)}
+.bubble p{margin:0 0 8px}.bubble p:last-child{margin:0}
+.msg.gm .bubble{background:var(--gm-bg);border-color:color-mix(in srgb,var(--gm) 30%,var(--line));
+font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.65}
+.decl{margin-top:8px;font-size:13px;padding:5px 10px;border-radius:8px;background:var(--chip);font-family:system-ui,sans-serif}
+.decl b{color:var(--muted);font-weight:600;margin-right:4px}
+.decl.ask{border-left:3px solid var(--gm)}
+.mech{margin:6px 0 6px 48px;display:flex;flex-direction:column;gap:4px}
+.roll{font-size:13px;padding:4px 10px;border-radius:8px;background:var(--chip);border-left:3px solid var(--muted);
+font-variant-numeric:tabular-nums}
+.roll.hit{border-color:var(--hit)}.roll.miss{border-color:var(--miss);opacity:.85}.roll.heal{border-color:var(--heal)}
+.roll.success{border-color:var(--hit)}
+.roll .dice{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted)}
+.dmg{color:var(--miss);font-weight:700}
+.state{margin:2px 0 6px 48px;font-size:13px;color:var(--gm)}
+.system{margin:14px 0;text-align:center;font-size:14px;font-weight:600;color:var(--sys)}
+.status{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--chip);font-variant-numeric:tabular-nums}
+.pill.enemy{color:var(--miss)}.pill.down{text-decoration:line-through;opacity:.7}
+figure.illus{margin:10px 0 16px 48px}
+figure.illus img{width:100%;max-width:512px;border-radius:12px;display:block;cursor:zoom-in;box-shadow:var(--shadow)}
+figure.illus figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+figure.illus details{margin-top:2px}
+.ending{margin:34px 0 10px;padding:18px 20px;border-radius:14px;background:var(--gm-bg);border:1px solid var(--line);
+font:600 18px/1.5 Georgia,serif;text-align:center}
+.stats{margin-top:20px;color:var(--muted);font-size:13px;text-align:center}
+body.hide-mech .mech,body.hide-mech .state{display:none}
+body.hide-status .status{display:none}
+#lightbox{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.9);display:none;place-items:center;cursor:zoom-out}
+#lightbox.on{display:grid}#lightbox img{max-width:96vw;max-height:94vh;border-radius:8px}
+.sessions{display:grid;gap:12px;margin-top:18px}
+.sessions a.card{display:grid;grid-template-columns:1fr auto;gap:4px 14px;text-decoration:none}
+.sessions a.card:hover{border-color:var(--gm)}
+.empty{color:var(--muted);text-align:center;padding:40px}
+</style></head><body><div class='wrap'><div class='hero'><div class='eyebrow'>RPGGame</div><h1>Zapisane sesje</h1></div><div class='sessions'><a class='card' href='20261206_075815_las_szeptow/session.html'><div><h3>Las Szeptów</h3><div class='sub'>06.12.2026 07:58 · styl zrównoważona · Arin, Theron</div></div><div style='text-align:right'><span class='badge limit'>Limit tur</span><div class='sub'>tury: 5 · ilustracje: 0</div></div></a><a class='card' href='20261206_074956_las_szeptow/session.html'><div><h3>Las Szeptów</h3><div class='sub'>06.12.2026 07:49 · styl zrównoważona · Arin, Theron</div></div><div style='text-align:right'><span class='badge limit'>Limit tur</span><div class='sub'>tury: 5 · ilustracje: 0</div></div></a><a class='card' href='20261206_074131_las_szeptow/session.html'><div><h3>Las Szeptów</h3><div class='sub'>06.12.2026 07:41 · styl zrównoważona · Arin, Theron</div></div><div style='text-align:right'><span class='badge limit'>Limit tur</span><div class='sub'>tury: 5 · ilustracje: 0</div></div></a><a class='card' href='20261206_060324_las_szeptow/session.html'><div><h3>Las Szeptów</h3><div class='sub'>06.12.2026 06:03 · styl zrównoważona · Arin, Theron</div></div><div style='text-align:right'><span class='badge limit'>Limit tur</span><div class='sub'>tury: 4 · ilustracje: 2</div></div></a></div></div></body></html>

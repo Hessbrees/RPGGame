@@ -1,0 +1,205 @@
+{
+  "completed": 1.0,
+  "victory": 0.0,
+  "defeat": 0.0,
+  "outcome": "limit",
+  "turns": 12,
+  "contradiction": 0.1,
+  "intent_failures": 0.0,
+  "arbiter_failures": 0.0,
+  "state_dumps": 0.0,
+  "pvp_attempts": 0.0,
+  "invalid_items": 0.0,
+  "english_gm": 0.0005461496450027307,
+  "english_players": 0.0,
+  "repeated_sentences": 0.051194539249146756,
+  "invented_rolls_gm": 0.0,
+  "invented_rolls_players": 0.0,
+  "gm_latency_s": 9.501289621536404,
+  "game_minutes": 22.978448390000267,
+  "gm_calls": 65,
+  "player_calls": 30,
+  "mechanics": {
+    "rounds": 9,
+    "player_actions": 18,
+    "attacks": 10,
+    "hits": 8,
+    "enemy_attacks": 7,
+    "enemy_hits": 3,
+    "pvp_blocked": 0,
+    "invalid_item_uses": 0,
+    "encounters_started": 3,
+    "encounters_won": 2,
+    "enemies_defeated": 3,
+    "difficulty_history": [
+      1.15,
+      1.3
+    ]
+  },
+  "actions": [
+    {
+      "turn": 1,
+      "player": "Arin",
+      "action": "Patrzę na wrogów, aż oko mi się zaciekawia ich obecnością. Czasem spotkałem się z goblinami na ulicach, ale zawsze to byli przypadkowi przeciwnicy. Teraz, w tej sytuacji, czuję, że mogą być bardziej niebezpieczni. Moi towarzysze, Theron i bracia, są skupieni wokół notatki, a ich twarze wyglądają na to, że są niepokojeni. Czasem chciałbym się upewnić, że nie ma tu niczego podejrzanego. AKCJA: Użycie przedmiotu z ekwipunku - wyjmuję sztylet i przygotowuję się do walki.",
+      "kind": "check",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin zda się na chwilę zbyt niezgrabnie. Nieporozumienie między nim a okolami narzuca mu niepewność. Goblins podziwiają jego ostrożność, lecz nie ma czasu na nieśmiałe zaglądanie za maskę. Niewydzielone szepty przerywają jego przygotowania, jakby duch strażnika chciał go zatrzymać. Arin czuje się nagle obserwowany, choć nie ma na to dowodu. Podskakuje łapy goblina, który nagle zaczyna się do niego przenikać, przerywając jego rozmyślny stan. Arin jest gotów, ale nie do czegoś, co się teraz dzieje."
+    },
+    {
+      "turn": 1,
+      "player": "Theron",
+      "action": "Widzę, że sytuacja stała się niebezpieczna. Goblins podszedłszy do nas, są gotowi do ataku. Moi towarzysze, Arin i bracia, są niepokojeni, ale ja chcę ich bronić. Wyjmuję sztylet i przygotowuję się do walki.\n\nAKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron, twój silny atak z sztyletu przeszedł przez gardło Goblina 1, spowodowując jego padnięcie na ziemię. Jego ciało trzęsie się w spazmach śmierci, a czerwone i zimne krew spływa po ziemi. Reszta z goblinów zauważyła, że ich towarzysz leży mrtwy, co sprawiło, że zamarły w oczekiwaniu na Twoją reakcję. Arin i gobliny pozostali zaczynają się zanurzać w dżungli, zdecydowani uniknąć dalszych konfrontacji. Wszystko narzuca ci ciszę napięcia, która znacznie schwytuje powietrze, gdy wokół panuje tylko szum wiatru."
+    },
+    {
+      "turn": 2,
+      "player": "Arin",
+      "action": "Siedzę tu, niezbyt komfortowo, ze sztyletem w dłoni. Widzę, że Theron jest gotów do walki, a gobliny są niepewne. Moja rana w barku jest bolesna, ale nie mogę się od niej odezwać. Zastanawiam się, co robić. Widzę, że goblin 2 jest gotów do ataku. Chcę go zaatakować, zanim on się zdecyduje. AKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin zdecydowanie zaatakował goblina 2, wykorzystując sztylet. Jego ruchy były szybkie i precyzyjne, choć ranna barka sprawiała, że każda ruch był nieco bolesny. Goblin zareagował nieoczekiwanie, próbując uniknąć ataku, lecz Arinowi udało się dotknąć niezbyt wrażliwego miejsca, co spowodowało cichy jęk przeciwnika. Goblin 2 stracił pewność i teraz jest bardziej ostrożny, czujnie obserwując Arinę, jakbyjąc się na baczność. Arin czuje, że jego akcja zaskoczyła przeciwnika, co może mu przysporzyć pewne korzyści w przyszłości."
+    },
+    {
+      "turn": 2,
+      "player": "Theron",
+      "action": "Przyglądam się Arinowi, który tylko siadał, próbując zatrzymać krew, która płynie z rany. Widzę, że goblin 2 jest gotów do ataku, a Arin jest zbyt słaby, aby wyprowadzić efektywną obronę. Muszę pomóc swemu sojusznikowi. AKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron, niezwyciężony duch wojownika, szybko reaguje, atakując goblina 2. Miejscowy świat, pełen tajemnic i niebezpieczeństw, odzywa się głośnym, chrapliwym oddechem, gdy goblin padnie na ziemię, tracąc życie. Arin, choć krwawi, dostrzega błysk przeciwnika, który teraz jest martwym ciemnością. Przytomność jego sojusznika daje mu nadzieję, że nie jest sam."
+    },
+    {
+      "turn": 4,
+      "player": "Arin",
+      "action": "Wyciągnąłem sztylet i zacząłem się szykować do ataku. Patrząc na Goblina 1, widzę, że Theron jest gotów do ataku, ale ja nie widzę powodu, by nie bronić. Goblin 1 jest coraz bardziej napromieniony i gotów do zbrojnego starcia.\n\nAKCJA: Atakuję Wilka.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, zaatakowałeś Wilka swoim sztyletem, i twoje ruchy były szybkie i zręczne. Wilk padł na ziemię, krzyknął w boleści, ale szybko się z powrotem podniósł, jakby jego ciało było nieco zimne i lekko przezroczyste. Przez chwilę wydawało się, że Arin zdobył przewagę, ale Wilk natychmiast zmienił strategię, obracając się i zaczynając atakować Arinę. Ona odszła od Wilka, lecz jego ostry pazur almost dotknął jej klatki piersiowej. Arin zareagowała, unikając dalszego szkodzenia, ale teraz Wilk był bardziej zdecydowany."
+    },
+    {
+      "turn": 4,
+      "player": "Theron",
+      "action": "Ostatni atak Wilka był przestraszający, ale ja Theron nie mogę pozwolić, by on zdobył przewagę. Widzę, że Arin jest gotów do dalszej walki, więc ja również postanawiam wziąć udział w walce. AKCJA: Atakuję Wilka.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron zdecydowanie uniósł swój długi miecz, jego silne ramiona niosące go jakby nieśmiertelny bohater. Z trzaskiem metalu Wilk zatrząsł się na moment, a krew poczerwieniała ziemię. Arin patrzył z przesłaniającym mu widok obfitym łokciem, ale nie potrzebował ani słowa wyjaśnienia. Wilk się przestraszył, odskakując z nośnym szeptem, który wypełnił powietrze. Teraz to oni zostali."
+    },
+    {
+      "turn": 5,
+      "player": "Arin",
+      "action": "Wszystko wokół mnie wydaje się być w nieustannym ruchu. Widzę, jak Theron szturmem atakuje Wilka. A ja? Ja muszę czuć się bezpiecznie, bo nie wiem, co się może stać. Moja sztyleta jest gotowa do użycia, ale nie jestem gotów atakować Wilka jeszcze raz. Moja przewaga to... nie wiem, co powiedzieć. AKCJA: Użyj prowiantu.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin czuje, jak siła wypływa z jego ciału, gdy kąśliwie przeżuwa prowiant. Miga na jego ustach, jakby dając znak, że jest gotów do walki. Na moment poczuł się lepiej, choć nie do końca zdołał zignorować lekkie natarcie woli Wilka, który nie przestaje gadać cichym, ale zdecydowanym głosem. Arinowi trudno jest pozbyć się uczuć zimnej strachu, ale w końcu zaczyna znowu czuć się pewniej."
+    },
+    {
+      "turn": 5,
+      "player": "Theron",
+      "action": "Wylewam bólu i zmęczenia, ale wiedzę, że muszę kontynuować walkę z Wilkiem. Patrzę na Arina, który zaczął czuć się lepiej po zażarkowym spożyciu prowiantu. Zobaczę, że on także jest gotów do walki, ale nie chcę go atakować, bo to nasz sojusznik. Głównie myślę o swoim mieczu i sposobach, jakim mogę go skorzystać.\n\nAKCJA: Użyj miecza długości.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Theron podchodzi ostrożnie do Wilka, ziewając i próbując nie zdradzić swojej zmęczonej sytuacji. Miecz długi w jego ręku lśni z uderzającej jasności, ale Wilk, choć obrażony, nie ustępuje. Zamiast ataku, Theron próbuje zapanować nad sytuacją, zastanawiając się, czy może zmusić wilka do wycofania się, pozostawiając go na samotności. Wilk jednak nie jest gotów na ucieczkę i czuje, że jego wrogość musi być zasypana przez nieokreślone brzmienie naturalne."
+    },
+    {
+      "turn": 6,
+      "player": "Arin",
+      "action": "Wyciągnąłem sztylet i zacząłem się gładko oddalać od wściekłego Wilka. Patrzę na Theron, który próbuje zapanować nad sytuacją, ale ja wiem, że musimy uciec od tego wilka. Nie jestem gotów do walki z nim, ponieważ to nie jest walka, w której moglibyśmy wygrać. AKCJA: Uciekaj.",
+      "kind": "flee",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin szybko i cichy ucieka od wilka, jego chroptenie i złośliwe spojrzenia pozostają za nim. Wilk jest zduszony przez głęboką ciszę, która nagle panuje w lesie. Arin czuje, jak jego serce wciąż bije szybko, kiedy spogląda za siebie. Nie zauważył, że goblin z ukrycia podnosi się i ku nim się zbliża. Nie ma czasu na myślenia, bo z tajemniczego strony lesa dobiega głośny okrzyk: \"Kto tam?\" Wilk znowu zaczyna się poruszać, mimo że jego siła jest ograniczona. Arin zastanawia się, czy to przypadkiem nie był sygnał goblinów?"
+    },
+    {
+      "turn": 6,
+      "player": "Theron",
+      "action": "Wyciągnąłem wzrok w kierunku Arina, aby sprawdzić, czy zauważył ten goblin, który podejmuje się na zbliżenie. Widzę, że Arin jest na szczytach swojego ciała, wygląda na spokojnego, ale niebezpiecznie podejrzliwego. Mnie to niepokoi, bo nie wiem, co jest za tym okrzykiem i czy goblin jest samotny lub szuka towarzyszy. AKCJA: Użyj przedmiotu z ekwipunku - chcę wziąć prowiant, aby móc się gotować do ewentualnej walki.",
+      "kind": "check",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, zdecydowanie rozważasz swoją decyzję, biorąc prowiant. Twój zrównoważony podejście sprawia, że gobliny nie zauważają twojej grupy. Teraz, gdy jestem pewien, że nie masz żadnych dodatkowych wrogów na razie, mogę zaoferować ci kilka opcji. Możesz kontynuować śledzenie goblinów, zmienić kierunek i szukać innych ścieżek, lub wrócić do Arina i porozmawiać z nim. Jak postąpisz dalej?"
+    },
+    {
+      "turn": 7,
+      "player": "Arin",
+      "action": "Wiem, że Theron jest podekscytowany, ale ja nie widzę goblinów, którzy mogliby być powiązani z tym, co się wydarzyło. Może Theron jest zbyt podekscytowany, aby zauważyć to. Ja z kolei skupiam się na swoim wyglądzie, aby nie wydać się podekscytanym. Czy nie widzę, aby gobliny szukały towarzyszy, ale Theron nie powinien być tak podekscytowany. AKCJA: Użyj prowiantu.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin z trzepiącymi się nerwowo dłońmi wyciąga miksturę z torby. Gdzieś głęboko w jego wnętrzu zaczyna się podnosić niewyraźny odgłos, jakby duch niewidzialny szepnął mu do ucha. Następnie mikstura zapada mu się w dłonie, a jego spojrzenie zwraca się ku Theronowi. W oczach Arina pojawia się dreszcz, lecz nie zauważy go nikogo inny. Prowadnica na twarzy Theronów, która zazwyczaj rozbierałby ich myśli, w tej chwili pozostaje nieruchoma. Arin odzyskuje pełnię sił, zesztywnienie opuszcza mu mięśnie, a przestaje czuć ten niewyraźny szep. Teraz jest gotów do dalszej rozmowy lub akcji, nie zauważając już tych niewyjaśnionych sygnałów."
+    },
+    {
+      "turn": 7,
+      "player": "Theron",
+      "action": "Odważnie patrząc na Arina, widzę, że on wygląda, jakby został wypchany nową energią. Czy nie jestem pewien, co się wydarzyło, ale jego spojrzenie jest pełne determinacji. Ja, Theron, czuję, że to mój czas, aby wziąć sprawy w swoje ręce.\n\nAKCJA: Użyj prowiantu.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron ostrożnie rozpakowuje pakunek prowiantu, jego brzmienie wypełnia ciszę lasu. Mniejszy obawiając się zdrady, zetrze kąsz z warg i zaniesie kroki w stronę Arina. Widząc jego przyjaciela, Theron zwraca się do niego z decydującym tonem: \"Arine, musimy porozmawiać. Ten prowiant mógłby nam dostać się w tarapaty. Musimy być ostrożni.\"\n\nArin, odzyskawszy chwilę determinacji, skinie głową, zachowując jednak ostrożność. \"Masz rację, Theronie. Trzymajmy się razem i nie bierzmy żadnych niepotrzebnych ryzyka.\"\n\nTheron czuje, że jego przyjaciel docenia jego oczuci, co sprawia, że jego determinacja jeszcze się zwiększa. Znów patrzą na wilka, który nadal cierpliwie czeka na swoją szansę. Zdecydowany Theron chytili się za miecz i podszedł ostrożnie do wilka, gotów na wszelkie wypadki."
+    },
+    {
+      "turn": 8,
+      "player": "Arin",
+      "action": "Szanuję Theron, widząc, że walczy z wilkiem, wciąż czuję, że nie ufam obcym. Moje oczekiwanie, że Theron zdoła pokonać wilka, ale nie wiem, czy będzie w stanie unieść się dalej. Muszę być gotów do wykorzystania swoich umiejętności, aby pomóc Theronowi.\n\nAKCJA: Obroń się w pobliżu Theron!",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin stanęły przed Theronem, przyjmując postawę obronną. Sztylet zatonął w ziemi, tworząc niezwykle ostrożny przekaz, że nie jest bezpieczne przeszkodzić jego walki. Wilk zadrżał na widok tych znużonych oczu, ale nie cofnął się. Zamiast tego zaczął pędzić z niezwyciężoną determinacją, jego zęby błyszczące w promieniach słońca. Arin wiedziała, że musi być gotowa, jeśli Theron upadnie, ona musi się bronić. Uznała, że jej doświadczenie jako złodzieja będzie przydatne w tym trudnym momenccie."
+    },
+    {
+      "turn": 8,
+      "player": "Theron",
+      "action": "Wstałem trudno, ale wstałem. Mój miecz długi jest w ręce, gotów do walki. Widzę, że wilk jest coraz bardziej agresywny, ale Arin stoi tuż obok mnie, gotowa do obrony. Moja odwaga nie waha się, chociaż ciężko wstałem, wiedziałem, że muszę dalej walczyć. Wilk jest zbyt silny, aby go pokonać długo, ale mogę próbować. AKCJA: Atakuję Wilka.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Theron, twoje atakowanie Wilka nie przynosiłoby tego, czego się spodziewałeś. Wilk jest zbyt szybki i agresywny, aby zostawić ci szansę na skuteczny cios. Rozbrzmiewa echem przerażający szczęk, a potem Wilk zjeżdża się na Theron z mocą, z której grzebień wypada z jego rąk. Wilk traci zainteresowanie do})}\n)}{)} drugiej ofiary, obracając się i spróbujac odwzajemnić atak Arin. Piekła w stawach Theron nie pozwalają mu na szybkie ucieczkę, ale nie może pozostawić jej w tej sytuacji."
+    },
+    {
+      "turn": 9,
+      "player": "Arin",
+      "action": "Siedzę tuż obok Theron, obserwuję, jak wilk atakuje go. Czasem nie sztuka, ale nie mogę pozwolić, aby Theron pomknął. Moja sztuka jest zbyt szybka, aby wilk zdołał mnie dogonić. Widać, że Theron jest w niełasce, ale muszę działać. AKCJA: Atakuję Wilka.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, twoja szybkość i nieoczekiwany atak zaskacza wila. Wilk zrywa się od Theron i się cofa, jego skrzepłe ciało z trudem radzi sobie z bólem. Arin z pewnością widzi, że wilk jest zbyt obrażony, aby natychmiast się zorientować, że jest atakowany. W chwili, gdy Theron zwraca uwagę, jego oczy rozszerzają się ze zdziwienia, a w ustach zacina się grymas bólu. Arin musi teraz zdecydować, czy powinien pomóc Theronowi, czy kontynuować atak na wilka."
+    },
+    {
+      "turn": 9,
+      "player": "Theron",
+      "action": "Zaczynam się czuć wściekłym, widząc, jak wilk atakuje mojego sojusznika, Arina. Nie mogę pozwolić, aby ktoś mój brat w broni został zraniony. Zanim Arin zdecyduje się na dalszy atak, chcę zająć się wilem i odebrać mu możliwość dalszego ataku na Arina.\n\nAKCJA: Atakuję Wilka.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron wyczuwa gniew, który wypełnia jego serce, kiedy atak wilka trafia jego brata Arina. Z siłą, jakiej nigdy nie wiedział, że jest w sobie, wtrąca się do walki. Wilk, dotychczas skupiony na ataku, zbyt szybko opuszcza obrony, aby uniknąć Theronowego miecza. Ciemna forma zwierzaka wzdryga się pod ciętniącego ostrza, padając bez życia na ziemię. Arin zwraca się do Therna z wdzięcznością, choć jego twarz nadal brzmi zaskoczeniem i przerażeniem. Wielki wilk jest martwy, ale jego strach pochłania puste miejsce w jego duszy."
+    },
+    {
+      "turn": 11,
+      "player": "Arin",
+      "action": "Wszystko wokół mnie wygląda, jakby cały świat zszedł z pary. Theron szuka walki, a ja... ja czuję, że powinnam się wycofać. Widmo jest tu, a mój sztylet nie jest w stanie go pokonać. Widzę, że Theron i Widmo są w pełni skupieni na walce, a ja mogę... mogę skrycie schować się gdzieś, gdzie nie widzi mnie nikt. AKCJA: Uciekaj.",
+      "kind": "flee",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin zadrżała, gdy Widmo przeforowało ciało Therona. Mimo strachu zauważyła szparkę w lesie, gdzie drzewa były cieniutko szersze, tworząc naturalny tunel. Z trudem skryła się za gęstym zaroślem, czując, jak jej serce bije w rytmie przerażenia. Widmo nadal skupiło się na Theronie, nie zauważając, że pewna postać ustawiła się w bezpiecznym dystansie. Arin zadrżała z lodowatym przerażeniem, ale wiedziała, że nie ma wyboru. Musiała poczekać na lepszy moment, kiedy może zacząć swą własną grę."
+    },
+    {
+      "turn": 11,
+      "player": "Theron",
+      "action": "Wygląda na to, że ciągle mogę walczyć. Mój HP jest wciąż dość wysokie, a ekwipunek jest sprawny. Widmo jest silnym przeciwnikiem, ale ja jestem wojownikiem Zakonu Srebrnego Ostrza i nie mogę się wycofać teraz. Będę szukał sposobu, aby pokonać Widmo i ochronić Arin.\n\nAKCJA: Atakuję Widmo.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron, twój miecz długi świszczy w powietrzu, kierując się do Widma. Widmo błyskawicznie unika twojego ataku, ale nie bez śladów. Z trąceniem obcina cię na bok, tworząc nowy strzęp ubrania. Czuję, jak gorączka walki napiwa się twojego krwi, ale wciąż masz szanse. Widmo nadal jest silne, ale nie jest niezwykle nieugięte. Pamiętaj, Theron, teraz bardziej niż kiedykolwiek, twoje czujność i doświadczenie mogą być twoim najlepszym przyjacielem."
+    }
+  ],
+  "condition": "qwen2.5:7b/llama3",
+  "seed": 102
+}

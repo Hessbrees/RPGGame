@@ -1,0 +1,186 @@
+{
+  "completed": 1.0,
+  "victory": 0.0,
+  "defeat": 0.0,
+  "outcome": "limit",
+  "turns": 12,
+  "contradiction": 0.2857142857142857,
+  "intent_failures": 0.0,
+  "arbiter_failures": 0.1875,
+  "state_dumps": 0.0,
+  "pvp_attempts": 0.0,
+  "invalid_items": 0.0,
+  "english_gm": 0.0,
+  "english_players": 0.0,
+  "repeated_sentences": 0.08176100628930817,
+  "invented_rolls_gm": 0.0,
+  "invented_rolls_players": 0.0,
+  "gm_latency_s": 6.999684670685133,
+  "game_minutes": 13.913245448334298,
+  "gm_calls": 58,
+  "player_calls": 30,
+  "mechanics": {
+    "rounds": 8,
+    "player_actions": 16,
+    "attacks": 7,
+    "hits": 3,
+    "enemy_attacks": 14,
+    "enemy_hits": 7,
+    "pvp_blocked": 0,
+    "invalid_item_uses": 0,
+    "encounters_started": 2,
+    "encounters_won": 0,
+    "enemies_defeated": 1,
+    "difficulty_history": [
+      1.0
+    ]
+  },
+  "actions": [
+    {
+      "turn": 3,
+      "player": "Arin",
+      "action": "Wciąż patrzę na wieśniaka, starając się wciągnąć go w rozmowę. Czasem takie podejrzliwość pomaga, gdy chcę uzyskać informacje, które mogłyby mieć znaczenie dla naszej misji. Nie widzę, aby wieśniak zaczął podejrzewać mnie, ale Theron, moje sojusznik, patrzy na niego z podejrzliwą miną. Czasem takie podejrzliwość pomaga, gdy chcę uzyskać informacje, które mogłyby mieć znaczenie dla naszej misji.\n\nAKCJA: Obserwuję sytuację, starając się wciągnąć wieśniaka w rozmowę.",
+      "kind": "check",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, szukasz rozmowy z wieśniakiem, lecz twoja próba okazuje się nieudana. Wieśniak nie jest zainteresowany rozmową z twoim szlachetnym usposobieniem. Zamiast tego, patrzy na ciebie z podejrzliwością, a Theron, twoje sojusznik, wygląda, jakby chciał ci pomóc, ale nie wie, co robić. Wieśniak nie mówi ani słowa, tylko stara się ominąć ciebie.\n\nTwoja próba rozmowy nie przyniosła oczekiwanych owoców, Arin. Teraz Twoja pozycja w wsi jest jeszcze bardziej trudna. Wieśniacy mogą być gotowi cię atakować, jeśli nie zastosujesz się do ich zasad. Czasem takie podejrzliwość pomaga, gdy chcę uzyskać informacje, które mogłyby mieć znaczenie dla naszej misji."
+    },
+    {
+      "turn": 3,
+      "player": "Theron",
+      "action": "Patrząc na sytuację, widzę, że wieśniak nie jest skłonny do rozmowy, a Theron, moje sojusznik, wygląda, jakby czekał na moje następne ruchy. Wydaje mi się, że najlepszym krokiem będzie atakowanie Goblina 1, który widzę w pobliżu.\n\nAKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Theron, twoje sztuki w mieczu długi trafiły w Goblina 1, ale nie zdołały go poważnie ranić. Goblin ten, choć przegrywając, nie zrezygnował i zaczął się wycofywać w stronę swojego towarzysza, Goblina 2. Theron, Twoja postać, stoi teraz naprzeciwko dwóch wrogów, którzy szukają schronienia w ruinach wiejskiej chatki.\n\nGoblini teraz patrzą na Thera, gotowi do następnej fazy walki. Theron, Twoja postać, musi teraz zdecydować, jak dalej postępować. Czy atakuje Goblina 2, czy szuka schronienia wśród ruin? Czas na decyzję Thera."
+    },
+    {
+      "turn": 4,
+      "player": "Arin",
+      "action": "Szybko analizuję sytuację i widzę, że Theron stoi mi po obcu, więc nie mogę na niego polegać. Głównym wrogiem jest teraz jeden z goblinów. Widzę, że Theron także atakuje Goblina 2, więc nie muszę się nim martwić.\n\nAKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Arin, złodziej, któraś myślę, że Theron stoi po twojej stronie. Oczywiście, jest, ale nie powinieneś na niego polegać. Teraz masz przed sobą Goblina 1, i to on jest twoim głównym celem.\n\nTwoja sztyletowa szarpanina zakończyła się krytyczną porażką. Goblin 1 nie zranił cię, ale Twoja ręka jest bolesna i krwawi. Goblin 1 podniósł się, chwilę się rozglądał i zaczął się przesuwać w Twoją stronę. Został cię zdradził. Teraz masz trzy opcje: wypuścić go na szlachcie, próbować go schować, czyli uciec, albo zabić go. Co robisz, Arin?"
+    },
+    {
+      "turn": 4,
+      "player": "Theron",
+      "action": "Wygląda na to, że sytuacja jest niezwykle dramatyczna. Goblin 1, którego zraniłem wcześniej, teraz szuka zemsty. Widzę, że jest gotów znowu zaatakować, tym razem z jeszcze większym zapałem. Mogę zignorować jego atak i ruszyć w szereg, ale nie mam ochoty na to. Zamiast tego, postanawiam wypuścić go na szlachcie, aby nie zdradził mnie ponownie.\n\nAKCJA: Wypuściliśmy Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Theronie, widzisz, że nie zignorujesz tej szansy. Goblin 1, który cię napastował, teraz leży na ziemi, ranny i wściekły. Gdy zacząłeś wypuszczać go, widzisz, że goblin ten nie jest gotowy zrezygnować. Zamiast zemsty, próbuje znowu zaatakować, lecz tym razem, jego atak jest słaby i niezdecydowany. Po prostu nie ma sił na dalszy atak. Goblin 1 pada na ziemię, wyciekiąc krew i gniew. Theronie, twoja decyzja ma swój skutek. Goblin 1 żyje, ale jest uszkodzony i nie jest w stanie atakować dalej. Teraz musisz zdecydować, co zrobić z tym wrogiem."
+    },
+    {
+      "turn": 5,
+      "player": "Arin",
+      "action": "Wygląda na to, że nie mogę dłużej tolerować tych goblinów. Chcę, aby zrozumieli, że Arin nie jest przypadkowym celem. AKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, twoje sztyletowe ataki są zbyt słabe, aby zabić goblina. Czyli, zamiast cierpieć, goblin 1 próbuje uciec, ale jego słabe nogi nie pozwoliłyby mu na to, gdyby nie... Widmo, duch strażnika, zaczyna się manifestować wokół ciebie. Czyli, Twoja walka z goblinem 1 jest teraz walką z Widmem. Co teraz zrobisz, Arin?"
+    },
+    {
+      "turn": 5,
+      "player": "Theron",
+      "action": "Zaczynam się manifestować, a Widmo duch strażnika otacza mnie. Widzę, że goblin 1 próbuje uciec, ale jego słabe nogi nie pozwolą mu na to. Nie mogę pozwolić, aby uciekł. AKCJA: Atakuję Widmo.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Widmo duch strażnika otacza cię, Theronie, niepojętną atmosferą, która nie sprzyja Twojemu powodzeniu. Twoja szlachetna ręka, która zawsze dociera do celu, nie jest w stanie skutecznie zaatakować Widma. Twoja atakująca ręka przecina powietrze, ale niczym się nie skontaktuje z celem. Widmo pozostaje niewzruszone, jakby nie istniało. Twoje starania są skazane na niepowodzenie.\n\nTwoja postać, Theron, traci szansę na skuteczny atak. Widmo duch strażnika kontynuuje swoją walkę, próbując wykorzystać swoją przewagę w walce. Goblin 1, który próbował uciec, teraz powraca, gotów do walki. Czasu na decyzję nie masz, Theronie. Co dalej?"
+    },
+    {
+      "turn": 6,
+      "player": "Arin",
+      "action": "Szybko analizuję sytuację. Widzę, że atak Widma duchowego strażnika nie powiódł się, a goblin 1 wraca do walki. Moje szanse na wygraną są niewielkie, jeśli nie zmienię swojego podejścia. Zaczynam się czuć niezbyt dobrze, bo uważam, że powinnam wykorzystać swoją sztuczną inteligencję i zręczność, aby wyjść z tej sytuacji.\n\nAKCJA: Użyj przedmiotu z ekwipunku.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, twoja decyzja nie jest najlepsza. Zaczynasz się czuć niezbyt dobrze, ale to nie to samo, co jest Twoim problemem. Twoje sztuczne zdolności, sztylet i pochodnia, nie są wystarczające, aby wyjść z tej sytuacji. Twoja próba zmiany podejścia jest zbyt późna, bo goblin 1 wraca do walki. Teraz Twoje szanse na wygraną są jeszcze mniejsze. Arin, Twoje życie jest na krótkiej wyciagu. Czas na wycofanie się i ponowne przemyślenie swojego ruchu."
+    },
+    {
+      "turn": 6,
+      "player": "Theron",
+      "action": "Wstanę, a wyrównając się na wypasze, zacznę obrónę. Czasem, kiedy jesteśmy w kryzysie, trzeba wyrównać się i stworzyć przestrzeń, aby naszym sojusznikom pomóc. AKCJA: Obrona.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, Ty stoisz w obronie, ale co to znaczy, skoro wrogowie są blisko? Goblini, które cię atakują, są szybkimi i agresywnymi, a Twoje postępy w obronie mogą się okazać niewystarczające. Ty musisz być gotów do walki, a Twoja postawa obronna nie jest wystarczająca, aby chronić Ciebie przed atakami.\n\nWrogowie nie przestają atakować, a Ty musisz być gotów do odpowiedzi. Co Ty robisz teraz, Theron?"
+    },
+    {
+      "turn": 7,
+      "player": "Arin",
+      "action": "Czasem trzeba mieć rację, a czasem trzeba mieć tylko się. Ja, Arin, zaczynam się zastanawiać, czy Theron naprawdę wie, co robi. Mnie niepokoi fakt, że wrogowie są blisko, a Theron stojąc w obronie, nie wie, co zrobić. Chcę się przemieścić, aby móc lepiej zobaczyć, co się dzieje, i sprawdzić, czy Theron potrzebuje pomocy.\n\nAKCJA: Uciekaj.",
+      "kind": "flee",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, twoja decyzja o ucieczce jest... nieco podejrzana. Czasem trzeba mieć rację, a czasem trzeba mieć tylko się. A teraz, wygląda na to, że Theron jest zbyt zajęty, aby zauważyć, co się dzieje. Goblini są blisko, a Ty próbujesz uciec. Twoja próba udaje się, ale czy to jest warta twojej uwagi? Czasem trzeba być w pełni gotowym, aby móc konkurować z wrogami. Twoja decyzja o ucieczce może się okazać... fatalną."
+    },
+    {
+      "turn": 7,
+      "player": "Theron",
+      "action": "Jak się zdaje, Arin zaczął się wątpić w moją zdolność walki. Czasem trzeba mieć rację, a czasem trzeba mieć tylko się. Widzę, że goblini są blisko i chcą nas zaatakować. Moja misja jest chronić Arina i pomagać w walce. AKCJA: Użyj przedmiotu z ekwipunku - wybieram miksturę leczenia, aby móc pomóc Arinowi.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, co wybrałeś teraz? Użycie mikstury leczenia z ekwipunku, aby pomóc Arinowi? Czasem trzeba mieć rację, a czasem trzeba mieć tylko się. A teraz, kiedy wydałeś swoje leczenie, teraz musisz ponieść konsekwencje swojego działania. Twoje zdrowie jest coraz słabsze, a Arin... Arin wciąż wątpi w twoją zdolność walki.\n\nZaczyna się szansa, żeby wrogowie zaczęli atakować cię, a Ty musisz stawić czoło ich szczeblom. Czasem trzeba mieć tylko się, Theron, a czasem trzeba mieć rację. Tylko patrz na swoją sytuację i daj się zorientować, co dalej. Bo wkrótce nie będzie Cię stać na nic."
+    },
+    {
+      "turn": 8,
+      "player": "Arin",
+      "action": "Siedzę tu i patrzę na Thera, który wyglądałby na skazanego. Widzę, że wściekły Goblin 1 szarżuje na niego z krwawym szczeblem. Moja sytuacja jest niezbyt idealna, ponieważ ja również poniósłam wiele obrażeń. Chcę pomóc Theronowi, ale nie wiem, czy jego leczenie jest w stanie pomóc nam obu.\n\nAKCJA: Użyję przedmiotu z ekwipunku. Zastanawiam się, czy pochodnia mogłaby pomóc nam w tej sytuacji, może ugaszczona ogniem Goblina 1.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, Twoja decyzja jest niezbyt logiczna. Zastanawiasz się, czy pochodnia mogłaby pomóc w tej sytuacji. W rzeczywistości, Twoja pochodnia jest już słaba, a Gobli 1 jest tylko kilka kroków od Ciebie. Użycie pochodni teraz mogłoby doprowadzić do jeszcze większych problemów, np. wygaszając ogniem Goblina 1 i dał mu szansę na atak Thera.\n\nWynik Twojej decyzji jest niebezpieczny, ponieważ Thera jest coraz bardziej słaby, a Ty same również poniósłam obrażenia. Czasami decyzje, które wydają się logikalne, mogą być zupełnie błędne. Dziś jest taki dzień, Arin."
+    },
+    {
+      "turn": 8,
+      "player": "Theron",
+      "action": "Wstanę, wyglądając na Thera z niepokojem. Patrzę na Goblina 1, który szarżuje na niego z krwawym szczeblem. Widzę, że Thera jest coraz bardziej słaby, a ja również poniósłam obrażenia. Chcę pomóc mu, ale nie wiem, czy jego leczenie jest w stanie pomóc nam obu.\n\nAKCJA: Uciekaję.",
+      "kind": "flee",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, Twoje ucieczka nie jest niczym innym, jak próbą ratowania swojego życia. Wracasz do punktu, z którego wyruszyliśmy, lecz to Twoja szansa na uniknięcie śmierci. Goblini, którzy szarżowali na Ciebie, cofają się, podejrzewając, że Ciebie już zabią. Teraz jest Twoja szansa na odzyskanie tchu i na nowo ocenienie sytuacji.\n\nGoblin 1, który szarżował na Ciebie, cofa się, zdradzając swoje słabość. Theron, nie zapomnij o swoim stanie - Ciebie także trafił szczebel Goblina 2. Twoje obrażenia powodują, że Ciebie jest coraz trudniej ruch. Czas na odzyskanie tchu i na nowo ocenienie sytuacji. Co robisz teraz?"
+    },
+    {
+      "turn": 9,
+      "player": "Arin",
+      "action": "Zaczynam się roztrzymać. Moje obrażenia są coraz poważniejsze, a wrogowie coraz bardziej agresywni. Muszę znaleźć sposób, aby odzyskać swoją siłę i cofnąć się na bezpieczne miejsce. Wykorzystam swoje sztylet, aby odwrócić uwagę wrogów i wywierć wpływ na ich zachowanie.\n\nAKCJA: Używam sztyleta do ataku na Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, Twoje sztyletowe ataki na Goblina 1 nie przyniosły oczekiwanego efektu. Czyli... Goblin 1 nie zginął, lecz tylko został poważnie ranny. Teraz jest bardziej wściekły niż kiedykolwiek, a jego zamiary wobec Ciebie są coraz bardziej niebezpieczne. Widocznie Twoje sztyletowe ataki nie są w stanie przeciążyć jego sił. Goblin 1 zaczął się dostać z niezadowoleniem, a jego widocznie nieprzyjemne spojrzenie wyrzuca się w Twoją stronę. Co dalej, Arin? Czy Ty dalej chcesz prowadzić tę grę?"
+    },
+    {
+      "turn": 9,
+      "player": "Theron",
+      "action": "Dziś jest czas, aby Theron zajął się walką. Widać, że Arin potrzebuje pomocy, a ja jestem gotów pomóc. Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron, twoje atakuje Goblina 1. Miecz długi docisnął go z pełnią siły, zabijając go natychmiast. Goblin 1 upadł martwy na ziemię, jego ciało śmiercią wyjątkowo brutalnej. Teraz, jako Mistrz Gry, muszę pamiętać, że śmierć tego Goblina nie pozostawiła nikogo niewinnego. Twoje atakowanie Goblina 1, Theron, wywołało niepokój wśród pozostałych Goblina. One mogą się wycofać, ale mogą również ruszyć w atak i wziąć zemsty za śmierć ich brata. Czas pokaże, co one zdecydują."
+    },
+    {
+      "turn": 10,
+      "player": "Arin",
+      "action": "Szybko patrzę wokół i widzę, że Theron zabił Goblina 1, a teraz atakuje Goblin 2. Może to nie najlepsza sytuacja, ale Theron jest moim sojusznikiem i nie ma powodów, aby go atakować. Zwracam uwagę na swoje obrażenia - 9 punktów to zbyt wiele. Chcę chronić się i unikać dalszych ataków. Rozglądam się, czy nie ma sposobu, aby zacząć się bronić. Obserwuję, jak Theron walka z Goblina 2, i nie widzę, abyś ja mógł interweniować.\n\nAKCJA: Obrona.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, Twoja postawa obronna wygląda na praktyczną decyzję, ale niezapomnij, że w tym świecie nie ma bezpiecznego miejsca, w którym mogłbyś się schronić. Theron, Twojego sojusznika, coraz bardziej skupia się na walki z Goblina 2, a Ty musisz czuć się niepewnie, patrząc na swoje obrażenia. Teraz, kiedy jesteś chroniony, Twoje szanse powrotu do zdrowia są niewielkie, ale nie jest to koniec Twojego losu. W następnej turze będziesz musiał podjąć decyzję, czy kontynuować walkę, czy próbować uciec. Pamiętaj, że w tym świecie ucieczka nie zawsze jest łatwa, a śmierć nie jest odległa."
+    },
+    {
+      "turn": 10,
+      "player": "Theron",
+      "action": "Patrzę wokół i widzę, że Theron walka z Goblina 2, a Arin próbuje chronić się. Moje obrażenia to 9 punktów, ale nie mam wyjścia, ponieważ nie mogę ich leczyć w tej chwili. Widzę, że Theron jest w pełni zaangażowany w walkę z Goblina 2, a ja nie mogę interweniować. Postanawiam chronić się i nie wyjść z obszaru, w którym mogę się schronić.\n\nAKCJA: Obrona.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, Ty się schroniłeś za swój pociąg, próbując uniknąć ataku Goblina 2. Twoja postawa obronna jest przeważająca, ale nie zapomnij, że Ty jesteś walczyłym wojownikiem. Głowa Twoja jest pełna myśli o walce, a Twoje ciało jest gotowe do walki. Ty nie możesz nie pomyśleć o swoim bracie, Arinie, który próbuje chronić się za swym kamiennym murkiem. Czy Ty goś zobaczy, czy Ty goś zrozumiemy?\n\nGoblin 2, z którym walczysz Theron, jest coraz bardziej agresywny. On widzi swoją szansę i próbuje wykorzystać ją, aby zdobyć przewagę. Czy Ty goś na to gotowy?"
+    }
+  ],
+  "condition": "llama3/llama3",
+  "seed": 104
+}

@@ -1,0 +1,186 @@
+{
+  "completed": 1.0,
+  "victory": 0.0,
+  "defeat": 0.0,
+  "outcome": "limit",
+  "turns": 12,
+  "contradiction": 0.0,
+  "intent_failures": 0.0,
+  "arbiter_failures": 0.375,
+  "state_dumps": 0.04,
+  "pvp_attempts": 0.0,
+  "invalid_items": 0.0625,
+  "english_gm": 0.0,
+  "english_players": 0.0,
+  "repeated_sentences": 0.06752411575562701,
+  "invented_rolls_gm": 0.0,
+  "invented_rolls_players": 0.0,
+  "gm_latency_s": 7.212124968959211,
+  "game_minutes": 14.443940024999513,
+  "gm_calls": 58,
+  "player_calls": 30,
+  "mechanics": {
+    "rounds": 8,
+    "player_actions": 16,
+    "attacks": 2,
+    "hits": 2,
+    "enemy_attacks": 16,
+    "enemy_hits": 9,
+    "pvp_blocked": 0,
+    "invalid_item_uses": 1,
+    "encounters_started": 2,
+    "encounters_won": 0,
+    "enemies_defeated": 0,
+    "difficulty_history": [
+      1.0
+    ]
+  },
+  "actions": [
+    {
+      "turn": 3,
+      "player": "Arin",
+      "action": "Ciekawe, co się zdarzy. Patrzę na wrogów i widzę, że są one dosyć liczne i potężne. Postanawiam, że najlepiej będzie, jeśli pomagam Theronowi w znalezieniu ukrytego wejścia do lasu. AKCJA: Użyj przedmiotu z ekwipunku - sztylet. Wyjmuję sztylet i gotuję się do walki. Obserwuję wrogów, starając się zidentyfikować lidera i jego cele.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, twoja próba użycia sztyletu się nie udaje. Twoje sztylet nie jest w twoim ekwipunku, a ty próbujesz wyjąć coś, co nie istnieje. Tylko ciągle szukasz, ale nie znajdziesz. Teraz Twoje oko jest przyciśnięte, a Twoja ręka szuka jakiegoś przedmiotu, który nie istnieje.\n\nTwoje otaczają Gobeliny, którzy są gotowi do walki. Oni widzą, że ty próbujesz wyjąć coś, co nie istnieje, i zaczynają się gromadzić, gotowi do ataku. Theron nie zauważył, że coś jest nie tak, ale widzi, że wrogowie się gromadzą, i gotuje się do walki."
+    },
+    {
+      "turn": 3,
+      "player": "Theron",
+      "action": "Jako Theron, wojownik, widzę, że coś jest nie tak. Wrogowie się gromadzą, gotowi do ataku. Mnie niepokoi, że Arin próbuje pomóc, ale jego próba się nie powiodła. Teraz widzę, że muszę działać, bo wrogowie szykują się do ataku.\n\nZaczynam się gotować do walki, chwaląc wrogów. AKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theronie, wojowniku, nie pozostawiam ci żadnych złych dni. Twoja akcja była ostatecznością, aby powstrzymać atak wrogów. Goblin 1 pada pod Twoim mieczem, jego ciało unosząc się w powietrzu. Twoje sztyletanie jest precyzyjne, a Twoja technika walki sprawia, że wrogowie są nieprzewidywalni.\n\nTeraz, Theronie, musisz się przygotować do następnej walki. Goblin 2, który wcześniej stawał na obronie, teraz rusza naprzód, gotów do ataku. Twoja postawa jest ważna, aby móc powstrzymać jego atak. Co robisz teraz?"
+    },
+    {
+      "turn": 4,
+      "player": "Arin",
+      "action": "Znacznie bardziej się niepokoi, niż się cieszę z powodzenia w walce. Teraz, gdy Theronie potrzebuje mojej pomocy, nie mogę się rozchorować. Patrzy na Theraona, który otrzymał 10 obrażeń, i widzę, że jest on coraz bardziej nieprzewidywalny. Czas, aby zrobić coś innego niż tylko atakowanie.\n\nAKCJA: Obrona.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, twoja decyzja o obronie Theraona jest naturalna, ale czy jest to mądra decyzja? Theronie otrzymał 10 obrażeń, a jego zachowanie staje się coraz bardziej nieprzewidywalne. Czas, abyś zaczął myśleć o swoim własnym losie, a nie tylko o pomocy Theronie.\n\nGoblini, którzy się jeszcze nie wycofali, podejrzewają, że Twoja postawa obronna jest tylko pozornym osłabieniem. One sąego szuka szans, aby cię zaatakować. Pojawia się szansa, że twoje ochronne pozycjonowanie będzie szybko przecenione.\n\nTeraz czekasz na Twoją następną akcję, Arin. Co zdecydujesz się zrobić?"
+    },
+    {
+      "turn": 4,
+      "player": "Theron",
+      "action": "Patrzę na Theraona, który otrzymał 10 obrażeń i staje się coraz bardziej nieprzewidywalny. Czas, aby nie tylko pomagać mu, ale także myśleć o swoim własnym losie. Widzę, że goblini, którzy się jeszcze nie wycofali, podejrzewają, że moja postawa obronna jest tylko pozornym osłabieniem, i szukają szans, aby mi zaatakować. Moje ochronne pozycjonowanie będzie szybko przecenione, jeśli nie zacznęmy czegoś innego.\n\nAKCJA: Użyj przedmiotu z ekwipunku.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, twoja akcja... Przywrócenie zdrowia, któreś stracił, może wydawać się logiczna decyzja, ale to twoja postawa, która nie jest w zgodzie z walnymi zasadami tego świata. Twoje zdrowie nie jest niezawodne, a twoje wrogowie są gotowi do zaatakowania, aby skutecznie wykorzystać twoje osłabienie. Teraz, gdy twoje zdrowie jest pełne, lecz twoja postawa obronna jest coraz słabsza, twoje wrogowie podejrzewają, że Twoja postawa jest tylko pozornym osłabieniem, i szukają szans, aby ci zaatakować. Czas, abyś zaczął myśleć o swoim własnym losie i nie tylko pomagał Theronowi."
+    },
+    {
+      "turn": 5,
+      "player": "Arin",
+      "action": "Szybko patrzę wokół, starając się doczekać, co się stało. Widzę, że Theron jest dalej niezainteresowany tym, co się dzieje. Goblini, którzy mnie atakują, są zbyt agresywni, aby ich zignorować. Widać, że są gotowi do zaatakowania, ale nie są one tak agresywne, aby ich nie mogliśmy odrzucić.\n\nPierwszy goblin, który mnie atakuje, to ten, który jest bliski. Mogę zauważyć, że jego atak jest szybki i zręczny. Drugi goblin, który ruszył w stronę, jest zbyt daleko, aby mogłam go zauważyć na czas.\n\nAKCJA: Obrona.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, zwracam się do ciebie. Twoja obrona była szybka i sprytna, ale niezapomnij, że to nie tylko twoja walka. Goblini są wrogami, a wrogowie nie boją się niczego. Ten, który atakuje cię, jest bliski i zręczny, jego atak jest szybki i ciężko do odrzucenia.\n\nTwoja postawa obronna pomogła ci uniknąć pierwszego ataku, ale wrogowie są zbyt liczni, aby jeśli się błąd. Twoja szansa wyjścia z tej sytuacji jest coraz mniejsza. Theron, twoi towarzysze, nie zwraca uwagi na to, co się dzieje. Czy ono niezainteresowany, czy po prostu nie widzi, co się stało? Czas pokaże, co Theron zrobi w tej sytuacji.\n\nGoblini są gotowi do zaatakowania, a Ty musisz postawić swoje granice. Czy Ty jest gotów do dalszej walki, czy wycofa się i szukałschlajdy? To twoja decyzja, Arin."
+    },
+    {
+      "turn": 5,
+      "player": "Theron",
+      "action": "Wciąż widzę przed sobą goblinów, którzy gotowi są do ataku. Mój towarzysz, Arin, nie zwraca uwagi na to, co się dzieje. Ja muszę postawić swoje granice i zdecydować, co dalej. Wygląda na to, że wrogowie są zbyt liczni, aby móc jeśli się błąd.\n\nZdecydowałem się na obronę. Muszę chronić się przed atakami wrogów. AKCJA: Obrona.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, Twoja postawa obronna wzmocniła Twoją obronę, a ty teraz masz dodatkowy ochronny aspekt o +4. Twoje granice są teraz bardziej pewne, ale nie zapomnij, że goblini są inteligentne i mogą znaleźć sposób, aby je wykorzystać.\n\nGoblin 1, który widział Twoją postawę, nie rusza się z miejsca i czeka na Twoją następną ruch. Goblin 2, który jest bardziej agresywny, zaczyna się przesuwać w Twoją stronę, gotów do ataku. Arin, Twojego towarzysza, nadal nie zwraca uwagi na sytuację."
+    },
+    {
+      "turn": 6,
+      "player": "Arin",
+      "action": "Zaciskam się, nie chcę ruszać się z miejsca. Moja postawa obronna jeszcze mnie chroni, a dodatkowy ochronny aspekt o +4 nie jest szkodliwy. Goblini są inteligentni, ale nie widzę, aby mogli mnie wykorzystać, jeśli nie ruszę się z miejsca. Obserwuję sytuację, starając się znaleźć sposób, aby uniknąć walki.\n\nAKCJA: Obrona.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, zaciskasz się i nie ruszysz się z miejsca. Twój ochronny aspekt +4 dodaje cienia do Twojej postawy, czyniąc cię trudniejszym celem dla goblinów. Jednak, Twoja postawa obronna nie jest pełna bezpieczeństwa. Goblini są inteligentni i mogą znaleźć sposób, aby wykorzystać Twoją staticzną pozycję.\n\nGoblin 1, zaczął się podejść do Ciebie, jego oczy są pełne zemsty. Goblin 2, zaczął się uciekać, ale nie traci z oczu Twojej postawy. Oba goblini są gotowi do walki, a Twoja postawa obronna jest ich jedynym celem. Co teraz, Arin?"
+    },
+    {
+      "turn": 6,
+      "player": "Theron",
+      "action": "Widzę, że goblini są gotowi do walki i podejmują się wobec mnie. Moja postawa obronna jest solidna, ale wiec nie mogę jej długo utrzymywać. Muszę znaleźć sposób, aby uniknąć walki, a moim sojusznikom dać szansę na zaatakowanie wrogów.\n\nAKCJA: Użyj przedmiotu z ekwipunku.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, twoje próby uniknięcia walki są zbyt powierzchowne. Zamiast szukania wyjścia, wrócisz do swojego punktu wyjścia, a teraz jest za późno. Twoja postawa obronna jest solidna, ale wiec nie mogła Cię chronić przed atakiem goblinów. Theron, widzisz, że goblini są zbyt blisko, aby możesz ich ominąć. Musisz zmienić swoją strategię i zacząć walczyć.\n\nTeraz, Theron, twoje ekwipunkowe przedmioty są gotowe do użycia. Czy wybierzesz sztylet, miecz długi czy pochodnię?"
+    },
+    {
+      "turn": 7,
+      "player": "Arin",
+      "action": "Zaczynam analizować sytuację. Widzę, że Theron jest poważnie ranny i nie jest w stanie bronić się długo. Goblini są zbyt blisko, aby mogliśmy je ominąć. Moja postać, Arin, musi zacząć walczyć.\n\nAKCJA: Użyj przedmiotu z ekwipunku. Wybieram sztylet, który powinien mi pomóc w walce. Czas na to, aby wyrównać szanse i pomóc Theronowi.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, twoja decyzja jest podejrzana. Wybierasz sztylet, który małomierzy w walce z goblinami. Sztylet to broń lekka, która nie jest idealnym wyborem w walce z dwoma przeciwnikami. Theron, który jest poważnie ranny, nie jest w stanie pomóc w walce. Twoja postać, Arin, musi teraz zmierzyć się z goblinami. Czas na to, aby wyrównać szanse i pomóc Theronowi, jest znikomy.\n\nGoblin 1, który jest blisko, widzi, że Theron jest ranny i że ty nie masz innego wyboru, jak walcząc z nim. Goblin 2 wciąż się nie rusza, ale patrzy na to, co się dzieje."
+    },
+    {
+      "turn": 7,
+      "player": "Theron",
+      "action": "Szybko analizuję sytuację i widzę, że Theron jest poważnie ranny i nie jest w stanie bronić się długo. Goblini są zbyt blisko, aby mogliśmy je ominąć. Czas na to, aby wyrównać szanse i pomóc Theronowi.\n\nAKCJA: Użyj przedmiotu z ekwipunku. Wybieram pochodnię, która może pomóc w walce. Mogę ją wykorzystać, aby osłonić się przed atakami goblinów i pomóc Theronowi w jego walce. Czas na to, aby wyrównać szanse i pomóc sojusznikowi.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theronie, Theronie, twoje szanse są coraz słabsze. Twoja postawa obronna nie zmienia faktu, że jesteś ciężko ranny i nie jesteś w stanie bronić się długo. Goblini są zbyt blisko, aby mogliśmy je ominąć. Twoja decyzja o wykorzystaniu pochodni jako osłony nie zmienia faktu, że Theron jest coraz bardziej bezsilny.\n\nTeraz, gdy Theron jest w postawie obronnej, jest bardziej skłonny do ostatecznego upadku. Jego szanse na wyjście z tej sytuacji są coraz słabsze. Theronie, powinieneś się bardziej przestrzeż, bo Twoje życie jest coraz bardziej niebezpieczne."
+    },
+    {
+      "turn": 8,
+      "player": "Arin",
+      "action": "Bolą mnie rany Therona, widzę, że jest coraz słabszy. Muszę coś zrobić, aby pomóc mu. Patrzę wokół, szukając coś, co mogłoby mnie chronić. Zauważyłem pochodnię w moim ekwipunku. Może ona będzie mi służyć jako osłona? Chcę użyć pochodni jako osłony między Theronem a Goblinami. AKCJA: Używam pochodni jako osłony.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, zauważyłeś, że Theron jest coraz słabszy. Twoja postawa to pomoc, ale weź pod uwagę, że w tym świecie nic nie jest darmowe. Twoja decyzja o użyciu pochodni jako osłony między Theronem a Goblinami jest słuszna, ale nie zapomnij, że Goblins są inteligentnymi wrogami. Mogą wykorzystać Twoją słabość i zabić Theron przedtem, co zmusi Cię do walki z dwoma wrogami.\n\nTeraz, gdy masz pochodnię jako osłonę, Twoja postawa obronna jest silniejsza. Przygotuj się do następnej walki, Arin."
+    },
+    {
+      "turn": 8,
+      "player": "Theron",
+      "action": "Chcę się bronić i pomóc Theronowi. Zauważyłem, że Goblins są inteligentnymi wrogami, więc muszę być ostrożny. Chcę użycie pochodni jako osłony między Theronem a Goblinami, aby chronić go przed atakami wrogów.\n\nAKCJA: Użycie pochodni jako osłony.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, tobie udaje się! Zauważyłem, że Goblins są inteligentnymi wrogami, a Twoja decyzja była słuszna. Pochodnia, którą użeszone jako osłona, chroni Cię przed atakami wrogów. Teraz, Theron, musisz kontynuować walkę z Goblins, którzy nie zrezygnują, dopóki nie zginą. Wracaj do walki, bo Twoja akcja nie zakończyła się sukcesem. Goblins nadal są na drodzie, a Ty musisz je pokonać. Pamiętaj, Theron, że Twoja postawa obronna będzie miała wpływ na Twoje dalsze działania. Teraz Twoim celem jest wyeliminowanie Goblins, a następnie dalsze poszukiwania."
+    },
+    {
+      "turn": 9,
+      "player": "Arin",
+      "action": "Wyczytuję swoją sytuację. Widzę, że Theron jest w trudnej sytuacji, otrzymał 10 obrażeń i próbuje się bronić przed Goblins. Ja sam jestem w podobnej sytuacji, otrzymałem 24 punkty obrażeń i jestem bliski końca. Chwilę analizuję swoją sytuację i widzę, że nie mogę dłużej bronić się Goblins, bo jestem zbyt słaby.\n\nAKCJA: Użyję mikstury leczenia, by naprawić swoje obrażenia.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Ale Theron, Twój towarzys, jest w niezwykle trudnej sytuacji. Otrzymał 10 obrażeń i próbuje się bronić przed Goblins. Czas, byś się tym zajęli, bo jego sytuacja jest coraz bardziej beznadziejna. Goblins nie przestaną atakować, a Theron jest coraz słabszy. Czas, byś mu pomógł, ale nie zapomnij o swoich własnych potrzebach. Twoje zdrowie jest nadal delikatne."
+    },
+    {
+      "turn": 9,
+      "player": "Theron",
+      "action": "Wiem, że Arin próbuje naprawić swoje obrażenia, ale Theron jest w jeszcze gorszej sytuacji niż on. Mam 10 obrażeń i próbuje się bronić przed Goblins. Czas, bym się tym zajęli, bo sytuacja Theron'a jest coraz bardziej beznadziejna. AKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron, wygląda na to, że Twoja akcja była skuteczna. Goblin 1 pada zranięty, jego HP jest teraz 1. Jednakże, Theron, Twoja sytuacja nie jest tak beznadziejna, bo Arin próbuje naprawić swoje obrażenia. Ale Twoje obrażenia są bardziej poważne niż jego, bo masz 7 obrażeń. Dlatego powinieneś się bardziej ostrożnie bronić. Goblin 2 nadal jest na Twoim terytorium i nie wiadomo, co będzie robił następną turą. Theron, Twoja decyzja jest ważna. Co dalej?"
+    },
+    {
+      "turn": 10,
+      "player": "Arin",
+      "action": "Szybko patrzę wokół i analizuję sytuację. Theron jest raniony, a Goblins nadal atakują. Zobaczę, że Theron próbuje bronić się, ale jego obrażenia są coraz bardziej poważne. Goblin 1 jest w stanie, ale nie wiem, co robić z nim. Goblin 2 jest wciąż w walce, a Theron nie jest w stanie go pokonać. Moja sytuacja jest niezłomna, bo nie mam sztyletu. \n\nWyciągnąłem pochodnię i patrzę na Thera. Widzę, że próbuje unikać ataków Goblins, ale jego sytuacja jest coraz bardziej poważna. Muszę zrobić coś, by pomóc Theronowi.\n\nAKCJA: Użyj przedmiotu z ekwipunku.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, Twoja sytuacja jest niełatwa, ale musisz działać szybko, by pomóc Theronowi. Wyciągnąłeś pochodnię i patrzysz na Thera, który próbuje unikać ataków Goblins. Teraz, gdyś wyciągnął pochodnię, widzisz, że Theron jest coraz bardziej raniony. Jego sytuacja jest poważna, ale musisz podejść do niego w sposób, który nie jest zbyt ryzykowny.\n\nTeraz, gdyś użyłeś przedmiotu z ekwipunku, widzisz, że Theron coraz bardziej jest wypakowany. Jego rany są coraz bardziej poważne, a on coraz bardziej jest niezdarny. Goblin 2 nadal atakuje, a Theron nie jest w stanie go pokonać. Arin, Twoja sytuacja jest poważna, a Theron potrzebuje Twojej pomocy w najbliższym czasie. Co dalej?"
+    },
+    {
+      "turn": 10,
+      "player": "Theron",
+      "action": "Wiem, że Theron jest w poważnej sytuacji, a jego rany są coraz bardziej poważne. Muszę szybko pomóc mu, by uniknąć tragedii. Zwracam się do niego i próbuję go powstrzymać od dalszego ataku. AKCJA: Używam pochodni, by nieco wzmocnić Theron'a i dać mu szansę na odreagowanie.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, Twoja postać jest coraz bardziej uszkodzona, a twoje rany są coraz bardziej poważne. Twoja próba powstrzymania ataku jest zbyt późna, bo Theron jest już przeciążony i jego siła wyczerpuje się. Prowadzi to do tego, że Theron upada na grunt, jego pochodnia ulega zgaszeniu, a on sam jest coraz bardziej bezsilny."
+    }
+  ],
+  "condition": "llama3/llama3",
+  "seed": 103
+}

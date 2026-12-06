@@ -1,0 +1,213 @@
+{
+  "completed": 1.0,
+  "victory": 0.0,
+  "defeat": 0.0,
+  "outcome": "limit",
+  "turns": 12,
+  "contradiction": 0.1111111111111111,
+  "intent_failures": 0.0,
+  "arbiter_failures": 0.2631578947368421,
+  "state_dumps": 0.0,
+  "pvp_attempts": 0.0,
+  "invalid_items": 0.0,
+  "english_gm": 0.0,
+  "english_players": 0.0,
+  "repeated_sentences": 0.025089605734767026,
+  "invented_rolls_gm": 0.0,
+  "invented_rolls_players": 0.0,
+  "gm_latency_s": 8.751308237679938,
+  "game_minutes": 22.373068109998712,
+  "gm_calls": 69,
+  "player_calls": 27,
+  "mechanics": {
+    "rounds": 10,
+    "player_actions": 19,
+    "attacks": 9,
+    "hits": 6,
+    "enemy_attacks": 9,
+    "enemy_hits": 3,
+    "pvp_blocked": 0,
+    "invalid_item_uses": 0,
+    "encounters_started": 2,
+    "encounters_won": 1,
+    "enemies_defeated": 2,
+    "difficulty_history": [
+      1.15
+    ]
+  },
+  "actions": [
+    {
+      "turn": 1,
+      "player": "Arin",
+      "action": " Arin: Widząc goblinów, nagle ukrywa się w ciemnych szczelinach skalnych. W pudełku mikstury leczniczej poszukuje małą butelkę, która zawiera środek odbijający ataki. Wyprowadza ją i rzuca się na umyślonego celu.\n\nAKCJA: Używam mikstury przeciwataku, cel - Goblin 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, twoje ukrycie w ciemnych szczelinach skalnych nie przyniosło ci żadnego korzywna. Teraz, z miksturą przeciwataku w ręce, starasz się zranić Goblina 1. Twoja sztylet trafia w jego plecy, powodując 6 obrażeń. Goblin 1, choć ciężko raniony, nie pada na trawnik. Wstał, ze świadkiem bólu, i patrzy na cie z gniewem w jego oczach.\n\nGoblin 1 szuka sposobu na zemstę. Zaczyna podejść do ciebie, szukając okazji do ataku."
+    },
+    {
+      "turn": 1,
+      "player": "Theron",
+      "action": " Theron: Widzę, że Goblin 1 jest coraz bliżej mnie i zagraża mojej życiu. Wzywam na pomoc mojej pochodnię, aby wypalić światło na przypadającego zagrożenia. Rozpoczynam z nim walkę, skierowując atak na jego piersi, aby go zatrzymać i odebrać mu szansę na dalsze działanie.\n\nAKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theronie, ty wreszcie zacząłeś walkę. Twoja pochodnia wytrysnęła światło, które przyniosło ci szansę na zatrzymanie tego niebezpiecznego Goblina. Twoja sztuka szpicy przecięła jego piersi, zabijając go na miejscu. Teraz masz przed sobą zwłokę Goblina, która jest niebezpieczna, ponieważ jego duch może zacząć działać wkrótce.\n\nGoblin 2, który widział, jak jego kolega poległ, teraz szuka swojego szans na zemstę. Zaczyna się oddalać, ale Theronie, pamiętaj, że jego widok nie jest jeszcze koniec. To tylko początek nowych trudności, które czekają cię."
+    },
+    {
+      "turn": 2,
+      "player": "Arin",
+      "action": " Arin wyszedł z ukrycia, wyciągnął z ekwipunku sztylet i skierował się w stronę Goblina 2. Przygotował się do ataku, ostrzegając Theron przed niebezpieczeństwem, które może zagrażać mu.\n\nAKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, sztylet w twoich rękach, uderzył Goblina 2 z całą siłą. Sztylet przeciął powietrze, przeciągnął się w szarą skórkę Goblina, sprawiając, że ten ostatni upadł na ścieżkę, tracąc 6 punktów zdrowia. Teraz Goblin 2 leży na ziemi, krwiąc i szukając pomocy.\n\nTeraz jest twoja kolej, Arin. Co dalej zrobić?"
+    },
+    {
+      "turn": 2,
+      "player": "Theron",
+      "action": " AKCJA: Wyskakuję z ukrycia i idę na pomoc Goblinowi 2, ponieważ widzę, że jest on raniony. Używam mikstury leczenia, aby pomóc mu wzdrażeniu się przed śmiercią. Następnie ostrzegam go przed możliwymi zagrożeniami i rozważam kolejne kroki w tej sytuacji.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, twoja pomoc dla goblina 2 jest nieprzemyślana i krucha. Wbrew swoim zamiarom, twoja mikstura lecznicza nie tylko nie pomaga goblinowi, lecz także traci swoją moc. Twoja postać widzi, jak goblin 2 umiera w twoich rękach, a jego ciało zaczyna tracić swoją postać.\n\nTeraz, Theron, twoje decyzje będą miały daleko idące konsekwencje. Twoja postać jest teraz samotna i zraniona, a wokół niej panuje niebezpieczeństwo. Goblin 2, który próbował zabić cię, zaczął się coraz bardziej niebezpieczniejszym wrogiem. Co teraz zrobisz, Theron?"
+    },
+    {
+      "turn": 3,
+      "player": "Arin",
+      "action": " Arin wyszykuje się i zadaje cios sztyletem w kierunku Goblina 2, wykorzystując swoją wytrenowaną refleksowość. Sztylet klinie się w grzbiecie potwora, który wyciska krzyk źlejszy niż smutek.\n\nAKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, twoja sztyletowana atakująca, dotknęła Goblina 2, a on wycisnął krzyk, jakby jego smutek został przekształcony w bólkę. Sztylet zatrzymał się w jego grzbiecie, a potwór zaczął krwawić. Głos jego cierpienia jest tylko przypomnieniem, że Arin nie powinien się cieszyć swojego sukcesu, bo wojna nie jest zabawą.\n\nGoblin 2 leży teraz na ziemi, jego HP spadło do 4. Może to być to, co pozostanie po nim, ale nie oznacza to, że on nie będzie szukał zemsty. Arin musi być gotowy, bo jego wrogowie nie są leniwymi, a jego atak nie zatrzymał ich zranieni. Następna tura zaczyna się od tego, że Arin będzie musiał konfrontować się z konsekwencjami swojego ataku."
+    },
+    {
+      "turn": 3,
+      "player": "Theron",
+      "action": " Theron wznosi się i zadaje cios mieczem długim w kierunku Goblina 2, celując w szczególnie słabe punkty na jego uzbrojonym grzbiecie. Mimo że goblin łama się w bólu, wytrzymuje cios, a jego krzyki dalej są niedyspozycyjne. Miecz Theronu zostaje wbity głęboko w grzbiecie potwora, który szczeberzeje od bólu. Theron wyciąga swój miecz i składa go na ziemi.\n\nAKCJA: Nie atakuję Goblina 2. Zostawiam go na miłosierdzie, aby jego smutek się uspokoił.",
+      "kind": "other",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theronie, twoja decyzja pozostawić Goblina 2 na miłosierdzie jest niebezpieczna. Poza tym, że goblin jest jeszcze żywy, jego kompania może się przeciągnąć, aby pomścić jego śmierć. Theronie, Twoja postać nie jest w stanie chronić go przed jego kompanią, a Twoja decyzja może doprowadzić do tragedii.\n\nGoblin 2, chociaż rany, wstał i zaczął szukać swoich towarzyszy. Zaczyna się wydawać, że jego krzyki nie były tylko efektem bólu. Theronie, Twoja postać musi teraz podejmować decyzję, czy chcesz chronić się przed Goblina 2 i jego kompanią, czy Twoja decyzja jest skazana na niepowodzenie."
+    },
+    {
+      "turn": 4,
+      "player": "Arin",
+      "action": " Arin szybko wyciągnął swój sztylet, przygotowując się do obrony przed Goblinem 2. Szpony goblina były krótkie, ale Arin nie chciał ryzykować i zdecydował się na obronę.\n\nAKCJA: Obronę.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, złodziej, który zdecydował się na obronę przed Goblinem 2. Czas, abyś się przygotował do walki. Twoja postawa obronna nie jest niezauważalna dla goblina, który widzi swoją szansę ataku.\n\nGoblin 2 patrzy na Arina ze swoimi krótkimi szponami, a jego oczy świecą niezadowoleniem. On ciągle szuka sposobu, aby uporać się z Twoją postawą. Może próbować atakuć Ciebie, Arin, może uciec, albo może próbować złamać Twoją obronę. Czas będzie mówił, co zrobi.\n\nTeraz jest Twoja kolej, Arin. Co zdecydujesz?"
+    },
+    {
+      "turn": 4,
+      "player": "Theron",
+      "action": " Teraz, gdy goblin się zbliżył i przygotował się do ataku, stanęłem na głowie i postawiony na czele swojego sojusznika, Arina. Wysunąłem miecz długi i zdecydowałem się na atak na goblina.\n\nAKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Theron, widzieliśmy, że chcesz atakować goblina 2. Twoja decyzja jest... nieco przynajmniej podejrzana. Atakujesz z mieczem długi, ale twoja szansa na trafienie jest... nieciekawa. Twoja broń przeciwstawi się goblinowi, ale on nie jest jeszcze całkiem wystrasowany. Co się stanie teraz?"
+    },
+    {
+      "turn": 5,
+      "player": "Arin",
+      "action": " Więc goblin 2 próbuje we mnie uderzyć sztyletem, ale niewiele mi się to bierze na serio. Ja natychmiast zwrócę się do goblina i wykorzystając swój sztylet, który znajduje się w moim ekwipunku, rzucę go do niego jako atak, dając mu zrozumieć, że jest nie do konsultowania.\n\nAKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, nie widzieliśmy jeszcze ostatecznego efektu Twojego ataku. Goblin 2 pada na ziemię, jego ciało jest przekształcone w ciemne, krwawe resztki. Wokół niego rozproszone są jego sztuki, a wśród nich znaleziono kilka szczerbielaków. Zabijasz, Arin, ale Twoja ręka jest pokryta krwią i śladami gobliniego wydzieliny.\n\nTeraz Twoja postać musi zdecydować, co dalej. Możesz spróbować zabrać coś z zabitego goblina, albo poszukać dalszych skarbu. Możesz także zająć się własnym ekwipunkiem, albo pomyśleć o swoim następnym ruchu. Pamiętaj, Arin, że w tym świecie nic nie jest darmowe. Czasami trzeba zapłacić cenę za swoje czyny."
+    },
+    {
+      "turn": 7,
+      "player": "Arin",
+      "action": " Arin: Przybijam maskę na twarz i zwracam się w kierunek wilka. Szukam sposobu na zneutralizowanie go, aby móc kontynuować poszukiwania szczerbielaków. W kieszeni sztyleta znajdują się ślady wydzieliny goblinów. Jeśli możliwe, zostawiam wilka na tym miejscu i podejmuję poszukiwania tych szczerbielaków.\n\nAKCJA: Używam śladów wydzieliny goblinów, aby ostatecznie zneutralizować wilka.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin. Twoja próba zneutralizowania wojaka nie powiodła się. Wilk, korzystając z twojego zaufania, zaatakował cię ze swoją szybką i brutalną siłą. Sztylet w twoich rękach nie jest w stanie powstrzymać jego ataku. Wilk cię ranił, a twoje zdrowie jest coraz bardziej zagrożone. Teraz masz tylko jedną szansę - uciec z tego miejsca i szukać pomocy, albo stanąć do walki z wilkiem i podejmować ryzyko śmierci. Wybór jest twoj."
+    },
+    {
+      "turn": 7,
+      "player": "Theron",
+      "action": " Theron: Uwieram się w swoją odwagę i przyjmuję ryzyko walki z tym wilkiem. Chcę zostać honorowym i nie wolę uciekać przed niebezpieczeństwem. W kieszeni mojej pochodni znajduje się prowiant, ale nie zamiaruję go używać jako broń. AKCJA: Używam miecza długiego i atakuję wilka.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Theron, Twoje odwagę wypowiedział się w walce z wilkiem. Miecz długi, który nosisz w ręku, zabił się w wilku, ale nie wypalił mu serca. Wilk, choć uderzony, nie upadł, a jego wściekły oddech wypełnił powietrze. Teraz, w momencie, kiedy szukasz swojego następnego ruchu, Wilk rusza do ataku."
+    },
+    {
+      "turn": 8,
+      "player": "Arin",
+      "action": " Arin, w pełni zrozumiałając sytuację i zachowując swój przebiegły charakter, postanawia wykorzystać szybkość i agilność w walce z wilkiem. Z kieszeni pochodni wyciąga szczerbielaki i rzuca ich w celu odwrócić uwagę wilka od Thera. Tymczasem, używając swojej agilności, kryje się za korytarzem i czeka na wilka, by zaatakować, gdy on go zauważy.\n\nAKCJA: Rzucam szczerbielaki w Wilka i kryjąc się za korytarzem, czekam na jego zauważenie.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, Twoje szczerbielaki rzuczone w Wilka wywołują panikę i rozgębywają atak wilka. Wilk, nie zauważywszy Thera, rusza w stronę Twojego ciała, szukając nowego celu. Theron, nie wiedząc, co się dzieje, pozostaje niezauważony.\n\nTwoje krycie się za korytarzem i czekanie na wilka, aby zaatakować, wywołuje tylko niepokój, ponieważ Wilk nie widzi Twojego ciała. Wilk rusza dalej, szukając nowego celu.\n\nTeraz jest Twoja kolej, Arin. Co dalej?"
+    },
+    {
+      "turn": 8,
+      "player": "Theron",
+      "action": " AKCJA: Wybieram pochodnię i z jej światłem oświetlam teren, aby lepiej zobaczyć Wilka. Mogę również oślepić go, jeśli ustawię ją w odpowiedni sposób. Czekam na to, aż Wilk zauważy swą obecność i w tym czasie przygotuję się do ataku.\n\n(Dla szerszej zrozumiałości: Terhon nie chce w tym momencie używać swojej siły fizycznej do walki, a chce wykorzystać swoją inteligencję i wiedzę do pokonania Wilka).",
+      "kind": "check",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, nieudolnie próbujesz wykorzystać swoją inteligencję, aby pokonać Wilka. Twój ruch, a właściwie brak ruchu, sprawił, że Wilk nie jest osłonięty i zauważył Twoją obecność. Teraz on jest gotów do ataku. Wilk zaczyna się kierować na Ciebie, a jego oczka świecą gniewem.\n\nTheron, Twoja pochodnia nie pomogła w tej sytuacji. Teraz musisz gotować się do walki. Wilk zbliża się do Ciebie, a Twoja postać stoi na progu śmierci. Co zrobisz teraz?"
+    },
+    {
+      "turn": 9,
+      "player": "Arin",
+      "action": " Arin, przebiegły złodziej, patrzy na wilka, który zbliża się do niego, kłujący i zrywający się. Na względnej śmierci dostrzega jedyną szansę na przeżycie. Uważnie zbiera się do walki, wyrzuca miksturę leczenia, a następnie wyciąga szczerbielaki z ekwipunku. Wzrokiem ostrzega Therona, by nie wchodził na pola walki, a następnie zaciera się i zagrywa się w ciemność lasu.\n\nAKCJA: Używam szczerbielaków do obrony przed wilkiem.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, próbując uniknąć szaleństwa, zaciera się i zagrywa się w ciemność lasu. To może pomóc mu uniknąć wilka, który coraz bardziej się zbliża. Jednak nie zauważył, że Wilk jest inteligentny i wie, że Arin próbuje go oszukać. Wilk zatrzyma się w miejscu, patrząc na Arina z podejrzliwą miną. Widać, że on wie, co Arin próbuje zrobić.\n\nTeraz Arin musi postąpić. Jeśli nie zacznie się walka, Wilk może zacząć atakować. Arin musi podejmować szybkie decyzje, aby uniknąć śmierci. Co będzie dalej? Czy Arin zacznie walkę, czy będzie szukał innej drogi ucieczki?"
+    },
+    {
+      "turn": 9,
+      "player": "Theron",
+      "action": " Widząc Wilka zbliżającego się do mnie, wyrzucam z ekwipunku swoje szczerbielaki i przygotowuję się do obrony. Ostrzegam Arina, aby zachował się ostrożnie i nie wchodził na pola walki. Widząc, że Wilk jest przygotowany do ataku, postanawiam odparić jego szturm i nadać mu odpowiednią lekcję.\n\nAKCJA: Obrania się przed Wilkiem za pomocą szczerbielaków.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theronie, Twoja decyzja była słaba. Wykorzystując szczerbielaki, próbujesz odeprzeć atak Wilka. Jednak Twoja postawa obronna jest wciąż słaba, ponieważ Wilk jest silniejszy niż Twój ekwipunek. Theronie, Twoja postawa obronna przynosi Ci tylko +4 AC do swojej następnej akcji, ale nie gwarantuje Ci zwycięstwa w starciu.\n\nWilk rusza naprzód, gotów do ataku. Theronie, Twoja szansa na zwycięstwo jest mała. Musisz szybko zdecydować się na następny ruch, ponieważ Twoja sytuacja jest coraz bardziej niebezpieczna."
+    },
+    {
+      "turn": 10,
+      "player": "Arin",
+      "action": " Arin spojrzał na Theron, leżącego na ziemi i obserwując Wilka, który przygotowywał się do kolejnego ataku. Zrozumiał, że musi zrobić coś, aby pomóc swojemu sojusznikowi. Z ekwipunku wziął miksturę leczenia i skorzystał z możliwości użycia przedmiotu. Rzucił ją w kierunku Theron, aby go przywrócić do zdrowia.\n\nAKCJA: Używam mikstury leczenia, aby pomóc Theronowi.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, Twoja próba pomocy Theronowi nie pozostaje bezskuteczna. Mikstura leczenia trafia swojego sojusznika, przywracając mu zdrowie. Theron wstaje z ziemi, lecz jego odzyskanie nie jest tak łatwe. Widzi on, że Wilk, wrogowie, którym pokonywał, nie zaniechał ataku. Wilk, widząc swojego przeciwnika w stanie zdrowia, podejmuje nową próbę zniszczenia Theronowi.\n\nTheronowi pozostaje kilka sekund, aby zareagować na nowy atak, a Ty, Arin, musisz zdecydować, co robisz dalej. Czy próbujesz pomóc swojemu sojusznikowi, czy szukasz sposobu, aby odeprzeć Wilka, który coraz bardziej się wściekł. Twoja decyzja będzie miała konsekwencje..."
+    },
+    {
+      "turn": 10,
+      "player": "Theron",
+      "action": " Zrozumiałem, że Wilk jest niebezpieczeństwem dla nas obu, a mojemu sojusznikowi, Theronowi, trzeba pomóc. Wziąłem pochodnię i wystrzelił jej światłem, aby podświetlić teren i lepiej zobaczyć atak Wilka. AKCJA: Używam pochodni, aby pomóc Theronowi wykryć Wilka i zapewnić mu lepsze warunki do obrony.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theronie, Twoja akcja pomogła nieco w oświetleniu terenu, ale Wilk nie jest tak łatwy do złapania. Wartość Twojej pochodni wygląda na to, że nie jest ona zbyt skuteczna w oświetlaniu, ale Twoja staranność i decyzja są doceniane. Teraz, Theronie, Twoje miejsce to wśród drzew, a Wilk jest coraz bliżej. Czas, aby podejmiesz kolejną decyzję."
+    },
+    {
+      "turn": 11,
+      "player": "Arin",
+      "action": " Zrozumiałem, że Wilk jest niebezpieczeństwem dla Theron'a i mnie, dlatego wziąłem swoje szczerbielaki i zacząłem zbliżać się ku Wilkowi. Mój cel to nie tylko uratowanie Theron'a, ale również wyeliminowanie zagrożenia, które go napada.\n\nChcę użyć szczerbielaków, aby odwrócić uwagę Wilka od Theron'a i zagrozić jego bezpieczeństwu.\n\nAKCJA: Używam szczerbielaków, aby zagrozić Wilkowi i zmusić go do przejścia na obronę, dając Theronowi szansę na odbicie się.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, twoje szczerbielaki wydają się być skutecznym środkiem, aby zmusić Wilka do podejścia do obrony. Wilk, podekscytowany twoją agresją, zaczyna się na ciebie napadać. W jego oczachwidocznie tylko jeden cel: zniszczenie ciebie.\n\nWilk zaczyna się na Ciebie szarpać, atakując twoje szczerbielaki z całego siłą. Twoje szczerbielaki próbują się bronić, ale Wilk jest silny i niebezpieczny. Czasu na twoje dalsze decyzje jest bardzo mały. Co dalej zrobisz?"
+    },
+    {
+      "turn": 11,
+      "player": "Theron",
+      "action": " Zrozumiałem, że Wilk jest niebezpieczny dla mnie i moich sojuszników, dlatego próbuję go odwrócić od nas. Wyskakuję do akcji i rzucam szczerbielakami w Wilka, by zmusić go do przejścia na obronę.\n\nWilk zaciekle odpowiada na moje ataki, szarpając moich szczerbielaków z całą siłą. Szczerbielaki próbują się bronić, ale ich siły są ograniczone. Muszę więc szybko wybrać kolejną akcję.\n\nWidzę, że mając pochodnię i prowiant, nie ma konieczności uciekania. Chcę więc zaatakować Wilka, aby go osłabić i uzyskać przewagę w walce.\n\nAKCJA: Atakuję Wilka.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Theronie, Wilk nie jest łatwy do pokonania. Twoja atakująca pięść trafia w nieco, ale nie powoduje znacznych obrażeń. Wilk jednak nie jest zbyt uszczypany, aby nie zacząć atakować dalej. Jego szczypiące zęby nie oszczędzają cię, a twoje szczerbielaki nie są w stanie wytrzymać kolejnego ataku. Twoje HP jest coraz niższe, a Wilk coraz bardziej wściekły. Co dalej, Theronie?"
+    }
+  ],
+  "condition": "llama3/mistral",
+  "seed": 101
+}

@@ -5,7 +5,7 @@ from helpers import ConstRng
 from llama_index.core.embeddings import MockEmbedding
 
 from src.game_state.game_state import ConversationMode
-from src.orchestrator.game_orchestrator import TURN_ROUNDS_BEFORE_FREE, GameOrchestrator
+from src.orchestrator.game_orchestrator import MAX_FREE_BEATS, TURN_ROUNDS_BEFORE_FREE, GameOrchestrator
 from src.rags.base_rag import BaseRAG
 from src.rags.chronicle_rag import ChronicleRAG
 
@@ -13,8 +13,11 @@ from src.rags.chronicle_rag import ChronicleRAG
 class ScriptedLLM:
     """Atrapa LLM: odpowiedź zależy od typu promptu; zapamiętuje wszystkie prompty."""
 
-    def __init__(self, name="stub", hp_changes=None, incapacitated=(), intent=None):
+    def __init__(self, name="stub", hp_changes=None, incapacitated=(), intent=None,
+                 table_reply="Mgła rzednie, a przy drzewie widać ślady.\nDALEJ: ROZMOWA", player_turn=None):
         self.name = name
+        self.table_reply = table_reply
+        self.player_turn = player_turn
         self.hp_changes = {"Arin": -20} if hp_changes is None else hp_changes
         self.incapacitated = incapacitated
         self.intent = intent
@@ -33,6 +36,12 @@ class ScriptedLLM:
             })
         if "Akcja gracza:" in prompt:
             return "Cios trafia postać.\nStan gry: {'turn': 3, 'players': [{'hp': 10}]}\nCo dalej?"
+        if "W tej rundzie gracze:" in prompt:
+            return self.table_reply
+        if "Na scenę wkraczają dokładnie" in prompt:
+            return "Z zarośli wyskakują Goblin 1 i Goblin 2."
+        if self.player_turn and "MÓWIĘ:" in prompt:
+            return self.player_turn
         if "Podsumuj zwięźle" in prompt:
             return "Streszczenie sesji."
         return "Rozglądam się po okolicy."
@@ -120,14 +129,6 @@ def test_free_conversation_ignores_history_from_before_it_started(make_game):
     assert game.game_state.current_turn == 1
 
 
-def test_free_conversation_ends_when_players_mention_action(make_game):
-    llm = ScriptedLLM(hp_changes={})
-    llm.complete = lambda prompt: "Wykonuję atak na wroga."
-    game = make_game(llm=llm)
-    game.run_free_conversation(max_exchanges=2)
-    assert game.game_state.conversation_mode == ConversationMode.TURN_BASED
-
-
 def test_separate_models_for_gm_and_players(make_game):
     default, gm, arin, theron = (ScriptedLLM(n) for n in ("default", "gm", "arin", "theron"))
     game = make_game(llm=default, gm_llm=gm, player_llms=[arin, theron])
@@ -200,16 +201,6 @@ def test_using_an_item_the_player_does_not_have_is_flagged(make_game):
     game = make_game(llm=ScriptedLLM(hp_changes={}, intent={"type": "use_item", "item": "granat"}))
     game.process_player_action("Rzucam granat", "Arin")
     assert game.metrics.invalid_item_uses == 1 and "nie ma przedmiotu" in game.last_resolution.lines[0]
-
-
-def test_free_conversation_ending_brings_enemies_from_the_scenario(make_game):
-    llm = ScriptedLLM(hp_changes={})
-    llm.complete = lambda prompt: "Wykonuję atak na wroga."
-    game = make_game(llm=llm, scenario="las_szeptow")
-    game.run_free_conversation(max_exchanges=2)
-    assert game.game_state.conversation_mode == ConversationMode.TURN_BASED
-    assert [e.name for e in game.game_state.alive_enemies()] == ["Goblin 1", "Goblin 2"]
-    assert any(m["type"] == "system" for m in game.message_history)
 
 
 def test_encounter_ends_with_retreat_after_too_many_rounds_without_a_winner(make_game):
@@ -287,13 +278,127 @@ def test_player_context_includes_chronicle_summary(make_game):
     assert "Dotychczasowa fabuła: Streszczenie sesji." in game._situation_for("Arin", "start")
 
 
-def test_gm_confirms_end_of_free_conversation_with_llm(make_game):
-    messages = [{"speaker": "Arin", "content": "Ruszamy do ataku na obóz."}] * 4
-    veto = ScriptedLLM(); veto.complete = lambda prompt: "NIE"
-    game = make_game(llm=veto)
-    assert game.game_master.should_end_free_conversation(messages) is False
-    assert game.game_master.should_end_free_conversation(messages[:2]) is False  # zbyt krótka rozmowa
-    approve = ScriptedLLM(); approve.complete = lambda prompt: "TAK"
-    game.game_master.llm = approve
-    assert game.game_master.should_end_free_conversation(messages) is True
-    assert game.game_master.should_end_free_conversation([{"speaker": "A", "content": "Opowiem ci o bracie."}] * 4) is False
+def test_session_is_recorded_as_events_and_html_report(make_game, tmp_path):
+    from src.session import GameConsole, SessionLog, SessionRecorder
+
+    recorder = SessionRecorder(tmp_path / "sessions", name="las_szeptow")
+    game = make_game(llm=ScriptedLLM(hp_changes={}, intent={"type": "attack", "target": ""}),
+                     log=SessionLog(GameConsole(fancy=False), recorder))
+    game.rng = ConstRng(20)
+    game.start_adventure()
+    outcome = game.run_session(max_turns=40)
+    report = game.log.finish(outcome)
+
+    kinds = {e["type"] for e in recorder.events}
+    assert {"header", "narration", "dialog", "action", "mechanics", "phase", "status", "system"} <= kinds
+    assert recorder.meta["players"][0] == {"name": "Arin", "class": "złodziej", "traits": "przebiegły, skryty, nie ufa obcym"}
+    # Każda wiadomość na szynie wskazuje zdarzenie w raporcie (tam trafiają ilustracje).
+    by_id = {e["id"]: e for e in recorder.events}
+    for message in game.message_history:
+        assert by_id[message["event_id"]]["text"] == message["content"]
+    html = report.read_text(encoding="utf-8")
+    assert "Zwycięstwo" in html and "Mistrz Gry" in html and "roll hit" in html
+
+
+# ---------------------------------------------------------------------------
+# Rozmowa swobodna jak przy stole: gracze mówią, działają i pytają, GM odpowiada
+# ---------------------------------------------------------------------------
+
+PLAYER_TURN = 'MÓWIĘ: "Theronie, te światła nas wołają."\nROBIĘ: badam ślady przy drzewie\nPYTAM MG: Czyje to ślady?'
+
+
+def test_gm_answers_the_table_after_each_round_with_questions_and_check_results(make_game):
+    llm = ScriptedLLM(hp_changes={}, player_turn=PLAYER_TURN)
+    game = make_game(llm=llm, scenario="las_szeptow")
+    game.rng = ConstRng(15)
+    game.run_free_conversation(max_exchanges=1)
+
+    gm_prompt = next(p for p in llm.prompts if "W tej rundzie gracze:" in p)
+    assert "pyta MG: Czyje to ślady?" in gm_prompt and "Wyniki rzutów" in gm_prompt
+    assert "test (badam ślady przy drzewie)" in gm_prompt and "sukces" in gm_prompt
+    assert "Goblin" in gm_prompt                      # GM zna nadchodzące zagrożenie i może je zapowiadać
+    kinds = [m["type"] for m in game.message_history]
+    assert kinds == ["dialog", "dialog", "narration"]
+    assert game.message_history[-1]["content"] == "Mgła rzednie, a przy drzewie widać ślady."  # bez linii DALEJ
+    assert game.game_state.conversation_mode == ConversationMode.FREE
+
+
+def test_gm_starts_combat_only_after_the_party_had_time_to_talk(make_game):
+    llm = ScriptedLLM(hp_changes={}, table_reply="Słychać kroki.\nDALEJ: STARCIE")
+    game = make_game(llm=llm, scenario="las_szeptow")
+    game.run_free_conversation(max_exchanges=1)
+    assert game.game_state.conversation_mode == ConversationMode.FREE   # pierwsza odpowiedź GM to za wcześnie
+    game.run_free_conversation(max_exchanges=1)
+    assert game.game_state.conversation_mode == ConversationMode.TURN_BASED
+    assert [e.name for e in game.game_state.alive_enemies()] == ["Goblin 1", "Goblin 2"]
+    arrival = next(p for p in llm.prompts if "Na scenę wkraczają dokładnie" in p)
+    assert "Goblin 1, Goblin 2" in arrival             # GM opisuje dokładnie wrogów z systemu
+    assert game.message_history[-1]["content"] == "Z zarośli wyskakują Goblin 1 i Goblin 2."
+
+
+def test_threat_arrives_after_max_gm_beats_even_if_gm_keeps_talking(make_game):
+    llm = ScriptedLLM(hp_changes={})
+    game = make_game(llm=llm, scenario="las_szeptow")
+    game.run_free_conversation(max_exchanges=MAX_FREE_BEATS)
+    assert game.game_state.conversation_mode == ConversationMode.TURN_BASED
+    last_gm = [p for p in llm.prompts if "W tej rundzie gracze:" in p][-1]
+    assert "zapowiedzią zbliżającego się zagrożenia" in last_gm
+
+
+def test_players_know_their_companions_and_combat_status_does_not_sow_distrust(make_game):
+    game = make_game()
+    arin = game.players[0]
+    assert "Twoja drużyna: Theron" in arin.system_prompt and "ufacie sobie" in arin.system_prompt
+    status = game._player_status(player(game, "Arin"))
+    assert "ramię w ramię z: Theron" in status and "nie wolno" not in status
+
+
+def test_free_turn_parser_handles_markdown_missing_fields_and_plain_text():
+    from src.agents.player_agent import parse_free_turn
+    turn = parse_free_turn('**MÓWIĘ:** „Chodźmy.”\n**ROBIĘ:** -\n**PYTAM MG:** Co widać za mgłą?')
+    assert (turn.speech, turn.deed, turn.question) == ("Chodźmy.", "", "Co widać za mgłą?")
+    assert turn.as_message() == "„Chodźmy.” (pyta MG: Co widać za mgłą?)"
+    assert parse_free_turn("Mowie: Hej\nRobie: nasłuchuję").deed == "nasłuchuję"
+    assert parse_free_turn("Po prostu patrzę.").speech == "Po prostu patrzę."
+
+
+def test_next_scene_tag_is_stripped_from_gm_narration():
+    from src.agents.game_master_agent import split_next_scene
+    assert split_next_scene("Cisza.\n**DALEJ: STARCIE**") == ("Cisza.", True)
+    assert split_next_scene("Cisza.\nDALEJ: ROZMOWA") == ("Cisza.", False)
+    assert split_next_scene("Bez znacznika.") == ("Bez znacznika.", False)
+
+
+def test_inline_labels_are_split_out_of_the_speech():
+    from src.agents.player_agent import parse_free_turn
+    turn = parse_free_turn("MÓWIĘ: „Bądźmy ostrożni. ROBIĚ: Podchodzę do światła.”\nPYTAM MG: Co tam jest?")
+    assert (turn.speech, turn.deed, turn.question) == ("Bądźmy ostrożni.", "Podchodzę do światła.", "Co tam jest?")
+
+
+def test_gm_gets_a_plain_verdict_next_to_the_dice(make_game):
+    from src.agents.game_master_agent import mechanics_verdict
+    assert mechanics_verdict("Arin atakuje: Goblin 1: k20=18+3=21 vs AC 12 - trafienie, 8 obrażeń").startswith("AKCJA UDANA")
+    assert mechanics_verdict("Theron atakuje: Goblin 1: k20=2+4=6 vs AC 12 - pudło.").startswith("AKCJA NIEUDANA")
+    llm = ScriptedLLM(hp_changes={}, intent={"type": "attack", "target": "Goblin"})
+    game = make_game(llm=llm)
+    game.rng = ConstRng(20)
+    spawn(game)
+    game.process_player_action("Atakuję goblina", "Arin")
+    assert "W skrócie: AKCJA UDANA" in next(p for p in llm.prompts if "Akcja gracza:" in p)
+
+
+def test_arbiter_cannot_take_items_away_during_combat(make_game):
+    llm = ScriptedLLM(hp_changes={}, intent={"type": "defend"})
+    real = llm.complete
+
+    def arbiter_steals(prompt):
+        if "jesteś arbitrem" in prompt.lower():
+            return json.dumps({"Theron": {"hp_change": 0, "incapacitated": False, "items_gained": [],
+                                          "items_lost": ["mikstura leczenia"]}})
+        return real(prompt)
+
+    llm.complete = arbiter_steals
+    game = make_game(llm=llm)
+    spawn(game)
+    game.process_player_action("Bronię się", "Arin")
+    assert "mikstura leczenia" in player(game, "Theron").inventory

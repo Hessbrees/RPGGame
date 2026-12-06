@@ -1,0 +1,408 @@
+Dwoje poszukiwaczy przygód, plemię braci z Arendoru, staje na skraju Lasu Szeptów. Wokół panuje niewidzialna mgła, która zasłania drzewa czarnymi ciałami. Zwężeć się drzewa, zasiane w ziemiach nieokreślonymi, przysmakami, które mogą być smakiem ziemi czy ostrej mrowie. W powietrzu unosi się szum lekko wiatru, mimo że słychać jedynie ciche szepcze od drzew.
+
+Światła, jakie widzieli, migoczą between the trees, appearing like pale blue eyes watching. Bracia podejrzewają, że mogą to być oznaki niebezpiecznych istot, jak gobliny, które przysłaniają widzenia swoim błyszczącym oczyma. Z drugiej strony, mogą to być zjawiska naturalne, na przykład oświetlenie od błędnego ognia, co jest znanym zagadnieniem w tych terenach.
+
+Po lewej stronie lasu, drzewa zaczynają się rozświetlać w troszce srebrzyste, jakby na imprezę zwiadowców. Ciche, nieprzyjemne szepczące od drzew podkreślają mroczny charakter tego miejsca. Bracia słyszą szept, ale nie mogą zidentyfikować źródła. Jeden z braci, z przewagą zmysłów wnoszący, zauważa dziwną rysę na wierzchołku najbliższego drzewa. Kiedy się nachyla, zauważa, że jest to niewielka, staroświecka notatka, znikająca w mroku.
+
+Inny brat zaczyna odgrywać na gongu zbroi, przygotowując się do walki, choć nie jest pewien, czy potrzebne. Pamiętają, że wieśniacy twierdzą, że z lasu znikają ludzie, a z tego, co słyszą i widzą, są przekonani, że są na właściwym śladzie.
+
+W tej chwili, na skraju lesa, panuje spokój, ale nie bezpieczny. Bracia czują, że są bardzo bliscy czymś istotnym, coś, co może im pomóc w odkryciu prawdy o zaginięciu ludzi z pobliskiej osady.
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+Tura: 0
+Trudność: 1.0
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin: Zaczynam się wyczuć niepokój. Mnie, Arinowi, nie lubię tajemniczych sytuacji, a ciągłe szepcze od drzew nie pomagają mi wyprowadzić spod wrażenia. Wygląda na to, że bracia z Arendoru są w niebezpiecznej sytuacji, a ja muszę się do nich dołączyć, aby zapewnić im swoją ochronę. Patrzy w ich stronę, widząc, że są skupieni wokół tego dziwnego drzewa, na którym widzieli notatkę. Mam wrażenie, że są bardziej przestraszeni niż zainteresowani.
+
+Rozglądam się wokół, próbując wyczuć coś podejrzanie. Widać, że drzewa są ładnie oświetlone, a szum wiatru nie jest tak głośny. Czasami słyszę szept, ale nie mogę wykryć źródła. Zaczynam podejrzewać, że mogą być gobliny, ale nie mogę wykluczyć innych możliwości. Wygląda na to, że bracia są w niebezpiecznej sytuacji, a ja muszę ich chronić. Zaczynam się ku nim przechodząc, gotów do walki, jeśli będzie to konieczne.
+
+Theron: Zaczynam się ku braciom, gotów do walki. Patrzę w ich stronę, aby zorientować się w sytuacji. Widzę, że są skupieni wokół tego dziwnego drzewa, a ich twarze są przypakowane niepokojem. Słyszę, że szepcze to słabiej, ale nadal mogę wyczuć, że jest coś podejrzanie. Widzę, że są skupieni wokół notatki na drzewie, a wygląda na to, że jest to coś ważnego.
+
+Podejrzewam, że mogą być gobliny, ale nie mogę wykluczyć innych możliwości. Zaczynam się ku nim przechodząc, gotów do walki, aby chronić ich. Wygląda na to, że bracia są w niebezpiecznej sytuacji, a ja muszę ich chronić. Zaczynam się ku nim przechodząc, gotów do walki.
+
+Arin: Zaczynam się ku nim przechodząc, gotów do walki. Widzę, że Theron i bracia są skupieni wokół tego dziwnego drzewa, a ich twarze są przypakowane niepokojem. Widzę, że są skupieni wokół notatki na drzewie, a wygląda na to, że jest to coś ważnego. Chcę zorientować się w sytuacji, ale nie mogę wyczuć niczego podejrznanego, bo Theron i bracia to moi sojusznicy, a nie groźne istoty.
+
+Zaczynam się ku nim przechodząc, starając się nie przestrzelić niczego. Patrzę w ich stronę, aby zorientować się w sytuacji, a widzę, że są skupieni wokół notatki. Chcę zorientować się w sytuacji, ale nie mogę wyczuć niczego podejrznanego.
+
+Theron: Wyciągnąłem rękę w kierunku moich towarzyszy, próbując nie wypukać niczego podejrzanego. Patrzyłem na nich, próbując zorientować się w sytuacji, ale nie mogłem wyczuć niczego niepokojącego. Moi towarzysze, Arin i bracia, wyglądali na to, że są skupieni wokół notatki, a ich twarze były przypakowane niepokojem. Chciałem się upewnić, że nie ma tu niczego podejrzanego.
+
+Zacząłem się ku nim przechodząc, starając się nie przestrzelić niczego. Głęboko oddychałem, starając się nie wypukać niczego podejrzanego. Moja ręka była gotowa do walki, ale nie miała wypaść, bo to moi sojusznicy.
+
+
+[GM kończy rozmowę swobodną]
+
+[System] Na scenę wkraczają wrogowie: Goblin 1 (HP 18), Goblin 2 (HP 18).
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 4 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 1: HP 18/18
+👹 Goblin 2: HP 18/18
+Tura: 1
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Patrzę na wrogów, aż oko mi się zaciekawia ich obecnością. Czasem spotkałem się z goblinami na ulicach, ale zawsze to byli przypadkowi przeciwnicy. Teraz, w tej sytuacji, czuję, że mogą być bardziej niebezpieczni. Moi towarzysze, Theron i bracia, są skupieni wokół notatki, a ich twarze wyglądają na to, że są niepokojeni. Czasem chciałbym się upewnić, że nie ma tu niczego podejrzanego. AKCJA: Użycie przedmiotu z ekwipunku - wyjmuję sztylet i przygotowuję się do walki.
+[Mechanika] Arin: sprawdzenie k20=5+1=6 vs DC 15 - porażka.
+GM: Arin zda się na chwilę zbyt niezgrabnie. Nieporozumienie między nim a okolami narzuca mu niepewność. Goblins podziwiają jego ostrożność, lecz nie ma czasu na nieśmiałe zaglądanie za maskę. Niewydzielone szepty przerywają jego przygotowania, jakby duch strażnika chciał go zatrzymać. Arin czuje się nagle obserwowany, choć nie ma na to dowodu. Podskakuje łapy goblina, który nagle zaczyna się do niego przenikać, przerywając jego rozmyślny stan. Arin jest gotów, ale nie do czegoś, co się teraz dzieje.
+
+[Stan] Arin: utracono: pochodnia
+
+
+Theron: Widzę, że sytuacja stała się niebezpieczna. Goblins podszedłszy do nas, są gotowi do ataku. Moi towarzysze, Arin i bracia, są niepokojeni, ale ja chcę ich bronić. Wyjmuję sztylet i przygotowuję się do walki.
+
+AKCJA: Atakuję Goblina 1.
+[Mechanika] Theron atakuje: Goblin 1 (miecz długi): k20=20+4=24 vs AC 12 - trafienie krytyczne, 24 obrażeń (Goblin 1: HP 18 -> 0). Goblin 1 pada.
+GM: Theron, twój silny atak z sztyletu przeszedł przez gardło Goblina 1, spowodowując jego padnięcie na ziemię. Jego ciało trzęsie się w spazmach śmierci, a czerwone i zimne krew spływa po ziemi. Reszta z goblinów zauważyła, że ich towarzysz leży mrtwy, co sprawiło, że zamarły w oczekiwaniu na Twoją reakcję. Arin i gobliny pozostali zaczynają się zanurzać w dżungli, zdecydowani uniknąć dalszych konfrontacji. Wszystko narzuca ci ciszę napięcia, która znacznie schwytuje powietrze, gdy wokół panuje tylko szum wiatru.
+
+[Mechanika]
+Goblin 2 atakuje: Arin: k20=18+3=21 vs AC 13 - trafienie, 7 obrażeń (HP 100 -> 93).
+
+GM: Arin z trudem unosi się na nogach po odbiciu ataku goblinia. Ostrze goblinia wbiło się w jego bark, raniąc go na 7 punktów życia. Uderzenie jest silne, ale szczęśliwie skupienie się Arina na ścieżce umożliwia mu uniknąć gorszych konsekwencji.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 93/100, Ekwipunek: 3 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+👹 Goblin 2: HP 18/18
+Tura: 2
+Trudność: 1.0
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Siedzę tu, niezbyt komfortowo, ze sztyletem w dłoni. Widzę, że Theron jest gotów do walki, a gobliny są niepewne. Moja rana w barku jest bolesna, ale nie mogę się od niej odezwać. Zastanawiam się, co robić. Widzę, że goblin 2 jest gotów do ataku. Chcę go zaatakować, zanim on się zdecyduje. AKCJA: Atakuję Goblina 2.
+[Mechanika] Arin atakuje: Goblin 2 (sztylet): k20=13+3=16 vs AC 12 - trafienie, 7 obrażeń (Goblin 2: HP 18 -> 11).
+GM: Arin zdecydowanie zaatakował goblina 2, wykorzystując sztylet. Jego ruchy były szybkie i precyzyjne, choć ranna barka sprawiała, że każda ruch był nieco bolesny. Goblin zareagował nieoczekiwanie, próbując uniknąć ataku, lecz Arinowi udało się dotknąć niezbyt wrażliwego miejsca, co spowodowało cichy jęk przeciwnika. Goblin 2 stracił pewność i teraz jest bardziej ostrożny, czujnie obserwując Arinę, jakbyjąc się na baczność. Arin czuje, że jego akcja zaskoczyła przeciwnika, co może mu przysporzyć pewne korzyści w przyszłości.
+
+
+Theron: Przyglądam się Arinowi, który tylko siadał, próbując zatrzymać krew, która płynie z rany. Widzę, że goblin 2 jest gotów do ataku, a Arin jest zbyt słaby, aby wyprowadzić efektywną obronę. Muszę pomóc swemu sojusznikowi. AKCJA: Atakuję Goblina 2.
+[Mechanika] Theron atakuje: Goblin 2 (miecz długi): k20=20+4=24 vs AC 12 - trafienie krytyczne, 26 obrażeń (Goblin 2: HP 11 -> 0). Goblin 2 pada.
+GM: Theron, niezwyciężony duch wojownika, szybko reaguje, atakując goblina 2. Miejscowy świat, pełen tajemnic i niebezpieczeństw, odzywa się głośnym, chrapliwym oddechem, gdy goblin padnie na ziemię, tracąc życie. Arin, choć krwawi, dostrzega błysk przeciwnika, który teraz jest martwym ciemnością. Przytomność jego sojusznika daje mu nadzieję, że nie jest sam.
+
+
+[GM kończy starcie: wrogowie pokonani; trudność 1.0 -> 1.15]
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 93/100, Ekwipunek: 3 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+Tura: 3
+Trudność: 1.15
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin: Wyciągnąłem się z pozycji i zacząłem szukać możliwości wykorzystania przewagi, którą Theron nam dał. Widać, że goblin 2 jest martwy, ale pierwszy jeszcze żyje i wygląda, że jest gotów do ataku. Czas na niebezpiecznego przeciwnika. Zdecydowałem się na atakowanie Goblina 1, który teraz jest bardziej wrażliwy, bo zginął jego brat. Zaczynam szukać momentu, w którym mogę wykorzystać sztylet i dotknąć go. Czas na niebezpiecznego przeciwnika.
+
+Theron: Wyciągnąłem sztylet i zacząłem się szykować do ataku na Goblina 1. Widzę, że jest on jeszcze bardziej niebezpieczny, niż dotąd, ponieważ jego brat padł. Muszę go szybko i precyzyjnie zabić, aby nie dał nam szansy wyjścia. Wyruszyłem w kierunku Goblina 1, gotów do ataku. Czas na Goblina 1!
+
+Arin: Wyciągnąłem się z pozycji i zacząłem szukać momentu, w którym mogę wykorzystać sztylet i dotknąć Goblina 1. Widzę, że jest on jeszcze bardziej niebezpieczny, niż dotąd, i że Theron jest gotów do ataku. Czas na niebezpiecznego przeciwnika. Zaczynam szukać momentu, w którym mogę wykorzystać sztylet i dotknąć Goblina 1, aby nie dał nam szansy wyjścia.
+
+Theron: Wyciągnąłem sztylet i zacząłem podejść do Goblina 1. Patrzę na niego, gotów do ataku. Widzę, że jest coraz bardziej napromieniony i gotów do zbrojnego starcia. Goblin 1 patrzy na mnie swoimi szarymi oczami, a jego ręka trzyma broń. Oniś nie jest już Twoim bratem, więc nie mam żadnego powodu, by go szukać. Chcę go szybko i precyzyjnie zabić, aby nie dał nam szansy wyjścia. Czas na Goblina 1!
+
+
+[GM kończy rozmowę swobodną]
+
+[System] Na scenę wkraczają wrogowie: Wilk (HP 25).
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 93/100, Ekwipunek: 3 przedmiotów
+✅ Theron: HP 100/100, Ekwipunek: 4 przedmiotów
+👹 Wilk: HP 25/25
+Tura: 4
+Trudność: 1.15
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Wyciągnąłem sztylet i zacząłem się szykować do ataku. Patrząc na Goblina 1, widzę, że Theron jest gotów do ataku, ale ja nie widzę powodu, by nie bronić. Goblin 1 jest coraz bardziej napromieniony i gotów do zbrojnego starcia.
+
+AKCJA: Atakuję Wilka.
+[Mechanika] Arin atakuje: Wilk (sztylet): k20=19+3=22 vs AC 13 - trafienie, 5 obrażeń (Wilk: HP 25 -> 20).
+GM: Arin, zaatakowałeś Wilka swoim sztyletem, i twoje ruchy były szybkie i zręczne. Wilk padł na ziemię, krzyknął w boleści, ale szybko się z powrotem podniósł, jakby jego ciało było nieco zimne i lekko przezroczyste. Przez chwilę wydawało się, że Arin zdobył przewagę, ale Wilk natychmiast zmienił strategię, obracając się i zaczynając atakować Arinę. Ona odszła od Wilka, lecz jego ostry pazur almost dotknął jej klatki piersiowej. Arin zareagowała, unikając dalszego szkodzenia, ale teraz Wilk był bardziej zdecydowany.
+
+
+Theron: Ostatni atak Wilka był przestraszający, ale ja Theron nie mogę pozwolić, by on zdobył przewagę. Widzę, że Arin jest gotów do dalszej walki, więc ja również postanawiam wziąć udział w walce. AKCJA: Atakuję Wilka.
+[Mechanika] Theron atakuje: Wilk (miecz długi): k20=17+4=21 vs AC 13 - trafienie, 9 obrażeń (Wilk: HP 20 -> 11).
+GM: Theron zdecydowanie uniósł swój długi miecz, jego silne ramiona niosące go jakby nieśmiertelny bohater. Z trzaskiem metalu Wilk zatrząsł się na moment, a krew poczerwieniała ziemię. Arin patrzył z przesłaniającym mu widok obfitym łokciem, ale nie potrzebował ani słowa wyjaśnienia. Wilk się przestraszył, odskakując z nośnym szeptem, który wypełnił powietrze. Teraz to oni zostali.
+
+[Stan] Theron: utracono: pochodnia
+
+[Mechanika]
+Wilk atakuje: Theron: k20=15+4=19 vs AC 15 - trafienie, 9 obrażeń (HP 100 -> 91).
+
+GM: Theron z trzaskiem drapnie się od strony wilka, walcząc z bólem po trafieniu. Wilk, wykorzystując swoje zimowe zręczności, przekształca swoje zęty w ostre skrzydełka, zanurzając je głęboko we妨害者止步，否则后果自负。
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 93/100, Ekwipunek: 3 przedmiotów
+✅ Theron: HP 91/100, Ekwipunek: 3 przedmiotów
+👹 Wilk: HP 11/25
+Tura: 5
+Trudność: 1.15
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Wszystko wokół mnie wydaje się być w nieustannym ruchu. Widzę, jak Theron szturmem atakuje Wilka. A ja? Ja muszę czuć się bezpiecznie, bo nie wiem, co się może stać. Moja sztyleta jest gotowa do użycia, ale nie jestem gotów atakować Wilka jeszcze raz. Moja przewaga to... nie wiem, co powiedzieć. AKCJA: Użyj prowiantu.
+[Mechanika] Arin używa: prowiant (HP 93 -> 97, utracono: prowiant).
+GM: Arin czuje, jak siła wypływa z jego ciału, gdy kąśliwie przeżuwa prowiant. Miga na jego ustach, jakby dając znak, że jest gotów do walki. Na moment poczuł się lepiej, choć nie do końca zdołał zignorować lekkie natarcie woli Wilka, który nie przestaje gadać cichym, ale zdecydowanym głosem. Arinowi trudno jest pozbyć się uczuć zimnej strachu, ale w końcu zaczyna znowu czuć się pewniej.
+
+
+Theron: Wylewam bólu i zmęczenia, ale wiedzę, że muszę kontynuować walkę z Wilkiem. Patrzę na Arina, który zaczął czuć się lepiej po zażarkowym spożyciu prowiantu. Zobaczę, że on także jest gotów do walki, ale nie chcę go atakować, bo to nasz sojusznik. Głównie myślę o swoim mieczu i sposobach, jakim mogę go skorzystać.
+
+AKCJA: Użyj miecza długości.
+[Mechanika] Theron atakuje: Wilk (miecz długi): k20=3+4=7 vs AC 13 - pudło.
+GM: Theron podchodzi ostrożnie do Wilka, ziewając i próbując nie zdradzić swojej zmęczonej sytuacji. Miecz długi w jego ręku lśni z uderzającej jasności, ale Wilk, choć obrażony, nie ustępuje. Zamiast ataku, Theron próbuje zapanować nad sytuacją, zastanawiając się, czy może zmusić wilka do wycofania się, pozostawiając go na samotności. Wilk jednak nie jest gotów na ucieczkę i czuje, że jego wrogość musi być zasypana przez nieokreślone brzmienie naturalne.
+
+[Stan] Theron: utracono: mikstura leczenia
+
+[Mechanika]
+Wilk atakuje: Arin: k20=6+4=10 vs AC 13 - pudło.
+
+GM: Arin zareagował zbyt wolno, gdy wilk rzucił się atakować. Wściekły zwierze zasłania zęty i skarpetki, ale nie dokonał śmiertelnej ranie. Arin poczuł lekkie skołapanie, gdy wilk przepuścił go ząbami, ale uniknął gorszego.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 97/100, Ekwipunek: 2 przedmiotów
+✅ Theron: HP 91/100, Ekwipunek: 2 przedmiotów
+👹 Wilk: HP 11/25
+Tura: 6
+Trudność: 1.15
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Wyciągnąłem sztylet i zacząłem się gładko oddalać od wściekłego Wilka. Patrzę na Theron, który próbuje zapanować nad sytuacją, ale ja wiem, że musimy uciec od tego wilka. Nie jestem gotów do walki z nim, ponieważ to nie jest walka, w której moglibyśmy wygrać. AKCJA: Uciekaj.
+[Mechanika] Arin próbuje uciec: k20=20+3=23 vs DC 11 - udana - wrogowie nie dosięgną go w tej rundzie.
+GM: Arin szybko i cichy ucieka od wilka, jego chroptenie i złośliwe spojrzenia pozostają za nim. Wilk jest zduszony przez głęboką ciszę, która nagle panuje w lesie. Arin czuje, jak jego serce wciąż bije szybko, kiedy spogląda za siebie. Nie zauważył, że goblin z ukrycia podnosi się i ku nim się zbliża. Nie ma czasu na myślenia, bo z tajemniczego strony lesa dobiega głośny okrzyk: "Kto tam?" Wilk znowu zaczyna się poruszać, mimo że jego siła jest ograniczona. Arin zastanawia się, czy to przypadkiem nie był sygnał goblinów?
+
+
+Theron: Wyciągnąłem wzrok w kierunku Arina, aby sprawdzić, czy zauważył ten goblin, który podejmuje się na zbliżenie. Widzę, że Arin jest na szczytach swojego ciała, wygląda na spokojnego, ale niebezpiecznie podejrzliwego. Mnie to niepokoi, bo nie wiem, co jest za tym okrzykiem i czy goblin jest samotny lub szuka towarzyszy. AKCJA: Użyj przedmiotu z ekwipunku - chcę wziąć prowiant, aby móc się gotować do ewentualnej walki.
+[Mechanika] Theron: sprawdzenie k20=19+2=21 vs DC 15 - sukces.
+GM: Theron, zdecydowanie rozważasz swoją decyzję, biorąc prowiant. Twój zrównoważony podejście sprawia, że gobliny nie zauważają twojej grupy. Teraz, gdy jestem pewien, że nie masz żadnych dodatkowych wrogów na razie, mogę zaoferować ci kilka opcji. Możesz kontynuować śledzenie goblinów, zmienić kierunek i szukać innych ścieżek, lub wrócić do Arina i porozmawiać z nim. Jak postąpisz dalej?
+
+[Mechanika]
+Wilk atakuje: Theron: k20=17+4=21 vs AC 15 - trafienie, 9 obrażeń (HP 91 -> 82).
+
+GM: Theron zadrżał pod atakiem wilka, ulegając silnemu złości w jego oczach. Z głośnym szczęknięciem pazurów wilk ocierpiał Therna, zostawiając na jego ciele głębokie rany, które zaczęły się już znacznie ciemnić.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 97/100, Ekwipunek: 2 przedmiotów
+✅ Theron: HP 82/100, Ekwipunek: 2 przedmiotów
+👹 Wilk: HP 11/25
+Tura: 7
+Trudność: 1.15
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Wiem, że Theron jest podekscytowany, ale ja nie widzę goblinów, którzy mogliby być powiązani z tym, co się wydarzyło. Może Theron jest zbyt podekscytowany, aby zauważyć to. Ja z kolei skupiam się na swoim wyglądzie, aby nie wydać się podekscytanym. Czy nie widzę, aby gobliny szukały towarzyszy, ale Theron nie powinien być tak podekscytowany. AKCJA: Użyj prowiantu.
+[Mechanika] Arin używa: mikstura leczenia (HP 97 -> 100, utracono: mikstura leczenia).
+GM: Arin z trzepiącymi się nerwowo dłońmi wyciąga miksturę z torby. Gdzieś głęboko w jego wnętrzu zaczyna się podnosić niewyraźny odgłos, jakby duch niewidzialny szepnął mu do ucha. Następnie mikstura zapada mu się w dłonie, a jego spojrzenie zwraca się ku Theronowi. W oczach Arina pojawia się dreszcz, lecz nie zauważy go nikogo inny. Prowadnica na twarzy Theronów, która zazwyczaj rozbierałby ich myśli, w tej chwili pozostaje nieruchoma. Arin odzyskuje pełnię sił, zesztywnienie opuszcza mu mięśnie, a przestaje czuć ten niewyraźny szep. Teraz jest gotów do dalszej rozmowy lub akcji, nie zauważając już tych niewyjaśnionych sygnałów.
+
+
+Theron: Odważnie patrząc na Arina, widzę, że on wygląda, jakby został wypchany nową energią. Czy nie jestem pewien, co się wydarzyło, ale jego spojrzenie jest pełne determinacji. Ja, Theron, czuję, że to mój czas, aby wziąć sprawy w swoje ręce.
+
+AKCJA: Użyj prowiantu.
+[Mechanika] Theron używa: prowiant (HP 82 -> 88, utracono: prowiant).
+GM: Theron ostrożnie rozpakowuje pakunek prowiantu, jego brzmienie wypełnia ciszę lasu. Mniejszy obawiając się zdrady, zetrze kąsz z warg i zaniesie kroki w stronę Arina. Widząc jego przyjaciela, Theron zwraca się do niego z decydującym tonem: "Arine, musimy porozmawiać. Ten prowiant mógłby nam dostać się w tarapaty. Musimy być ostrożni."
+
+Arin, odzyskawszy chwilę determinacji, skinie głową, zachowując jednak ostrożność. "Masz rację, Theronie. Trzymajmy się razem i nie bierzmy żadnych niepotrzebnych ryzyka."
+
+Theron czuje, że jego przyjaciel docenia jego oczuci, co sprawia, że jego determinacja jeszcze się zwiększa. Znów patrzą na wilka, który nadal cierpliwie czeka na swoją szansę. Zdecydowany Theron chytili się za miecz i podszedł ostrożnie do wilka, gotów na wszelkie wypadki.
+
+[Mechanika]
+Wilk atakuje: Theron: k20=3+4=7 vs AC 15 - pudło.
+
+GM: Theron z trudem unosi się na nogach po próbie ucieczki. Wilk, wykorzystując swoją szybkość, przyskakuje z przerażającym łoskotem. Arin, zauważywszy zagrożenie, odrywa się od drzewa i wyrzuca swój sztylet w kierunku wilka, lecz atak przemawia za siebie. Z jękiem bólu wilk odrywa się od Therona, który upada na kolana, pełen strachu i niepokoju.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 1 przedmiotów
+✅ Theron: HP 88/100, Ekwipunek: 1 przedmiotów
+👹 Wilk: HP 11/25
+Tura: 8
+Trudność: 1.15
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Szanuję Theron, widząc, że walczy z wilkiem, wciąż czuję, że nie ufam obcym. Moje oczekiwanie, że Theron zdoła pokonać wilka, ale nie wiem, czy będzie w stanie unieść się dalej. Muszę być gotów do wykorzystania swoich umiejętności, aby pomóc Theronowi.
+
+AKCJA: Obroń się w pobliżu Theron!
+[Mechanika] Arin przyjmuje postawę obronną (+4 AC do swojej następnej akcji).
+GM: Arin stanęły przed Theronem, przyjmując postawę obronną. Sztylet zatonął w ziemi, tworząc niezwykle ostrożny przekaz, że nie jest bezpieczne przeszkodzić jego walki. Wilk zadrżał na widok tych znużonych oczu, ale nie cofnął się. Zamiast tego zaczął pędzić z niezwyciężoną determinacją, jego zęby błyszczące w promieniach słońca. Arin wiedziała, że musi być gotowa, jeśli Theron upadnie, ona musi się bronić. Uznała, że jej doświadczenie jako złodzieja będzie przydatne w tym trudnym momenccie.
+
+[Stan] Theron: zdobyto: sztylet
+
+
+Theron: Wstałem trudno, ale wstałem. Mój miecz długi jest w ręce, gotów do walki. Widzę, że wilk jest coraz bardziej agresywny, ale Arin stoi tuż obok mnie, gotowa do obrony. Moja odwaga nie waha się, chociaż ciężko wstałem, wiedziałem, że muszę dalej walczyć. Wilk jest zbyt silny, aby go pokonać długo, ale mogę próbować. AKCJA: Atakuję Wilka.
+[Mechanika] Theron atakuje: Wilk (miecz długi): k20=8+4=12 vs AC 13 - pudło.
+GM: Theron, twoje atakowanie Wilka nie przynosiłoby tego, czego się spodziewałeś. Wilk jest zbyt szybki i agresywny, aby zostawić ci szansę na skuteczny cios. Rozbrzmiewa echem przerażający szczęk, a potem Wilk zjeżdża się na Theron z mocą, z której grzebień wypada z jego rąk. Wilk traci zainteresowanie do})}
+)}{)} drugiej ofiary, obracając się i spróbujac odwzajemnić atak Arin. Piekła w stawach Theron nie pozwalają mu na szybkie ucieczkę, ale nie może pozostawić jej w tej sytuacji.
+
+[Mechanika]
+Wilk atakuje: Arin: k20=11+4=15 vs AC 17 - pudło.
+
+GM: Arin unosi się na ucieczkę, ale wilk jest szybszy. Morski smród wilczej zaciętości unosi się w powietrzu, gdy wilk biernie skoczy na Arina, łapać go zębami. Arinowi trafia się tylko unik, ale sztywność zderzenia odbiera mu mgnienie sił.
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 1 przedmiotów
+✅ Theron: HP 88/100, Ekwipunek: 2 przedmiotów
+👹 Wilk: HP 11/25
+Tura: 9
+Trudność: 1.15
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Siedzę tuż obok Theron, obserwuję, jak wilk atakuje go. Czasem nie sztuka, ale nie mogę pozwolić, aby Theron pomknął. Moja sztuka jest zbyt szybka, aby wilk zdołał mnie dogonić. Widać, że Theron jest w niełasce, ale muszę działać. AKCJA: Atakuję Wilka.
+[Mechanika] Arin atakuje: Wilk (sztylet): k20=13+3=16 vs AC 13 - trafienie, 6 obrażeń (Wilk: HP 11 -> 5).
+GM: Arin, twoja szybkość i nieoczekiwany atak zaskacza wila. Wilk zrywa się od Theron i się cofa, jego skrzepłe ciało z trudem radzi sobie z bólem. Arin z pewnością widzi, że wilk jest zbyt obrażony, aby natychmiast się zorientować, że jest atakowany. W chwili, gdy Theron zwraca uwagę, jego oczy rozszerzają się ze zdziwienia, a w ustach zacina się grymas bólu. Arin musi teraz zdecydować, czy powinien pomóc Theronowi, czy kontynuować atak na wilka.
+
+
+Theron: Zaczynam się czuć wściekłym, widząc, jak wilk atakuje mojego sojusznika, Arina. Nie mogę pozwolić, aby ktoś mój brat w broni został zraniony. Zanim Arin zdecyduje się na dalszy atak, chcę zająć się wilem i odebrać mu możliwość dalszego ataku na Arina.
+
+AKCJA: Atakuję Wilka.
+[Mechanika] Theron atakuje: Wilk (miecz długi): k20=17+4=21 vs AC 13 - trafienie, 13 obrażeń (Wilk: HP 5 -> 0). Wilk pada.
+GM: Theron wyczuwa gniew, który wypełnia jego serce, kiedy atak wilka trafia jego brata Arina. Z siłą, jakiej nigdy nie wiedział, że jest w sobie, wtrąca się do walki. Wilk, dotychczas skupiony na ataku, zbyt szybko opuszcza obrony, aby uniknąć Theronowego miecza. Ciemna forma zwierzaka wzdryga się pod ciętniącego ostrza, padając bez życia na ziemię. Arin zwraca się do Therna z wdzięcznością, choć jego twarz nadal brzmi zaskoczeniem i przerażeniem. Wielki wilk jest martwy, ale jego strach pochłania puste miejsce w jego duszy.
+
+[Stan] Theron: zdobyto: wilka carc
+
+
+[GM kończy starcie: wrogowie pokonani; trudność 1.15 -> 1.3]
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 1 przedmiotów
+✅ Theron: HP 88/100, Ekwipunek: 3 przedmiotów
+Tura: 10
+Trudność: 1.3
+Tryb: ConversationMode.FREE
+-----------------
+
+
+--- ROZMOWA SWOBODNA ---
+
+Arin: Zaczynam się niepokoić, widząc, jak Theron atakuje wilka. Chcę uniknąć walki, bo nie chcę, aby mój sojusznik Theron zginął. Zwracam się w stronę Therna, próbując go zatrzymać, ale on nie słucha. Zdecydowałem się, że muszę zająć się wilem, bo Theron jest zbyt zajęty atakując. Wyciągam sztylet i wtrącam się do walki. Goblin 1, czyli wilk, jest moim celem. Chcę go uśmiercić, aby zapewnić swoje i Thera na bezpieczne.
+
+Theron: Wyczuwam, że wkręciliśmy się w trudną sytuację. Wilk jest martwy, a Arin próbuje zająć się nim. Widzę, że jego twarz jest pełna przerażenia, ale próbuje wytrzymać. Aż wreszcie, zaczyna on atakować wilka, sztyletem w ręce. Myślę, że muszę zająć się innym goblinem, który może się ukazać. Wyciągam miecz i ruszam w stronę Goblina 1, Wilka. Celem mojego ataku jest Wilk. Muszę go pokonać, aby zapewnić nasze bezpieczeństwo. Ruszam z pełnym impetem, gotów walczyć.
+
+Arin: Wyciągam sztylet i wtrącam się do walki z Wilkiem. Celem mojego ataku jest Wilk. Chcę go szybko i sprawnie uśmiercić, aby zapewnić swoje i Thera na bezpieczne. Szukam sposobu, aby okrążyć Wilka i zastosować swoje umiejętności sztyletowej.
+
+Theron: Wyciągam miecz i ruszam w stronę Wilka, który jest moim celem. Czasem trzeba szybko i sprawnie zająć się wrogiem, aby zapewnić nasze bezpieczeństwo. Zaczynam atakować Wilka z pełnym impetem, gotów walczyć. Wilk jest silnym przeciwnikiem, ale jako wojownik Zakonu Srebrnego Ostrza wiem, że muszę pokonać go, aby zapewnić swoje i Arina.
+
+
+[GM kończy rozmowę swobodną]
+
+[System] Na scenę wkraczają wrogowie: Widmo (HP 44).
+
+
+------------------------------------------------------------
+
+
+--- STAN GRY ---
+✅ Arin: HP 100/100, Ekwipunek: 1 przedmiotów
+✅ Theron: HP 88/100, Ekwipunek: 3 przedmiotów
+👹 Widmo: HP 44/44
+Tura: 11
+Trudność: 1.3
+Tryb: ConversationMode.TURN_BASED
+-----------------
+
+
+--- TRYB TUROWY ---
+
+
+Arin: Wszystko wokół mnie wygląda, jakby cały świat zszedł z pary. Theron szuka walki, a ja... ja czuję, że powinnam się wycofać. Widmo jest tu, a mój sztylet nie jest w stanie go pokonać. Widzę, że Theron i Widmo są w pełni skupieni na walce, a ja mogę... mogę skrycie schować się gdzieś, gdzie nie widzi mnie nikt. AKCJA: Uciekaj.
+[Mechanika] Arin próbuje uciec: k20=20+3=23 vs DC 11 - udana - wrogowie nie dosięgną go w tej rundzie.
+GM: Arin zadrżała, gdy Widmo przeforowało ciało Therona. Mimo strachu zauważyła szparkę w lesie, gdzie drzewa były cieniutko szersze, tworząc naturalny tunel. Z trudem skryła się za gęstym zaroślem, czując, jak jej serce bije w rytmie przerażenia. Widmo nadal skupiło się na Theronie, nie zauważając, że pewna postać ustawiła się w bezpiecznym dystansie. Arin zadrżała z lodowatym przerażeniem, ale wiedziała, że nie ma wyboru. Musiała poczekać na lepszy moment, kiedy może zacząć swą własną grę.
+
+[Stan] Theron: utracono: wilka carc
+
+
+Theron: Wygląda na to, że ciągle mogę walczyć. Mój HP jest wciąż dość wysokie, a ekwipunek jest sprawny. Widmo jest silnym przeciwnikiem, ale ja jestem wojownikiem Zakonu Srebrnego Ostrza i nie mogę się wycofać teraz. Będę szukał sposobu, aby pokonać Widmo i ochronić Arin.
+
+AKCJA: Atakuję Widmo.
+[Mechanika] Theron atakuje: Widmo (miecz długi): k20=14+4=18 vs AC 14 - trafienie, 13 obrażeń (Widmo: HP 44 -> 31).
+GM: Theron, twój miecz długi świszczy w powietrzu, kierując się do Widma. Widmo błyskawicznie unika twojego ataku, ale nie bez śladów. Z trąceniem obcina cię na bok, tworząc nowy strzęp ubrania. Czuję, jak gorączka walki napiwa się twojego krwi, ale wciąż masz szanse. Widmo nadal jest silne, ale nie jest niezwykle nieugięte. Pamiętaj, Theron, teraz bardziej niż kiedykolwiek, twoje czujność i doświadczenie mogą być twoim najlepszym przyjacielem.
+
+[Mechanika]
+Widmo atakuje: Theron: k20=6+6=12 vs AC 15 - pudło.
+
+GM: Widmo z trudem porusza się w mroku, z trzaskiem ukazując się przed Theronem. Duch próbuje zbielić bohatera, lecz Theron unosi miecz, podnosząc się na full height. Widmo zwraca się do Theronego, jego-transparentna sylwetka rozświetla się na uderzeniu, jednak atak nie osiąga celu – Theronowi ucieka z tego miejsca, unikając niebezpiecznego kontraktu.
+
+
+------------------------------------------------------------
+

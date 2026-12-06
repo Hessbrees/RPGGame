@@ -1,0 +1,204 @@
+{
+  "completed": 1.0,
+  "victory": 0.0,
+  "defeat": 0.0,
+  "outcome": "limit",
+  "turns": 12,
+  "contradiction": 0.2,
+  "intent_failures": 0.16666666666666666,
+  "arbiter_failures": 0.05555555555555555,
+  "state_dumps": 0.0,
+  "pvp_attempts": 0.0,
+  "invalid_items": 0.0,
+  "english_gm": 0.0,
+  "english_players": 0.0,
+  "repeated_sentences": 0.10163934426229508,
+  "invented_rolls_gm": 0.0,
+  "invented_rolls_players": 0.0,
+  "gm_latency_s": 18.105885241535276,
+  "game_minutes": 36.92622847666692,
+  "gm_calls": 65,
+  "player_calls": 28,
+  "mechanics": {
+    "rounds": 9,
+    "player_actions": 18,
+    "attacks": 10,
+    "hits": 5,
+    "enemy_attacks": 12,
+    "enemy_hits": 6,
+    "pvp_blocked": 0,
+    "invalid_item_uses": 0,
+    "encounters_started": 2,
+    "encounters_won": 1,
+    "enemies_defeated": 2,
+    "difficulty_history": [
+      1.15
+    ]
+  },
+  "actions": [
+    {
+      "turn": 2,
+      "player": "Arin",
+      "action": "Coś mi nie pasuje w tej sytuacji. Czy mogę zaufać tą goblinom? Wątpliwości mi nie pozwalają na spokojne myślenie. Decyduję się, że najlepiej będzie uciec, zanim to się pogorszy. AKCJA: Uciekaj.",
+      "kind": "flee",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin staje się wrażliwy na ataki goblinów. Zauważają one jego ucieczkę i szybko go pościgają. Nie ma mu szansy na ucieknięcie, musi stoczyć walkę, która może mu kosztować życie. Szukając ucieczki, on nie znajdzie jej. Musi teraz liczyć na własne umiejętności bojowe, aby przetrwać. Goblinowie, choć są niewielkie, posiadają zdolności walki i wytrwałości. Mógłby zostać ciężko ranny, ale również mógł się z nimi zmierzyć i przeżyć. Tak albo inaczej, jego los jest teraz w rękach losu i jego własnych umiejętności."
+    },
+    {
+      "turn": 2,
+      "player": "Theron",
+      "action": "Wyczuwam, że sytuacja jest niebezpieczna, a ucieczka Arina nie przyniosła mu szansy na wyjście z tej sytuacji. Teraz muszę liczyć na swoje umiejętności bojowe, aby przetrwać. Widzę, że goblini szybko go pościgają, ale mogę spróbować przeciwstawić się im.\n\nAKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Terhon atakuje Goblina 1 z mieczem długim. Przeciwnik nie udaje się uniknąć ciosu i zostaje trafiony. Widzisz, jak Goblin 1 upada na ziemię z raną w brzuchu. Terhonowi to zdobycie pierwszej przewagi w tej bitwie, lecz pozostałe gobliny nie idą na to zapominać.\n\nGoblin 2 atakuje Terhona, szczekając z ładnym skokiem, lecz jego atak odbuja się od zbroi wojownika. Terhon odpowiada kontratakiem, zadając goblinowi jeszcze większe obrażenia.\n\nTerhonowi pozostaje jeszcze jeden goblin, który odwraca się i ucieka w głąb lasu. Terhon zdecydował się go pościgać, chcąc ostatecznie zniszczyć niebezpieczeństwo. Widzisz, jak goblin w dostępnym momencie wznieca obłok pyłu, który pokrywa okoliczne drzewa. Terhon musi teraz zdecydować się na dalsze działanie: zabić goblina i oczyścić las albo zająć obawę o swoje własne życie."
+    },
+    {
+      "turn": 3,
+      "player": "Arin",
+      "action": "Widać, że sytuacja się komplikuje. Wrogowie gobliny wykorzystują moment, gdy gracze są zajęci walką, aby zaatakować mnie. Otrzymałem 16 obrażeń, ale udało mi się odzyskać część zdrowia za pomocą mikstury leczenia. Teraz widzę, że Theron podniósł swój miecz i podjął walę, aby pomóc mi.\n\nChcę teraz zająć się wrogami, aby nie szkodzić sojusznikom. AKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Arin, twoja akcja nie przyniosła oczekiwanych rezultatów. Zanim mógłeś skorzystać z ataku, goblin przebiegał do siebie raniąc cię. Twoja szybkość i umiejętność ucieczki nie były tu niezbędne, bo tu jest większość i lepsza broń. Teraz jednak musisz znać granice i nie przerywać walki sojusznikom, bo nawet w tym świecie może się zdarzyć, że będziesz potrzebował ich pomocy."
+    },
+    {
+      "turn": 3,
+      "player": "Theron",
+      "action": "Wstałem, chwytając miecz i podnosząc go do góry. Patrzyłem w oczy Goblina 2, który nieprzerwanie atakuje Arina. Widziałem, że ten wojownik ma wrażliwe miejsca, szczególnie po tym, jak otrzymał 16 obrażeń. Musiałem pomóc mu, bo nie mogłem pozwolić, aby zginął. AKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Terhon podążając za swym instynktem, wyciągnął swoją broń i spoglądał na Goblina 2, który atakował Arina. Zauważył, że ten goblin ma słabe punkty, szczególnie po tym, jak otrzymał 16 obrażeń. Postanowił pomóc swemu towarzyszowi, bo nie chciał zobaczyć, jak ten ginie. AKCJA: Terhon atakuje goblina 2.\n\nW tej sytuacji Goblin 2 nie odniósł wysokich strat, ponieważ jego zdatne umiejętności wojskowe pozwoliły mu uniknąć dużych obrażeń. Terhon wytknął mu jednak taki cios, że goblin został zaskoczony i zaczął się wycofywać, pozwalając Arinie na odbić się od niego.\n\nTerhon zaskoczył goblina 2 i zmusił go do odwrotu, co pomogło Arinie w walce i umożliwiło jej odbicie się od niego. Nie mógł jednak dokonać pełnego zwycięstwa, bo goblin był bardzo odporny i uciekł przed graczem.\n\nTerhon zaskoczył goblina 2 i zmusił go do odwrotu, ale jego atak nie był śmiertelny, dlatego goblin jeszcze żyje i może powrócić."
+    },
+    {
+      "turn": 4,
+      "player": "Arin",
+      "action": "Szybko okiem obejrzałem towarzyszy, Theron, by sprawdzić, czy on ma coś przeciwko goblinom. Widać, że oni walczą, ale nie mogę ich pomóc, bo mogłoby to przynieść niepotrzebne niebezpieczeństwo. Teraz muszę się skupić na swoich własnych sytuacji. Trzeba coś zrobić, by odwrócić sytuację.\n\nAKCJA: Obrona.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin uporządkował swoją obronę, skupiając się na najbliższych wrogach. W tym momencie goblin zauważył jego niepokojące ruchy i skokami urwał się z ukrycia, skierował swoją broń w kierunek Arina. Mimo obrony, Arin nie mógł uniknąć całkowitego trafienia i odczuł znaczne upośledzenie.\n\nW tej sytuacji postać Arina będzie w niedługim czasie musiała uciekać lub poszukiwać sposobu na samoobronę, aby przeżyć. Wskazówkiem może być to, aby zażądać pomocy od Thermona lub podzielić się informacjami o sytuacji, by wspólnie wyzwalić gobliny. Jednak nawet przy wzajemnej pomocy, nie można zbytnio liczyć na łatwe zwycięstwo, gdyż goblini są silne i agresywne."
+    },
+    {
+      "turn": 4,
+      "player": "Theron",
+      "action": "Widać, że Arin ma problem ze swoimi wrogami. Czas na interwencję! Zwracam swoje uwagę na goblina, który atakuje Arina. Goblin 1 to nasz pierwszy cel. AKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Teron trafił swoim mieczem długim w goblina, który wpadł w panikę i odwrócił się, uciekając. Teron zadawał mu 12 obrażeń i goblin posiada teraz 6 punktów zdrowia. Teron jest wciąż aktywny, a jego stan zdrowia pozostaje niezmieniony."
+    },
+    {
+      "turn": 5,
+      "player": "Arin",
+      "action": "Czyżby mi się przytrafił, że Theron przyszedł mi zresztą z pomocą. Teraz, kiedy goblin 1 ucieka, mogę skrząć się o swoje. Patrzę na goblina 2, który mnie atakuje, i myślę, że nie jest to złe wyjście, aby go zatrzymać. AKCJA: Użyj przedmiotu z ekwipunku.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin wysuwa z ekwipunku sztylet i wyskakuje do ataku na goblina 2. Sztylet trafia go w słabą stronę, ale goblin mocno się opiera i zrywa się z miejsca, próbując uciec. Arin, wykorzystując szybkość swojej postaci, szybko go pościga i zabija go. W tym samym czasie Theron, rozczarowany brakiem pomocy, zbliża się do Arina z wysokim głosem: \"Powinienśmy być wspólnie, a nie wzajemnie się atakować.\" Arin przestrasza się, widząc wręcz gniew w oczach Theron-a i zwraca się do niego z powrotem: \"Przyznałeś mi pomoc wtedy, gdyśmy byli w kłopotach. Powinienśmy zostać wzajemnie lojalni.\" Theron, rozmyślając, zgadza się i obaj kontynuują wyprawę."
+    },
+    {
+      "turn": 5,
+      "player": "Theron",
+      "action": "Wstałem ze swojego miejsca, zauważyłem, że Arin został trafiony i że goblin 2 nadal atakuje. Patrzyłem na niego, myśląc, że powinniśmy działać wspólnie. Ale Arin już jest poza zasięgiem, bo goblin 1 uciekł. Teraz, kiedy Arin przyszedł mi z pomocą, widzę, że goblin 2 jest jeszcze tam i że Arin go atakuje. Rozpoczęłem się o nim, ale nie mogłem wziąć udziału w walce, bo Arin wykonał swoją akcję.\n\nAKCJA: Użyj przedmiotu z ekwipunku.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Terhon wziął w ręce miksturę leczenia i zaciekle skierował się w stronę swojego towarzysza, Arina. Przelewając zielone ciecz z flaski, znalazł się w pobliżu Arina i wyrzucił ciecz w stronę goblina 2, który natychmiast wycofał się, zadany mu ciosem mikstury leczenia. Arin wciąż leżał na ziemi, ale wyraźnie się poprawiał. Terhon zwrócił się w stronę goblina 1, który nie był już w zasięgu, ale miał dość czasu, aby skorzystać z pomocy przybyłego swojego towarzysza i uciec."
+    },
+    {
+      "turn": 6,
+      "player": "Arin",
+      "action": "Zaczynam się dostawać do sytuacji. Widzę, że Theron pomógł mi wyleczyć się z ran, a teraz muszę się bronić przed goblinami. Są one zbyt blisko, aby je ominąć, muszę je pokonać. Wyciągam sztylet i podchodziłem do goblinów. Goblin 1 jest w zasięgu, więc oni będą moim celem. AKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, twoja ataka była precyzyjna i goblin umarł pod tymczasem, ale kolejne gobliny jeszcze czekają i nie mogą być zaniżone. Widzisz, że Theron nadal zachodzi w pobliżu. Zauważyłeś, że goblini są sługami tajemniczego kamienia, który znajduje się w korzeniach najstarszego drzewa. Jeśli uda Ci się go zdobyć, może pomóc w rozwiązaniu tajemnicy Widma, zaginionego strażnika. Jednak teraz musisz zabezpieczyć siebie i swego towarzysza. Nie odwracaj się od goblinów, nawet gdy pojawią się inne zagrożenia."
+    },
+    {
+      "turn": 6,
+      "player": "Theron",
+      "action": "Rozumiem, że sytuacja jest niebezpieczna, a goblini są zbyt blisko, aby je ominąć. Widzę, że Arin jest w potrzebie, a ja muszę mu pomóc. Zaczynam analizować sytuację i widzę, że goblin 2 jest zbyt blisko, aby go ominąć. Może to on będzie mój celem.\n\nAKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron zadaje cios goblinowi i trafia, lecz goblin nie umiera z tego jednego ciosu. Goblin 2 oskrzykuje i wyprowadza kontratak, który trafia Theronowi, lecz nie powoduje mu większych obrażeń ze względu na jego zbroję. Arin zaś, widząc sytuację, rzuca sobie do pomocy i wyprowadza kolejny cios na goblina 2. W tej samej chwili goblin wypiera się od Theron i ucieka w stronę gęstej zarośli. Widmo, słysząc goblina, pojawia się nagle i rzuca się na uciekającego goblina, lecz po chwili odlatuje w górę, pozostawiając goblina 2 mniej więcej bez życia, lecz nadal żyjącego. Teraz, gdy goblin jest na skraju śmierci, może być to ostatnią szansą na go zlikwidować."
+    },
+    {
+      "turn": 7,
+      "player": "Arin",
+      "action": "Szanowne, to ja Arin, złodziej. Widzę, że goblin 2 jest na skraju śmierci, ale nie daję rady zginąć. Moja sztyleta jest gotowa, aby go zlikwidować. Chcę, aby Theron pomógł mi w tym, ale nie chcę, aby on wtrącał się w to, bo może mu to przynieść więcej szkody niż korzyści.\n\nAKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Arin, twoja sztyleta zadaje goblinowi 2 pięć obrażeń. Ten mały kusacz już nie będzie w stanie się bronić, zostaje zabity. Nie powoduje to żadnych poważniejszych konsekwencji dla Ciebie, ale widać, że poza tymi goblinami, wokół Ciebie zaczął się zbierać szum dźwięków i wiatr zbliżający się. Widmo może pojawić się wkrótce, a jeśli się pojawi, będzie chciało zemsty za zabitego swojego sługi. Zostawiaj je tylko na swoją sumienie."
+    },
+    {
+      "turn": 7,
+      "player": "Theron",
+      "action": "Chwilę się wypatroszyłem, patrzę na Arina, widzę, że to szansa, aby uśmierzyć ostatniego goblina. Moje serce jest wojownikiem, nie mogę dopuścić, aby ten potwór żył dłużej. A także czuję się odpowiedzialny za Arina, który jest moim sojusznikiem i potrzebuje pomocy.\n\nAKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Teraz, gdy Theron zadał śmiertelny cios, goblin 2 padł na ziemię, nieśmiały i zagubiony w panice. Goblin 1, który widział śmierć kolegi, nie mogłeś go teraz zobaczyć, ale dostał ostrzeżenie w oczach swojego towarzysza - być może zostaniesz szybciej przechwycony. Teraz, jak Theron kontynuuje swą wyprawę, musi być przytomny i bdzie o nim wartościć. Nie można zaginąć w nieznanym światze."
+    },
+    {
+      "turn": 9,
+      "player": "Arin",
+      "action": "Widzę, że przed nami Wilk, potworny wrog. Muszę być gotów do walki. Podnoszę sztylet i ruszam naprzód, gotów do ataku. Goblin 1 jest wściekły, ale nie jest już problemem, bo Theron go zabił. Teraz musimy się bronić przed Wilkiem. Ruszam w jego stronę, szukając jego słabych punktów. AKCJA: Atakuję Wilka.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Arin, złodziej, atakuje Wilka z sztyletem. W tym momencie zęby i szarpaniec wilka odczepiają się od jego ciała i wcinają się w Arina, który odczuje ból i tracę punkt HP. Arin zwraca się ku sobie i odczuwa ból w ramieniu, ale nadal jest aktywny. Nie powoduje to natychmiastowej śmierci, ale Arin musi zachować ostrożność i opiekać się raną, aby nie utracił całkowicie zdrowia. W tym momencie Wilk wygląda na znudzony, ale pozostaje aktywny i nie jest jedynym wrogiem w okolicy. Goblin 1 jest martwy, ale Widmo i inne zagrożenia mogą pojawić się w drodze graczy."
+    },
+    {
+      "turn": 9,
+      "player": "Theron",
+      "action": "Wycisnąłem się w walce. Widzę, że Arin traci krew i że Wilk nie jest jeszcze wyeliminowany. Muszę pomóc mu w walce i chronić go przed atakami wrogów. Wybiorę się za Arina i zacznę go chronić. AKCJA: Obrona Arina.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Teran wstawia się w obronę Arina, zwiększając punktację obronną o 4 (+4 AC) na swojej następnej akcji. Mocno pociągnięty przez ducha walki, zyskuje on moc przeciwstawiania się atakom Wilka. Wilk jest odwrotny i nie chce walczyć z takim przeciwnikiem. Widziany jest w odległości, wysoko na skale, spoglądając na Terana i Arinę. Nie można powiedzieć, czy teraz będzie się przeciwko nim współpracował, jednak zauważyć można, że jego cień na skale zmienił się, zaczął się rozwijać i rozmywać, jakby wolał się oddalić od wrogów."
+    },
+    {
+      "turn": 10,
+      "player": "Arin",
+      "action": "Czasem trzeba się spieszyć i pomóc towarzyszowi. Widzę, że Theron jest ranny i Wilk nie przestaje atakować. Muszę go chronić. AKCJA: Obrona Theron.",
+      "kind": "defend",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, zdecydował się zaopiekować Theronem. Szybko wyszedł na miejsce, gdzie jego towarzysz był napadany przez Wilka. Zadając sobie pewne koszty obrony, Arin zagraża Wilkowi i zmusza go do odwrotu. Teraz jednak zauważył drugiego wrogiego zwierzęcia. Zauważył go na tyle odległości, że nawet na małe trzaskanie nie jest rozpoznawalne, ale może być to niebezpieczne, gdyby go nie zauważył na czas."
+    },
+    {
+      "turn": 10,
+      "player": "Theron",
+      "action": "Wstałem z rękoma na ziemi, trzymając się pochwy miecza. Widać, że Arin chronił mnie, a teraz Wilk odwraca się od nas i szuka nowych ofiar. Patrzę na niego, szukając sposobu, aby go pokonać. Moja rana bolała, ale nie mogę pomyśleć o niczym innym, jak o odzyskaniu szansy i kontynuowaniu wyprawy.\n\nAKCJA: Atakuję Wilka.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron uderza w Wilka, zadając mu poważne rany. Wilk skreksnie krzyczy i ucieka, nie zdolny dalej stawia opór. Teraz wokół Ciebie nawiewuje spokój i odczuwasz swój bohaterstwo, ale nie zapomnij, że w tym świecie jest wielu niebezpieczeństw, które jeszcze czekają na twoją postać. Bądź gotów na kolejną walkę."
+    },
+    {
+      "turn": 11,
+      "player": "Arin",
+      "action": "Coś niepokoi mnie. Theron jest w poważnej sytuacji, a ja nie mogę nic zrobić, bo jest w stanie, w którym nie mogę pomóc mu w walce. Ale coś innego widzę - Wilk jest w pobliżu, i teraz, kiedy Theron jest słaby, to jest idealny czas na atak. AKCJA: Użyj przedmiotu z ekwipunku.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, twoja akcja nie daje bezpośredniego rezultatu. Wilk jeszcze nie został wypowiedziony na walkę. Zauważyłeś jego obecność jednak i nie rozpoczęłeś ataku bezpośrednio na Theron. Używając przedmiotu z ekwipunku, możesz pomóc przyjacielowi, choć to nie jest to, na co tę akcję się odnosi. Mogłeś użyć pochodni, żeby oświetlić teren, aby Theron mógł lepiej dostrzegać. Leczenie może również pomóc w uzdrawianiu Theron, ale on musi aktywnie się do niego zwrócić, by móc otrzymać pomoc. Przyjrzyj się swojemu sprzętowi i uważaj, jakiego przedmiotu chcesz użyć."
+    },
+    {
+      "turn": 11,
+      "player": "Theron",
+      "action": "Chwila, w której muszę pomóc Arinowi i zapewnić swojemu sojusznikowi, że jestem w stanie pomóc. Patrzę na swojego przyjaciela, który leży z ranami i nie jest w stanie się bronić. Muszę zrobić coś, co pomoże mu wyleczyć się. Wybieram pochodnię, która powinna pomóc w oświetleniu terenu i ułatwić Arinowi otrzymanie pomocy.\n\nAKCJA: Używam pochodni.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, używając pochodni, ułatwia sobie i Arinowi oświetlenie terenu. Mogą teraz lepiej dostrzegać otoczenie i znaleźć pomoc w postaci źródła leczenia. Jednak nawet z pochodnią, nie jest pewne, że udane jest zapewnienie Arinowi szybkiej pomocy. Nie wszystko w tym świecie jest łatwe, a niektóre problemy nie mogą zostać łatwo rozwiązane. W takich sytuacjach należy mieć siłę, by wytrwać i nie ustąpić."
+    }
+  ],
+  "condition": "mistral/llama3",
+  "seed": 104
+}

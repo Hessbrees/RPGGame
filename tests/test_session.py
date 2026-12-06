@@ -1,0 +1,137 @@
+import json
+
+from src.session import GameConsole, SessionLog, SessionRecorder
+from src.session.console import split_declared_action
+from src.session.report import render_index, render_session
+
+STATUS = {
+    "type": "status", "turn": 1, "difficulty": 1.0, "mode": "turowa",
+    "players": [{"name": "Arin", "hp": 90, "max_hp": 100, "active": True, "inventory": ["sztylet"]}],
+    "enemies": [{"name": "Goblin 1", "hp": 10, "max_hp": 18}],
+}
+
+
+def sample_events():
+    events = [
+        {"type": "header", "turn": 0, "scenario": "Las Szeptów", "vibe": "trudna",
+         "players": [{"name": "Arin", "class": "złodziej"}]},
+        {"type": "narration", "turn": 0, "speaker": "GM", "text": "Mgła gęstnieje.\n\nSłychać **szepty**."},
+        {"type": "phase", "turn": 1, "phase": "combat"},
+        dict(STATUS),
+        {"type": "action", "turn": 1, "speaker": "Arin", "text": "Skradam się <cicho>.\nAKCJA: Atakuję Goblina 1"},
+        {"type": "mechanics", "turn": 1, "speaker": "Arin", "lines": [
+            "Arin atakuje: Goblin 1 (sztylet): k20=15+3=18 vs AC 12 - trafienie, 8 obrażeń (Goblin 1: HP 18 -> 10).",
+            "Goblin 2 atakuje: Arin: k20=2+3=5 vs AC 13 - pudło.",
+        ]},
+        {"type": "narration", "turn": 1, "speaker": "GM", "text": "Ostrze trafia."},
+        {"type": "state_change", "turn": 1, "speaker": "Arin", "changes": ["HP 100 -> 90"]},
+        {"type": "ending", "turn": 2, "text": "Limit tur wyczerpany."},
+    ]
+    for i, e in enumerate(events):
+        e["id"] = i
+    return events
+
+
+def test_declared_action_is_split_from_description():
+    assert split_declared_action("Patrzę.\n**AKCJA:** Obrona") == ("Patrzę.", "Obrona")
+    assert split_declared_action("Tylko opis") == ("Tylko opis", "")
+
+
+def test_report_shows_conversation_rolls_party_and_illustration_next_to_its_narration():
+    images = [{"image_file": "turn_001_000.png", "turn": 1, "event_id": 6, "prompt": "a goblin", "seed": 42,
+               "scene": {"importance": 5}}]
+    page = render_session({"scenario": "Las Szeptów", "status": "limit", "players": [{"name": "Arin", "class": "złodziej"}]},
+                          sample_events(), images)
+    assert "Las Szeptów" in page and "Limit tur" in page
+    assert "Deklaracja:</b>Atakuję Goblina 1" in page
+    assert "&lt;cicho&gt;" in page                       # tekst modelu jest escapowany
+    assert "<strong>szepty</strong>" in page
+    assert "roll hit" in page and "roll miss" in page and "8 obrażeń" in page
+    assert "HP 90/100" in page and "Goblin 1 10/18" in page
+    assert page.index("Ostrze trafia.") < page.index("images/turn_001_000.png")
+    assert "Limit tur wyczerpany." in page
+    assert "http-equiv='refresh'" not in page
+
+
+def test_running_session_refreshes_and_unmatched_image_goes_to_its_turn():
+    images = [{"image_file": "a.png", "turn": 1, "event_id": None}]
+    page = render_session({"scenario": "X", "status": "running"}, sample_events(), images)
+    assert "http-equiv='refresh'" in page and "Sesja w toku" in page
+    assert page.index("id='tura-1'") < page.index("images/a.png")
+
+
+def test_recorder_writes_events_meta_report_and_index(tmp_path):
+    rec = SessionRecorder(tmp_path, name="Las Szeptów", meta={"scenario": "Las Szeptów"})
+    assert rec.dir.name.endswith("las_szeptow")
+    log = SessionLog(GameConsole(fancy=False), rec)
+    log.emit("narration", "Witajcie.", speaker="GM", turn=0)
+    narration_id = log.emit("narration", "Goblin wyskakuje.", speaker="GM", turn=1)
+    rec.images_dir.mkdir()
+    (rec.images_dir / "turn_001_000.png").write_bytes(b"png")
+    (rec.images_dir / "index.jsonl").write_text(
+        json.dumps({"image_file": "turn_001_000.png", "turn": 1, "event_id": narration_id}) + "\n", encoding="utf-8")
+
+    report = log.finish("victory")
+
+    lines = rec.events_path.read_text(encoding="utf-8").splitlines()
+    assert [json.loads(line)["text"] for line in lines] == ["Witajcie.", "Goblin wyskakuje."]
+    meta = json.loads(rec.meta_path.read_text(encoding="utf-8"))
+    assert meta["status"] == "victory" and meta["images"] == 1 and meta["turns"] == 1
+    html = report.read_text(encoding="utf-8")
+    assert "src='data:image/png;base64,cG5n'" in html        # obraz osadzony: raport to jeden plik
+    assert "images/turn_001_000.png" not in html
+    index = rec.index_path.read_text(encoding="utf-8")
+    assert f"{rec.dir.name}/session.html" in index and "Zwycięstwo" in index
+
+
+def test_index_lists_newest_session_first():
+    page = render_index([
+        {"folder": "b", "scenario": "Nowa", "started": "2026-12-06T10:00:00"},
+        {"folder": "a", "scenario": "Stara", "started": "2026-12-01T10:00:00"},
+    ])
+    assert page.index("Nowa") < page.index("Stara")
+
+
+def test_plain_console_keeps_transcript_format(capsys):
+    console = GameConsole(fancy=False)
+    for e in sample_events():
+        console.show(e)
+    out = capsys.readouterr().out
+    assert "GM: Ostrze trafia." in out
+    assert "[Mechanika] Arin atakuje" in out
+    assert "[Stan] Arin: HP 100 -> 90" in out
+    assert "--- STARCIE (TRYB TUROWY) ---" in out
+    assert "Koniec gry!" in out
+
+
+def test_rich_console_renders_every_event_type(capsys):
+    console = GameConsole(fancy=True)
+    for e in sample_events():
+        console.show(e)
+    with console.waiting("Mistrz Gry myśli…"):
+        pass
+    out = capsys.readouterr().out
+    assert "Mistrz Gry" in out and "Atakuję Goblina 1" in out and "Goblin 1" in out
+
+
+def test_launcher_opens_newest_report_in_browser(tmp_path, monkeypatch):
+    import sys
+    from src.session import __main__ as launcher
+    for name in ("20261201_100000_a", "20261206_100000_b"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "session.html").write_text("x", encoding="utf-8")
+    opened = []
+    monkeypatch.setattr(launcher.webbrowser, "open", opened.append)
+    monkeypatch.setattr(sys, "argv", ["launcher", "--root", str(tmp_path)])
+    launcher.main()
+    assert opened == [(tmp_path / "20261206_100000_b" / "session.html").resolve().as_uri()]
+
+
+def test_free_talk_shows_speech_deed_and_question_separately(capsys):
+    event = {"id": 1, "type": "dialog", "turn": 0, "speaker": "Arin", "text": "„Idziemy.” (robi: badam ślady)",
+             "speech": "Idziemy.", "deed": "badam ślady", "question": "Czyje to ślady?"}
+    page = render_session({"scenario": "X", "status": "limit"}, [event], [])
+    assert "„Idziemy.”" in page and "Robi:</b>badam ślady" in page and "Pyta MG:</b>Czyje to ślady?" in page
+    GameConsole(fancy=True).show(event)
+    out = capsys.readouterr().out
+    assert "robi: badam ślady" in out and "pyta MG: Czyje to ślady?" in out

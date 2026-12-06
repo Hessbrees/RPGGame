@@ -47,19 +47,55 @@ Odpowiedz WYŁĄCZNIE jednym obiektem JSON z polami:
 
 JSON:"""
 
-END_CONVERSATION_PROMPT = """Jesteś Mistrzem Gry. Poniżej fragment swobodnej rozmowy graczy.
+TABLE_PROMPT = """{system}
 
-{conversation}
+{secret}Scena: {location}. Cel drużyny: {goal}.
+{threat}
+Dotychczasowy przebieg:
+{history}
 
-Czy gracze zdecydowali się już na konkretne działanie, które wymaga rozstrzygnięcia mechaniką (walka, sprawdzenie, ruszenie w drogę)?
-Odpowiedz jednym słowem: TAK albo NIE."""
+W tej rundzie gracze:
+{turns}
+{mechanics}
+Odpowiedz drużynie jako Mistrz Gry w 3-5 zdaniach:
+1. Odpowiedz na pytania graczy tym, co ich postacie widzą, słyszą lub wiedzą (tajne notatki zdradzaj tylko jako tropy).
+2. Opisz skutki ich czynności (wyniki rzutów są wiążące: sukces daje trop, porażka - kłopot albo nic).
+3. Dodaj jeden NOWY konkretny szczegół, który popycha historię naprzód (ślad, dźwięk, postać, zmiana w otoczeniu).
+Zwracaj się do postaci po imieniu. Nie powtarzaj słów graczy. Nie wprowadzaj wrogów do walki - zrobi to system.
+Nie podawaj liczb ani wyników rzutów.{pacing}
+Na końcu dodaj osobną linię: DALEJ: ROZMOWA (drużyna jeszcze bada i się naradza) albo DALEJ: STARCIE (drużyna rusza naprzód lub prowokuje zagrożenie i zaraz dojdzie do walki).
+ODPOWIEDZ PO POLSKU."""
 
-ACTION_WORD_STEMS = (
-    "atak", "walk", "walcz", "idź", "idz", "chodź", "otwór", "otwier", "przeszuk", "użyj", "używ",
-    "ruszam", "ruszamy", "wchodz", "wejd", "zakrad", "skradam",
-)
-MIN_FREE_MESSAGES = 4     # krótsza rozmowa nie jest jeszcze rozmową
-MAX_FREE_MESSAGES = 10    # dłuższą GM zawsze kończy
+NEXT_SCENE = re.compile(r"^[\s*_>#-]*DALEJ[\s*_]*:[\s*_]*(?P<value>\w+).*$", re.IGNORECASE | re.MULTILINE)
+
+
+def mechanics_verdict(mechanics: str) -> str:
+    """Jednozdaniowe podsumowanie wyniku dla GM (małe modele mylą trafienie z pudłem, czytając same rzuty)."""
+    low = mechanics.lower()
+    if " pada" in low:
+        return "AKCJA UDANA - wróg pokonany."
+    if "trafienie" in low:
+        return "AKCJA UDANA - cios trafił i zranił wroga, ale wróg wciąż stoi i walczy."
+    if "pudło" in low:
+        return "AKCJA NIEUDANA - cios chybił, wróg jest nietknięty."
+    if "pełne zdrowie" in low or "nie ma przedmiotu" in low or "odrzuca" in low:
+        return "AKCJA BEZ SKUTKU."
+    if "sukces" in low or "udana" in low:
+        return "AKCJA UDANA."
+    if "porażka" in low or "nieudana" in low:
+        return "AKCJA NIEUDANA."
+    if "używa" in low:
+        return "AKCJA UDANA - przedmiot zadziałał."
+    return ""
+
+
+def split_next_scene(text: str) -> tuple[str, bool]:
+    """Oddziela linię 'DALEJ: ROZMOWA|STARCIE' od narracji. Zwraca (narracja, czy_starcie)."""
+    matches = list(NEXT_SCENE.finditer(text))
+    if not matches:
+        return text.strip(), False
+    wants_combat = matches[-1].group("value").upper().startswith("STARCI")
+    return NEXT_SCENE.sub("", text).strip(), wants_combat
 
 
 class GameMasterAgent:
@@ -141,9 +177,11 @@ class GameMasterAgent:
                 "pozostali gracze to odrębne postacie.\n\n"
             )
         rules_block = f"Zasady gry (z podręcznika): {rules}\n\n" if rules else ""
+        verdict = mechanics_verdict(mechanics)
         mechanics_block = (
             "Wynik rozstrzygnięty przez system (wiążący - opisz go barwnie, ale nie zmieniaj wyniku rzutów, "
-            f"trafień ani obrażeń i nie dodawaj nowych wrogów):\n{mechanics}\n\n"
+            f"trafień ani obrażeń i nie dodawaj nowych wrogów):\n{mechanics}\n"
+            f"{f'W skrócie: {verdict} Twoja narracja musi to oddać.' if verdict else ''}\n\n"
             if mechanics else ""
         )
         prompt = (
@@ -155,6 +193,7 @@ class GameMasterAgent:
             f"Akcja gracza: {action}\n\n"
             f"{mechanics_block}"
             "Zareaguj na tę akcję jako Mistrz Gry. Opisz konsekwencje w 3-5 zdaniach. "
+            "Nie powtarzaj słów gracza - opisz, co dzieje się w świecie. "
             "Nie rzucaj kośćmi i nie podawaj żadnych wyników rzutów ani liczb - robi to system. "
             "Nie opisuj ataków wrogów ani ich skutków, bo wrogowie działają osobno po turach graczy. "
             "Nie wypisuj stanu gry, słowników w nawiasach klamrowych ani liczby punktów zdrowia graczy - stanem zarządza system.\n"
@@ -215,21 +254,46 @@ class GameMasterAgent:
         )
         return self._complete(prompt)
 
-    def should_end_free_conversation(self, message_history: list) -> bool:
+    def respond_to_table(
+        self,
+        turns: str,
+        history: str,
+        location: str = "",
+        goal: str = "",
+        mechanics: str = "",
+        threat: str = "",
+        secret_notes: str = "",
+        final_beat: bool = False,
+    ) -> tuple[str, bool]:
         """
-        Decyduje, czy zakończyć rozmowę swobodną. Heurystyka (słowa o działaniu) tylko zgłasza kandydata,
-        a decyzję potwierdza LLM; zbyt krótkiej rozmowy nie kończymy, a zbyt długą kończymy zawsze.
+        Odpowiedź Mistrza Gry w rozmowie swobodnej: odpowiada na pytania, opisuje skutki czynności
+        i wprowadza nowy szczegół. Zwraca (narracja, czy_GM_proponuje_starcie).
         """
-        if len(message_history) > MAX_FREE_MESSAGES:
-            return True
-        if len(message_history) < MIN_FREE_MESSAGES:
-            return False
+        pacing = ("\nTo ostatnia chwila spokoju: zakończ opis wyraźną zapowiedzią zbliżającego się zagrożenia."
+                  if final_beat else "")
+        prompt = TABLE_PROMPT.format(
+            system=self.system_prompt,
+            secret=self._secret_block(secret_notes),
+            location=location or "nieznane miejsce",
+            goal=goal or "przetrwać",
+            threat=(f"Nadchodzące zagrożenie (możesz je zapowiadać, ale jeszcze nie atakuje): {threat}.\n"
+                    if threat else ""),
+            history=history or "(początek sesji)",
+            turns=turns,
+            mechanics=f"\nWyniki rzutów (wiążące):\n{mechanics}\n" if mechanics else "",
+            pacing=pacing,
+        )
+        return split_next_scene(self._clean(self._complete(prompt)))
 
-        recent = " ".join(msg.get("content", "") for msg in message_history[-3:])
-        words = re.findall(r"\w+", recent.lower())
-        if not any(w.startswith(stem) for w in words for stem in ACTION_WORD_STEMS):
-            return False
-
-        conversation = "\n".join(f"{m.get('speaker', '?')}: {m.get('content', '')}" for m in message_history[-6:])
-        verdict = self._complete(END_CONVERSATION_PROMPT.format(conversation=conversation[-1500:])).strip().upper()
-        return not verdict.startswith("NIE")
+    def narrate_encounter(self, enemies: list[str], game_state: str, secret_notes: str = "") -> str:
+        """Opisuje pojawienie się wrogów, których wprowadził system (tylko ci wrogowie, bez wymyślonych)."""
+        prompt = (
+            f"{self.system_prompt}\n\n"
+            f"{self._secret_block(secret_notes)}"
+            f"Stan gry (prowadzony przez system, jest wiążący): {game_state}\n\n"
+            f"Na scenę wkraczają dokładnie ci wrogowie: {', '.join(enemies)}.\n"
+            "Opisz w 2-3 zdaniach, jak się pojawiają i jak wyglądają. Używaj dokładnie tych nazw. "
+            "Nie dodawaj innych istot, nie opisuj jeszcze ataków ani obrażeń.\n"
+            "OPISZ PO POLSKU."
+        )
+        return self._clean(self._complete(prompt))

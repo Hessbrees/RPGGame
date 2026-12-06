@@ -1,0 +1,188 @@
+{
+  "completed": 1.0,
+  "victory": 1.0,
+  "defeat": 0.0,
+  "outcome": "victory",
+  "turns": 11,
+  "contradiction": 0.0,
+  "intent_failures": 0.0,
+  "arbiter_failures": 0.125,
+  "state_dumps": 0.0,
+  "pvp_attempts": 0.0,
+  "invalid_items": 0.0,
+  "english_gm": 0.0,
+  "english_players": 0.0011554015020219526,
+  "repeated_sentences": 0.02066115702479339,
+  "invented_rolls_gm": 0.0,
+  "invented_rolls_players": 0.0,
+  "gm_latency_s": 9.019008817541282,
+  "game_minutes": 20.83064352166645,
+  "gm_calls": 57,
+  "player_calls": 28,
+  "mechanics": {
+    "rounds": 8,
+    "player_actions": 16,
+    "attacks": 11,
+    "hits": 9,
+    "enemy_attacks": 5,
+    "enemy_hits": 4,
+    "pvp_blocked": 0,
+    "invalid_item_uses": 0,
+    "encounters_started": 3,
+    "encounters_won": 3,
+    "enemies_defeated": 4,
+    "difficulty_history": [
+      1.15,
+      1.3,
+      1.45
+    ]
+  },
+  "actions": [
+    {
+      "turn": 1,
+      "player": "Arin",
+      "action": " Arin: Widzę, że mój sztylet może być przydatny w tej sytuacji. Nie chcę zbiegać z wrogami i wychodzić się z tej kłopotliwej sytuacji z niczym, dlatego postanawiam zacząć walkę. Goblin 1, jest to Twoja chwila.\n\nAKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Arin, tyś zaczął walkę. Twoja sztyletiana nie przyniosła jednak oczekiwanego skutku, bo Goblin 1 zdołał uniknąć ciosu. Teraz stoi przed tobą, z nienawiścią w oczach, gotów do ataku. Zanim on jednak ruszy, chwila ciszy, a w tle słychać szlofu goblinów. Czy tyś chcesz kontynuować walkę, czy raczej wycofać się i szukać innego wyjścia?"
+    },
+    {
+      "turn": 1,
+      "player": "Theron",
+      "action": " Theron: Widzę, że Goblin 1 jest gotów do ataku i nie chcę pozwolić, by ten kusak zagrał na moją postawę. Atakuję Goblina 1.\n\nAKCJA: Atakuję Goblina 1.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron, Twoje sztandarowe ataki nie sztywnieją. Goblin 1 nie miał szansy, jego ciało leży na ziemi, krwawiąc. Czas, byś się ruszył, bo inaczej Twoja postać mogła się stać następnym celem.\n\nGoblin 2, który wcześniej stał obok swojego zmarłego kolegi, teraz rusza w Twoją stronę. Pada mu do oczu, że jego przyjaciel upadł, i teraz on musi zająć jego miejsce. Theron, Twoje życie jest w niebezpieczeństwie. Co robisz teraz?"
+    },
+    {
+      "turn": 2,
+      "player": "Arin",
+      "action": " Arin, słysząc wzruszający kryk Theron'a i widząc ciało Goblina 1, który właśnie padł w walce, zwraca się ku Goblinowi 2, który już rusza w jego stronę, szponami wzniesionymi. Wściekły na innego goblina, który zabił jego sojusznika, Arin wyciąga sztylet z ekwipunku i skierowuje go w stronę przeciwnika.\n\nAKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, twój wściekły atak trafia cel! Goblin 2, zaskoczony i rozdarty, próbuje się bronić, ale Twoja sztylet jest zbyt szybka. Otrzymuje 7 obrażeń i jego HP spada do 11. Teraz on jest zmuszony do ucieczki przed Twoim zemsty. Widocznie, jego przyjaciel, który padł w walce, nie będzie już mógł pomóc mu w walce. Goblin 2 odskakuje, szponami wzniesionymi, i szuka schronienia. Co teraz robisz, Arin?"
+    },
+    {
+      "turn": 2,
+      "player": "Theron",
+      "action": " Theron ogląda goblina, który zbiegł na widok jego sztyletu w ręku, ale zna, że ten nie jest tym, kto może zagrozić jego sojusznikom. Zamiast go pościgać, wyprowadza Arina z miejsca, gdzie się leczy. Znajdują szron i zleca sojusznikowi, aby spokoił się i zaczął go leczyć. Po tym jak Arin jest w dobrej kondycji, Theron mówi do niego:\n\n\"Arin, nasz sojusz ma przetrwać. Gdy nas nie atakują, nie powinniśmy ich czekać na okazję do ataku.\"\n\nAkcja: Rozmawiam z Arinem i skłaniają go do opuszczenia tego miejsca, aby uniknąć dalszych potyczek.",
+      "kind": "check",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theron, Twoje słowa dotykają serca, ale Twoja postawa jest niebezpieczna. Gdy wydawało się, że Arin jest gotowy do dalszej walki, Twoja decyzja o opuszczeniu tego miejsca jest... nieoczekiwana. Theron, Ty wyprowadziłeś swojego sojusznika z niebezpieczeństwa, ale Ty samemu pozostałeś w tym miejscu, gdzie Twoje zdrowie jest w niebezpieczeństwie. Goblin zbiegł, ale nie wiem, czy to oznacza, że nie powróci. Theron, Ty musisz być ostrożny."
+    },
+    {
+      "turn": 3,
+      "player": "Arin",
+      "action": " Arin, wiedząc, że nie może dozwolić sobie na ryzyko ponownego ataku goblina na Theronie, postanawia zastosować swój sztylet.\n\n\"Goblin 2, nie mam intencji spierdzić na tych ulicach. Mój sztylet to twoja śmierć, jeśli nie będziesz ostrzegł. Odwracam się i przygotowuję się do ataku!\" - mówi Arin, a następnie atakuje goblina, wykorzystując swoje umiejętności złodzieja.\n\nAKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, twoja decyzja ataku goblina nie jest niespodziewana, ale nie jest to także ostatnie słowo w tej historii. Twoje umiejętności złodzieja nie pozwalają na błąd, a sztylet dotknął celnie w tę wątłych skóry goblina. Goblin 2 upadł, jego życie jest już nieistniejące. Teraz, gdy jesteś blisko, widzisz, że ma on w ręku kamienny fragment z napisem, który... nie, to nie Twoje sprawa. To tajemnica, którą trzeba trzymać w ukryciu. Zostań w pobliżu goblina, a obserwuj, co on ma w ręku."
+    },
+    {
+      "turn": 3,
+      "player": "Theron",
+      "action": " Zgodnie z honorowym kodeksem moich żołnierskich czasów, przyjmuję wyzwanie goblina, który zbliżył się do naszej grupy. Z mieczem długim w ręku, nierozważnie ruszam się w jego stronę. Mogłem go zabić, ale postanawiam go tylko zmusić do ucieczki.\n\nAKCJA: Atakuję Goblina 2.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Widze, że Theron, szlachetny wojownik, pochylił się nad swoim przeciwnikiem, goblinem 2, i zastosował swoją sztuchę. Goblin, który już znalazł się w szczytnej sytuacji, nie mógł już dłużej stawić oporu. Został trafiony, a jego ciało upadło na ziemię.\n\nTeraz, gdy Theron oczekuje na to, co się stanie z goblinem, widzi, że jego przeciwnik zaczął krwiąć i szukać schronienia. Jednak, boi się, że Theron nie pozwoli mu się uciec i będzie go ścigał, aż osiągnie swoje cele. W końcu, goblin, wycofując się, zaczyna wydawać straszliwe, cokolwiek podobne do krzyku, ale wcale nie jest pewne, czy Theron go słyszy. Goblin 2 jest martwy."
+    },
+    {
+      "turn": 5,
+      "player": "Arin",
+      "action": " AKCJA: Używam mikstury leczenia, by móc zrehabilitować swoje zdrowie po walce i zwiększyć szanse na wygranie w następnej potyczce.\n\nPo zastosowaniu leku, moje zdrowie wzrosło do 98/100. Teraz czekam na odpowiedni moment, aby skorzystać z mojej sztuki i zaskoczyć wrogów.\n\nAle nawet jeżeli nie będzie możliwe, nie zdradzę swoich sojuszników i nie udzielę złych rąk inym bytom. Teraz czekam i spierzawiam się na swoją wytrwałość i umiejętności.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, wydaj się, że wracasz do zdrowia, ale nie zapomnij, że jest to tylko chwila w czasie. Wilk, twój przeciwnik, nie śpi i nie zapomina. Jego szlachetne szczeć cię jeszcze wciąż czeka.\n\nTeraz, gdy wróciliśmy do zdrowia, trzeba zacząć planować następne kroki. Czas na strategiczne myślenie, Arin. Czy zaczniesz szukać nowych możliwości ataku, czy będzie to taka sama strategia, jaką użyłeś wcześniej? Pamiętaj, że Twoi sojusznicy, Theron, są cię blisko, ale Wilk nie jest dla nich zbyt miłym. Bądź więc ostrożny."
+    },
+    {
+      "turn": 5,
+      "player": "Theron",
+      "action": " Theron: Moje serce bije z pasją i zdeterminowaniem. Widzę możliwość do ataku na Wilka i zdobycia przewagi dla naszej drużyny. Jednak jestem świadomy, że muszę być ostrożny i nie chcę podjąć ryzyka, by nie trafić na własne sojuszników.\n\nAKCJA: Używam pochodni, aby zobaczyć całą panoramę i znaleźć najlepszy moment do ataku. Gdy zobaczę przestarcie, atakuję Wilka mieczem długim.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Theronie, Twoja decyzja była mądra i ostrożna. Pożegnając się z ciemnością, Twoja pochodnia oświetliła panoramę, pozwoliwszy Ci na obserwację sytuacji. Widzisz Wilka, który wciąż stoi tam, nie podejmując żadnych ruchów. Jednak, Twoja ostrożność jest słuszna, ponieważ nie wiesz, czy Wilk nie ma swoich sojuszników w pobliżu.\n\nTwoja atakująca postawa nie przyniosła jednak znaczących efektów, Theronie. Miecz długi Twojego znakomitego wojownika nie zadał ani jednego uderzenia, które mogłoby zranić Wilka. Wilk, chociaż wyglądał na bezsilnego, wciąż pozostał niezraniony. Jednak, Twoja decyzja była słuszna, ponieważ Wilk nie podejmował żadnych ruchów, by atakować.\n\nTeraz, Theronie, jesteś w stanie wykonać następny ruch. Co robisz teraz?"
+    },
+    {
+      "turn": 6,
+      "player": "Arin",
+      "action": " Zastanawiając się nad najlepszym rozwiązaniem, rozumiem, że najlepiej użyję sztyletu, aby odparować atak Wilka. Sztylet jest mniejszy od miecza długiego Theronie, ale może się okazać skutecznym narzędziem w tej sytuacji.\n\nOto moja akcja: Używam sztyletu, aby zabezpieczyć się przed atakiem Wilka.\n\nAKCJA: Używam sztyletu przeciw Wilkowi.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 0,
+      "narration": "Arin, Twoja próba zabezpieczenia się przed atakiem Wilka za pomocą sztyletu nie powiodła się. Twoja broń nie odniosła skutku, a Wilk kontynuuje atak. Wygląda na to, że Twoja sztuka jest coraz słabsza, a Wilk coraz bardziej agresywny. Twoja pozycja jest coraz bardziej niebezpieczna."
+    },
+    {
+      "turn": 6,
+      "player": "Theron",
+      "action": " Theron, wiedząc, że sytuacja staje się coraz niższa, postanawia zaatakować Wilka swoim mieczem długim, aby odparować atak zagrażający Arinowi.\n\nAKCJA: Atakuję Wilka.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theronie, twoja decyzja o ataku Wilka okazała się trafiona. Wilk pada, jego ciało przemienia się w martwe, a jego szkielet przestaje się ruszać. Jednak Twoja postać nie powinna się tak bardzo cieszyć, bo Wilk nie jest jedynym wrogiem, który cię atakuje. Głosami w korzeniach najstarszego drzewa wciąż szepcze, a goblini ruszają, aby zająć to miejsce.\n\nTeraz Twoje decyzje będą miały skutki. Co dalej?"
+    },
+    {
+      "turn": 8,
+      "player": "Arin",
+      "action": " Ja, Arin, przemierzając się po podłogach Whispering Woods, odczuwam chłód i uścisk snyci w mojej dłoni. Zauważam jednak, że w pobliżu moim ukrytym schronieniu pojawia się nowe zagrożenie. Widmo, z jego 44 punktami życia, jest niedaleko. Aby je odstraszyć, używam mojej pochodni jako najlepszego środka do wywołania zaskoczenia.\n\nAKCJA: Używam pochodni do odstraszenia Widma.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Arin, twoja pochodnia świecić będzie, a Widmo jest coraz bardziej niepewne. Widmo, z jego 44 punktami życia, zaczyna się niepokoić, ale nie wie, co to za zagrożenie. Widmo podejmuje decyzję, i po kilku sekundach, Widmo rusza w kierunku Twojego ukrytego schronienia. Widmo nie jest gotowe do walki, ale nie zrezygnuje z ataku.\n\nWynik Twojej akcji: Widmo jest coraz bardziej podekscytowane i podejmuje próbę ataku."
+    },
+    {
+      "turn": 8,
+      "player": "Theron",
+      "action": " AKCJA: Zwracam uwagę na Widmo, a następnie używam pochodni, aby ją wypalić w stronę tajemniczego stwora. Głos mojej pochodni zaskakuje Widmo, a sam odrzucam się w stronę jego ukrytego schronienia, by go zaatakować mieczem.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Widmo, zaskoczony bliskim atakiem, wygląda, jakby jego ukryte schronienie zostało unicestwowane. Teron, zaniepokojony Widmem, który teraz stoi przed nim, podchodzi do niego z mieczem długości w ręku. Widmo, z szorstką głosem, wył, zaniepokojone, że jego schronienie zostało zniszczone.\n\nWynikiem tego ataku jest to, że Widmo zostało poważnie ranna, a Teron, który stoi przed nim, gotowy do następnej sztuki. Teron, nie zatrzymując się, kontynuuje atak."
+    },
+    {
+      "turn": 9,
+      "player": "Arin",
+      "action": " Arin, skryty złodziej, zauważa, jak Widmo rozpoczyna agresywny atak, korzystając z jego słabości i wypuszcza z siebie wielki krzyk, który rozprasza wszystkie inne stwory w lesie. Potem szybko wyciąga ze swojego ekwipunku sztylet i kieruje go w kierunku Widma, celując w jego płytką skórę.\n\nAKCJA: Atakuję Widma.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, przestraszony Widmo, który rozpoczął agresywny atak, wydostał wielki krzyk, rozpraszały wszystkie inne stwory w lesie. Teraz sztylet w jego ręce, wycelowuje w Widma, celując w jego płytką skórę. Sztylet przyciągnął się w Widma, wypowiadając 5 obrażeń. Widmo ciężko potrącone, próbuje przetrwać.\n\nTeraz Widmo jest coraz słabsze, ale jego energia nie wygasła jeszcze. Widmo, z wstychem, traci swój szacunek dla siebie samego i ucieka, znikając w mrokach leska."
+    },
+    {
+      "turn": 9,
+      "player": "Theron",
+      "action": " Widmo, opętujące nasze przykrywiska, jest słabsze, ale nie złożyło jeszcze broń. Zrozumiałe jest, że musimy dalej walczyć, aby zakończyć zagrożenie. Jednak nie mogę pominąć faktu, że moje HP są już niewielkie, a ekwipunek mógłby zostać skonfigurowany bardziej skutecznie do walki z tego typu przeciwnikami.\n\nWobec tego decyduję się na użycie mikstury leczenia, aby naprawić swoje rany i wzmocnić swoją obronę.\n\nAKCJA: Używam mikstury leczenia.\n\nPo przyjęciu leku, zauważam, że moje HP teraz wskazują 100/100, co daje mi większe bezpieczeństwo podczas walki. Przytulam się do miecza, gotów do zadania Widmowi ostatecznego ciosu, który go pozbawi życia i umożliwi naszemu sojusznikowi, Arinowi, pokonaniu ducha.\n\nOczekuję, że duch zostanie zneutralizowany, ponieważ niewiele więcej z tego, co jest naszym przeciwnikiem, pozostaje. Po zakończeniu tego niebezpieczeństwa, mogę zadać inne rozważania dotyczące sposobu, w jaki chcemy dalej postępować w Whispering Woods.",
+      "kind": "use_item",
+      "attacks": 0,
+      "hits": 0,
+      "narration": "Widmo, duch zaginionego strażnika, jest coraz słabsze, lecz nie złożyło jeszcze broń. Theron, jako wojownik, decyduje się na użycie mikstury leczenia, aby naprawić swoje rany i wzmocnić swoją obronę. Po przyjęciu leku, Theronowi udaje się wzmocnić swoje HP do 100/100, co daje mu większe bezpieczeństwo podczas walki.\n\nTeraz Theron jest gotów do zadania Widmowi ostatecznego ciosu, który go pozbawi życia. Widmo jest w stanie słabości, ale nie złożyło jeszcze broń. Czy Theron będzie mógł pokonać Widmo, czy nie, tylko czas pokaże."
+    },
+    {
+      "turn": 10,
+      "player": "Arin",
+      "action": " Arin zrywa się z ukrycia i wyskakuje z zasadzki na Widmo, zasadzając krótkim sztyletem w jego grzbiet.\n\nAKCJA: Atakuję Widmo.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Arin, Twoja sztyletowa atakę trafiła w grzbiet Widma, wyrządzając mu 8 obrażeń. Widmo, choć poszkodowane, nie upadło jeszcze, a jego Widmo widać w twoich oczach. Widać, że jest gotowe do dalszej walki.\n\nWidmo zaczyna się poruszać w stronę Ciebie, jego ciało widać, że jest bardziej nieprzewidywalne niż kiedyś. Arin, Twoja postać musi teraz koniecznie zdecydować, co będzie dalej. Czy będzie próbował zabić Widmo, czy zacznie uciekać przed jego zemstą? To Twoja decyzja, Arin."
+    },
+    {
+      "turn": 10,
+      "player": "Theron",
+      "action": " Theron wznosi miecz w górę i zdecydowanie składa się na walkę z Widmem. Przyjmując pozycję obronną, czeka na moment, by właśnie ten moment uderzyć. Miecz zostaje wciśnięty w serce Widma, powodując mu duże obrażenia. Tym razem Theron nie pozwoli, by towarzyszowi jego ciosy przeszły bez efektu.\n\nAKCJA: Atakuję Widmo.",
+      "kind": "attack",
+      "attacks": 1,
+      "hits": 1,
+      "narration": "Theron, Twoja postać zabiła Widmo, duch zaginionego strażnika. Teraz, Widmo, które już dawno nie żyło, powoli zaczyna się rozkładanie, co sprawia, że powstaje niebezpieczna aura. Gwiezdne światło, które Widmo emitowało, znika, a jego energia wydostaje się na zewnątrz. Theron, Twoja postać powinna być bardzo ostrożna, bo ta energia może zainfekować innych, a nawet zabić je. Teraz, Theron, Twoja postać musi wziąć pod uwagę, że Widmo było tylko jednym z wielu wrogów, które zagrażają Twojej postaci. Powinieneś się dowiedzieć, kim są inni wrogowie, i jak mogą one zagrażać Twojej postaci."
+    }
+  ],
+  "condition": "llama3/mistral",
+  "seed": 102
+}

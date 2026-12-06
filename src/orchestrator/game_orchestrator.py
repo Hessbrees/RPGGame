@@ -12,14 +12,16 @@ from src.game_state.combat import (
     Resolution,
     difficulty_delta,
     extract_declared_action,
+    free_deed_intent,
     resolve_enemy_turn,
     resolve_player_action,
 )
 from src.game_state.game_state import GameState, GameVibe, ConversationMode, PlayerState
-from src.game_state.mechanics import create_enemies
+from src.game_state.mechanics import ENEMY_TEMPLATES, create_enemies
 from src.game_state.scenario import VIBE_SETTINGS, Scenario, load_scenario, load_vibe_profile
 from src.game_state.state_updater import apply_state_update
 from src.image_gen import ImageGenConfig, IllustrationPipeline
+from src.session import SessionLog
 from .metrics import SessionMetrics
 
 # Po tylu rundach turowych bez wrogów GM wraca do rozmowy swobodnej (inaczej tryb turowy trwałby do końca sesji).
@@ -30,6 +32,12 @@ MAX_ENCOUNTER_ROUNDS = 8
 JOURNAL_COMPRESS_THRESHOLD = 40
 # Tyle znaków historii (całych wiadomości) widzi gracz AI.
 PLAYER_CONTEXT_CHARS = 1200
+# Tyle znaków historii widzi Mistrz Gry odpowiadający w rozmowie swobodnej.
+GM_CONTEXT_CHARS = 1500
+# Rozmowa swobodna: GM odpowiada drużynie co najmniej tyle razy, zanim zgodzi się na starcie,
+# a po tylu odpowiedziach zagrożenie nadchodzi samo (tempo jak przy stole).
+MIN_FREE_BEATS = 2
+MAX_FREE_BEATS = 3
 
 # Persony graczy wraz ze statystykami walki (skala HP 100) i wyposażeniem startowym.
 PLAYER_PRESETS = [
@@ -68,8 +76,11 @@ class GameOrchestrator:
 
     def __init__(self, llm, embed_model, vibe: str = "zrównoważona", scenario: "str | Scenario | None" = None,
                  num_players: int = 2, image_config: ImageGenConfig | None = None, gm_llm=None,
-                 player_llms: list | None = None, new_session: bool = True, seed: int | None = None):
+                 player_llms: list | None = None, new_session: bool = True, seed: int | None = None,
+                 log: SessionLog | None = None):
         self.llm = llm
+        # Wszystko, co widać w terminalu i w raporcie sesji, przechodzi przez SessionLog.
+        self.log = log or SessionLog()
         if new_session:
             ChronicleRAG.start_session()
         self.lore_rag = LoreRAG(llm=llm, embed_model=embed_model)
@@ -97,6 +108,13 @@ class GameOrchestrator:
         # MODUŁ 1: Gracze AI
         self.players: list[PlayerAgent] = []
         self._initialize_players(llm, num_players, player_llms)
+        self.log.update_meta(
+            scenario=self.scenario.name,
+            vibe=self.vibe.value,
+            seed=seed,
+            players=[{"name": p.name, **{k: v for k, v in p.persona.items() if k in ("class", "traits")}}
+                     for p in self.game_state.players],
+        )
 
         # MODUŁ 2: Wspólna szyna komunikacyjna (Message Bus)
         self.message_history: list[dict] = []
@@ -107,6 +125,7 @@ class GameOrchestrator:
         # Przełączanie trybów: licznik rund turowych i początek bieżącej rozmowy swobodnej w historii
         self._turn_rounds = 0
         self._free_conv_start = 0
+        self._free_beats = 0   # odpowiedzi GM w bieżącej rozmowie swobodnej
         self.last_state_changes: dict[str, list[str]] = {}
         self.last_resolution: Resolution | None = None
         self.action_log: list[dict] = []   # akcje graczy z wynikiem mechaniki i narracją GM (do metryk)
@@ -122,10 +141,13 @@ class GameOrchestrator:
 
     def _initialize_players(self, llm, num_players: int, player_llms: list | None = None):
         """Tworzy graczy AI z predefiniowanymi personami (opcjonalnie z osobnym modelem dla każdego)."""
-        for i, preset in enumerate(PLAYER_PRESETS[:max(0, num_players)]):
+        presets = PLAYER_PRESETS[:max(0, num_players)]
+        names = [p["persona"]["name"] for p in presets]
+        for i, preset in enumerate(presets):
             persona = preset["persona"]
             agent_llm = player_llms[i] if player_llms and i < len(player_llms) and player_llms[i] else llm
-            self.players.append(PlayerAgent(agent_llm, persona))
+            companions = [n for n in names if n != persona["name"]]
+            self.players.append(PlayerAgent(agent_llm, persona, companions=companions))
             self.game_state.players.append(PlayerState(
                 name=persona["name"],
                 persona=persona,
@@ -201,8 +223,10 @@ class GameOrchestrator:
             if update is None:
                 continue
             if hp_from_code:
+                # W starciu HP i zużycie przedmiotów liczy kod; arbiter dodaje najwyżej łupy.
                 update.hp_change = 0
                 update.incapacitated = False
+                update.items_lost = []
             changes = apply_state_update(state, update)
             if changes:
                 self.last_state_changes[state.name] = changes
@@ -264,15 +288,15 @@ class GameOrchestrator:
         self._encounter_rounds = 0
         self.metrics.encounters_started += 1
         text = "Na scenę wkraczają wrogowie: " + ", ".join(f"{e.name} (HP {e.hp})" for e in enemies) + "."
-        print(f"[System] {text}\n")
-        self.broadcast_message({
-            "turn": self.game_state.current_turn,
-            "speaker": "System",
-            "type": "system",
-            "content": text,
-            "visible_to": ["all"],
-        })
+        self._say("system", "System", text)
         self.chronicle_rag.add_entry(f"[Tura {self.game_state.current_turn}] {text}")
+        # GM opisuje dokładnie tych wrogów, których wprowadził system (bez zmyślonych potworów).
+        with self.log.waiting("Mistrz Gry opisuje zagrożenie…"):
+            arrival = self.game_master.narrate_encounter(
+                [e.name for e in enemies], self.game_state.describe_state(), self._secret_notes()
+            )
+        self._say("narration", "GM", arrival)
+        self.chronicle_rag.add_entry(f"[GM]: {arrival}")
 
     def _enemy_phase(self) -> None:
         """Wrogowie atakują graczy (rzuty w kodzie); GM opisuje przebieg kontrataku."""
@@ -282,18 +306,12 @@ class GameOrchestrator:
         if not resolution.lines:
             return
         mechanics = "\n".join(resolution.lines)
-        print(f"[Mechanika]\n{mechanics}\n")
-        narration = self.game_master.narrate_enemy_phase(mechanics, self.game_state.describe_state())
-        print(f"GM: {narration}\n")
+        self.log.emit("mechanics", speaker="Wrogowie", turn=self.game_state.current_turn, lines=resolution.lines)
+        with self.log.waiting("Mistrz Gry opisuje kontratak…"):
+            narration = self.game_master.narrate_enemy_phase(mechanics, self.game_state.describe_state())
         self.chronicle_rag.add_entry(f"[Tura {self.game_state.current_turn}] Mechanika wrogów: {mechanics}")
         self.chronicle_rag.add_entry(f"[GM]: {narration}")
-        self.broadcast_message({
-            "turn": self.game_state.current_turn,
-            "speaker": "GM",
-            "type": "narration",
-            "content": narration,
-            "visible_to": ["all"],
-        })
+        self._say("narration", "GM", narration)
 
     def _end_encounter(self, won: bool) -> None:
         """Kończy starcie: dostosowuje trudność i wraca do rozmowy swobodnej."""
@@ -304,10 +322,12 @@ class GameOrchestrator:
         self.game_state.adjust_difficulty(difficulty_delta(self.game_state))
         self.metrics.difficulty_history.append(self.game_state.difficulty)
         outcome = "wrogowie pokonani" if won else "wrogowie się wycofują"
-        print(f"\n[GM kończy starcie: {outcome}; trudność {old} -> {self.game_state.difficulty}]\n")
+        self.log.emit("system", f"Koniec starcia: {outcome} (trudność {old} -> {self.game_state.difficulty})",
+                      turn=self.game_state.current_turn, won=won)
         self.game_state.active_npcs = []
         self.game_state.conversation_mode = ConversationMode.FREE
         self._free_conv_start = len(self.message_history)
+        self._free_beats = 0
         self._turn_rounds = 0
         self._encounter_rounds = 0
 
@@ -366,6 +386,18 @@ class GameOrchestrator:
         """Dodaje wiadomość do wspólnej szyny komunikacyjnej i (opcjonalnie) zleca ilustrację sceny."""
         self.message_history.append(message)
         self._maybe_illustrate(message)
+
+    def _say(self, kind: str, speaker: str, content: str) -> None:
+        """Pokazuje wypowiedź (terminal, raport sesji) i wysyła ją na wspólną szynę komunikacyjną."""
+        event_id = self.log.emit(kind, content, speaker=speaker, turn=self.game_state.current_turn)
+        self.broadcast_message({
+            "turn": self.game_state.current_turn,
+            "speaker": speaker,
+            "type": kind,
+            "content": content,
+            "visible_to": ["all"],
+            "event_id": event_id,
+        })
 
     def _safe_lore_query(self, text: str) -> str:
         try:
@@ -429,53 +461,89 @@ class GameOrchestrator:
 
     def start_adventure(self) -> str:
         """GM rozpoczyna przygodę zgodnie z wybranym scenariuszem."""
-        intro_context = self.lore_rag.query(self.scenario.location or self.scenario.name)
-        intro = self.game_master.narrate(
-            situation=self.scenario.intro or f"Początek przygody: {self.scenario.name}",
-            context=intro_context,
-            secret_notes=self._secret_notes(),
-        )
-        self.broadcast_message({
-            "turn": 0,
-            "speaker": "GM",
-            "type": "narration",
-            "content": intro,
-            "visible_to": ["all"]
-        })
+        self.log.emit("header", turn=0, scenario=self.scenario.name, vibe=self.vibe.value,
+                      players=[{"name": p.name, "class": p.persona.get("class", "")} for p in self.game_state.players],
+                      **self._report_link())
+        with self.log.waiting("Mistrz Gry przygotowuje scenę…"):
+            intro_context = self.lore_rag.query(self.scenario.location or self.scenario.name)
+            intro = self.game_master.narrate(
+                situation=self.scenario.intro or f"Początek przygody: {self.scenario.name}",
+                context=intro_context,
+                secret_notes=self._secret_notes(),
+            )
+        self._say("narration", "GM", intro)
         return intro
 
-    def run_free_conversation(self, max_exchanges: int = 3):
-        """Rozmowa swobodna - gracze AI rozmawiają między sobą."""
-        for i in range(max_exchanges):
-            # Każdy gracz po kolei (ale bez sztywnej tury bojowej)
+    def _report_link(self) -> dict:
+        if not self.log.recorder:
+            return {}
+        path = self.log.recorder.report_path.resolve()
+        return {"report": str(path), "report_uri": path.as_uri()}
+
+    def run_free_conversation(self, max_exchanges: int = 2):
+        """
+        Rozmowa swobodna jak przy prawdziwym stole: każdy gracz mówi do drużyny, może coś zrobić
+        (czynności niepewne rozstrzyga test k20) i zapytać Mistrza Gry, a po każdej rundzie GM odpowiada,
+        wnosi nowy szczegół i decyduje, czy drużyna wchodzi w starcie.
+        """
+        for _ in range(max_exchanges):
+            turn = self.game_state.current_turn
+            history = self._gm_history()   # przed wypowiedziami tej rundy - te GM dostaje osobno
+            table: list[str] = []
+            mechanics: list[str] = []
             for player_agent in self.players:
                 player_name = player_agent.persona["name"]
-
-                # Gracz widzi co mówili inni (całe wiadomości + streszczenie kroniki)
+                player_state = next((p for p in self.game_state.players if p.name == player_name), None)
+                if player_state is not None and not player_state.active:
+                    continue
                 situation = self._situation_for(player_name, "Rozpoczynacie przygodę...")
+                with self.log.waiting(f"{player_name} się zastanawia…"):
+                    free_turn = player_agent.take_free_turn(situation)
 
-                # Gracz AI decyduje co powiedzieć/zrobić
-                action = player_agent.decide_action(situation=situation, available_actions=None)
+                message = free_turn.as_message()
+                event_id = self.log.emit("dialog", message, speaker=player_name, turn=turn,
+                                         speech=free_turn.speech, deed=free_turn.deed, question=free_turn.question)
+                self.broadcast_message({"turn": turn, "speaker": player_name, "type": "dialog", "content": message,
+                                        "visible_to": ["all"], "event_id": event_id})
+                self.chronicle_rag.add_entry(f"[Tura {turn}] {player_name}: {message}")
+                table.append(f"- {player_name}: {message}")
 
-                print(f"{player_name}: {action}\n")
+                intent = free_deed_intent(free_turn.deed)
+                if intent is not None and player_state is not None:
+                    resolution = resolve_player_action(player_state, intent, self.game_state, self.rng,
+                                                       action_text=free_turn.deed)
+                    self._record_resolution(resolution)
+                    # Test dotyczy czynności, więc w zapisie pokazujemy, co postać próbowała zrobić.
+                    label = f"test ({self._short(free_turn.deed)})"
+                    lines = [line.replace("sprawdzenie", label, 1) for line in resolution.lines]
+                    self.log.emit("mechanics", speaker=player_name, turn=turn, lines=lines)
+                    self.chronicle_rag.add_entry(f"[Tura {turn}] Mechanika: {' '.join(lines)}")
+                    mechanics.extend(lines)
 
-                # Broadcast do wszystkich
-                self.broadcast_message({
-                    "turn": self.game_state.current_turn,
-                    "speaker": player_name,
-                    "type": "dialog",
-                    "content": action,
-                    "visible_to": ["all"]
-                })
-
-                # Zapisz w kronice
-                self.chronicle_rag.add_entry(
-                    f"[Tura {self.game_state.current_turn}] {player_name}: {action}"
+            if not table:
+                break
+            self._free_beats += 1
+            final_beat = self._free_beats >= MAX_FREE_BEATS and bool(self._pending_encounters)
+            with self.log.waiting("Mistrz Gry odpowiada…"):
+                reply, wants_combat = self.game_master.respond_to_table(
+                    turns="\n".join(table),
+                    history=history,
+                    location=self.scenario.location or self.scenario.name,
+                    goal=self.scenario.goal,
+                    mechanics="\n".join(mechanics),
+                    threat=self._next_threat(),
+                    secret_notes=self._secret_notes(),
+                    final_beat=final_beat,
                 )
+            self._say("narration", "GM", reply)
+            self.chronicle_rag.add_entry(f"[GM]: {reply}")
 
-            # GM sprawdza czy zakończyć rozmowę (oceniamy tylko wiadomości z bieżącej rozmowy swobodnej)
-            if self.game_master.should_end_free_conversation(self.message_history[self._free_conv_start:]):
-                print("\n[GM kończy rozmowę swobodną]\n")
+            # Starcie zaczyna się, gdy GM uzna, że drużyna weszła w zagrożenie (nie od razu po pierwszych słowach),
+            # albo po kilku rundach rozmowy - tempo sesji pilnuje Mistrz Gry, a nie przypadkowe słowa graczy.
+            ready = wants_combat and self._free_beats >= MIN_FREE_BEATS
+            if self._pending_encounters and (ready or final_beat):
+                reason = "drużyna wchodzi w zagrożenie" if ready else "zagrożenie nadchodzi"
+                self.log.emit("system", f"Mistrz Gry kończy rozmowę swobodną – {reason}", turn=turn)
                 self.game_state.conversation_mode = ConversationMode.TURN_BASED
                 self._turn_rounds = 0
                 self._start_encounter()
@@ -484,11 +552,32 @@ class GameOrchestrator:
         self.game_state.next_turn()
         self._maybe_compress_journal()
 
+    @staticmethod
+    def _short(text: str, limit: int = 40) -> str:
+        """Skraca opis czynności do pełnych słów (etykieta testu w zapisie mechaniki)."""
+        text = text.strip().rstrip(".")
+        if len(text) <= limit:
+            return text
+        return text[:limit].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+    def _gm_history(self) -> str:
+        """Przebieg sesji dla GM: streszczenie kroniki i ostatnie wiadomości (bez bieżącej rundy graczy)."""
+        recent = self.get_visible_history("GM", max_chars=GM_CONTEXT_CHARS)
+        summary = self.chronicle_rag.latest_summary()
+        return f"Streszczenie: {summary}\n{recent}" if summary else recent
+
+    def _next_threat(self) -> str:
+        """Opis najbliższego starcia ze scenariusza (GM może je zapowiadać, zanim system wprowadzi wrogów)."""
+        if not self._pending_encounters:
+            return ""
+        key, _ = self._pending_encounters[0]
+        return ENEMY_TEMPLATES.get(key, (key,))[0]
+
     def _player_status(self, player_state: PlayerState) -> str:
         status = f"Twój stan: HP {player_state.hp}/100, ekwipunek: {', '.join(player_state.inventory) or 'pusty'}."
         allies = [p.name for p in self.game_state.players if p is not player_state]
         if allies:
-            status += f" Twoi sojusznicy (nie wolno ich atakować): {', '.join(allies)}."
+            status += f" Walczysz ramię w ramię z: {', '.join(allies)}."
         enemies = self.game_state.alive_enemies()
         if enemies:
             status += " Wrogowie: " + ", ".join(f"{e.name} (HP {e.hp}/{e.max_hp})" for e in enemies) + "."
@@ -504,7 +593,7 @@ class GameOrchestrator:
         self.metrics.rounds += 1
         for player_state in self.game_state.players:
             if not player_state.active:
-                print(f"[{player_state.name} jest nieprzytomny]\n")
+                self.log.emit("system", f"{player_state.name} jest nieprzytomny", turn=self.game_state.current_turn)
                 continue
             if self._encounter_started() and not self.game_state.alive_enemies():
                 break  # wrogowie już pokonani - pozostali gracze nie muszą atakować pustego pola
@@ -520,38 +609,39 @@ class GameOrchestrator:
 
             # Gracz AI podejmuje decyzję (zna swój stan i wrogów; status na końcu, żeby nie został ucięty)
             situation = self._situation_for(player_state.name, "Jesteś w walce...")
-            action = player_agent.decide_action(
-                situation=f"{situation}\n\n{self._player_status(player_state)}",
-                available_actions=["Atak (wskaż wroga po imieniu)", "Obrona", "Użyj przedmiotu z ekwipunku", "Uciekaj"]
-            )
+            with self.log.waiting(f"{player_state.name} wybiera akcję…"):
+                action = player_agent.decide_action(
+                    situation=f"{situation}\n\n{self._player_status(player_state)}",
+                    available_actions=["Atak (wskaż wroga po imieniu)", "Obrona", "Użyj przedmiotu z ekwipunku (miksturę możesz podać rannemu towarzyszowi)", "Uciekaj"]
+                )
+            turn = self.game_state.current_turn
 
-            print(f"\n{player_state.name}: {action}")
+            # Akcja gracza trafia na szynę dopiero po rozstrzygnięciu (GM widzi ją w prompcie osobno),
+            # ale w terminalu i raporcie pokazujemy ją od razu.
+            action_id = self.log.emit("action", action, speaker=player_state.name, turn=turn)
 
             # GM przetwarza akcję (mechanika w kodzie, potem narracja)
-            result = self.process_player_action(action, player_state.name)
+            with self.log.waiting("Mistrz Gry rozstrzyga…"):
+                result = self.process_player_action(action, player_state.name)
             if self.last_resolution and self.last_resolution.lines:
-                print("[Mechanika] " + "\n[Mechanika] ".join(self.last_resolution.lines))
-            print(f"GM: {result}\n")
+                self.log.emit("mechanics", speaker=player_state.name, turn=turn, lines=self.last_resolution.lines)
+            narration_id = self.log.emit("narration", result, speaker="GM", turn=turn)
             for name, changes in self.last_state_changes.items():
-                print(f"[Stan] {name}: {', '.join(changes)}")
-            if self.last_state_changes:
-                print()
+                self.log.emit("state_change", speaker=name, turn=turn, changes=changes)
 
             # Broadcast: najpierw akcja gracza, potem narracja GM (to ona jest ilustrowana)
-            self.broadcast_message({
-                "turn": self.game_state.current_turn,
-                "speaker": player_state.name,
-                "type": "action",
-                "content": action,
-                "visible_to": ["all"]
-            })
-            self.broadcast_message({
-                "turn": self.game_state.current_turn,
-                "speaker": "GM",
-                "type": "narration",
-                "content": result,
-                "visible_to": ["all"]
-            })
+            for kind, speaker, content, event_id in (
+                ("action", player_state.name, action, action_id),
+                ("narration", "GM", result, narration_id),
+            ):
+                self.broadcast_message({
+                    "turn": turn,
+                    "speaker": speaker,
+                    "type": kind,
+                    "content": content,
+                    "visible_to": ["all"],
+                    "event_id": event_id,
+                })
 
         if self.game_state.alive_enemies():
             self._enemy_phase()
@@ -576,39 +666,42 @@ class GameOrchestrator:
             elif self._encounter_rounds >= MAX_ENCOUNTER_ROUNDS:
                 self._end_encounter(won=False)
         elif self._turn_rounds >= TURN_ROUNDS_BEFORE_FREE:
-            print("\n[GM kończy scenę - wrócicie do swobodnej rozmowy]\n")
+            self.log.emit("system", "Mistrz Gry kończy scenę – wracacie do swobodnej rozmowy",
+                          turn=self.game_state.current_turn)
             self.game_state.conversation_mode = ConversationMode.FREE
             self._free_conv_start = len(self.message_history)
+            self._free_beats = 0
             self._turn_rounds = 0
 
-    def display_game_state(self):
-        """Wyświetla aktualny stan gry."""
-        print("\n--- STAN GRY ---")
-        for player in self.game_state.players:
-            status = "✅" if player.active else "❌"
-            print(f"{status} {player.name}: HP {player.hp}/100, Ekwipunek: {len(player.inventory)} przedmiotów")
-        for enemy in self.game_state.alive_enemies():
-            print(f"👹 {enemy.name}: HP {enemy.hp}/{enemy.max_hp}")
-        print(f"Tura: {self.game_state.current_turn}")
-        print(f"Trudność: {self.game_state.difficulty}")
-        print(f"Tryb: {self.game_state.conversation_mode}")
-        print("-----------------\n")
+    def display_game_state(self, final: bool = False):
+        """Wyświetla aktualny stan gry (terminal i raport sesji)."""
+        gs = self.game_state
+        self.log.emit(
+            "status",
+            turn=gs.current_turn,
+            players=[{"name": p.name, "hp": p.hp, "max_hp": 100, "active": p.active, "inventory": list(p.inventory)}
+                     for p in gs.players],
+            enemies=[{"name": e.name, "hp": e.hp, "max_hp": e.max_hp} for e in gs.alive_enemies()],
+            difficulty=gs.difficulty,
+            mode=gs.conversation_mode.value,
+            final=final,
+        )
 
     def run_session(self, max_turns: int = 10, free_exchanges: int = 2) -> str:
         """Prowadzi grę do końca (porażka, zwycięstwo albo limit tur). Zwraca wynik: victory | defeat | limit."""
         for _ in range(max_turns):
-            self.display_game_state()
             if self.is_finished():
                 break
-
-            if self.game_state.conversation_mode == ConversationMode.FREE:
-                print("\n--- ROZMOWA SWOBODNA ---\n")
+            free = self.game_state.conversation_mode == ConversationMode.FREE
+            self.log.emit("phase", turn=self.game_state.current_turn, phase="free" if free else "combat")
+            self.display_game_state()
+            if free:
                 self.run_free_conversation(max_exchanges=free_exchanges)
             else:
-                print("\n--- TRYB TUROWY ---\n")
                 self.run_turn_based_round()
-
-            print("\n" + "-" * 60 + "\n")
+            self.log.checkpoint()
+        self.display_game_state(final=True)
+        self.log.checkpoint()
         return self.outcome()
 
     def is_game_over(self) -> bool:

@@ -19,6 +19,7 @@ class ImageRecord:
     loras: list[str] = field(default_factory=list)
     scene: dict = field(default_factory=dict)
     image_file: str = ""
+    event_id: int | None = None   # zdarzenie sesji (narracja GM), które ilustruje obraz - do raportu sesji
     created: str = field(default_factory=lambda: datetime.now().isoformat(timespec="seconds"))
 
 
