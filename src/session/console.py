@@ -15,7 +15,9 @@ except ImportError:  # rich jest opcjonalny - bez niego zostaje zwykły tekst
 GM_STYLE = "gold3"
 SYSTEM_STYLE = "magenta"
 PLAYER_STYLES = ["green3", "deep_sky_blue1", "orchid", "dark_orange"]
-DECLARED_ACTION = re.compile(r"^[\s*_]*AKCJA[\s*_]*:[\s*_]*(.+?)[\s*_]*$", re.IGNORECASE | re.MULTILINE)
+DECLARED_ACTION = re.compile(
+    r"(?:^|(?<=[\s.!?\"'„”]))[*_]*AKCJA[\s*_]*:[\s*_]*(.+?)[\s*_]*$", re.IGNORECASE | re.MULTILINE
+)
 PHASE_TITLES = {"free": "Rozmowa swobodna", "combat": "Starcie (tryb turowy)"}
 
 

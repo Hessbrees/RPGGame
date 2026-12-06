@@ -24,7 +24,7 @@ PYTAM MG: <jedno krótkie pytanie do Mistrza Gry o świat, albo ->"""
 
 # Etykieta może stać na początku linii albo w jej środku (model czasem dopisuje "ROBIĘ:" po wypowiedzi).
 FIELD_LABEL = re.compile(
-    r"(?:^|(?<=[\s\"'„”*_.!?]))[*_]*(?P<label>MÓWI[ĘEĚ]|MOWI[ĘEĚ]|ROBI[ĘEĚ]|"
+    r"(?:^|(?<=[\s\"'„”*_.!?]))[*_]*(?P<label>M[ÓO]WI\w|ROBI\w|"
     r"PYTA(?:M|NIE)?(?:\s+(?:DO\s+)?(?:MG|GM|MISTRZA(?:\s+GRY)?))?)[\s*_]*:[\s*_]*",
     re.IGNORECASE | re.MULTILINE,
 )

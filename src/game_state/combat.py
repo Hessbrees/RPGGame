@@ -56,7 +56,10 @@ class Resolution:
     defeated: list[str] = field(default_factory=list)
 
 
-DECLARED_ACTION = re.compile(r"^[\s*_>\"'-]*AKCJA\s*:\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
+# "AKCJA: ..." na początku linii albo dopisana po zdaniu (llama3 często pisze ją w tej samej linii).
+DECLARED_ACTION = re.compile(
+    r"(?:^|(?<=[\s.!?\"'„”]))[*_>\"'-]*AKCJA[\s*_]*:[\s*_]*(.+?)[\s*_]*$", re.IGNORECASE | re.MULTILINE
+)
 
 
 def extract_declared_action(text: str) -> str:

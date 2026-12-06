@@ -402,3 +402,9 @@ def test_arbiter_cannot_take_items_away_during_combat(make_game):
     spawn(game)
     game.process_player_action("Bronię się", "Arin")
     assert "mikstura leczenia" in player(game, "Theron").inventory
+
+
+def test_labels_with_odd_diacritics_are_recognised():
+    from src.agents.player_agent import parse_free_turn
+    turn = parse_free_turn('MÓWIĘ: „Bądźmy gotowi." ROBIĖ: Idę dalej.')   # "Ė" zamiast "Ę" (zdarza się w llama3)
+    assert (turn.speech, turn.deed) == ("Bądźmy gotowi.", "Idę dalej.")

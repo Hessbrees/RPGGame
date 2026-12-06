@@ -137,7 +137,8 @@ class GameMasterAgent:
         cleaned = strip_state_dump(text)
         if cleaned != re.sub(r"\n{3,}", "\n\n", text).strip():
             self.stats["state_dumps_stripped"] += 1
-        return cleaned
+        # GM czasem naśladuje format graczy ("AKCJA: Co dalej?") - w narracji etykieta jest zbędna.
+        return re.sub(r"[*_]*AKCJA[*_]*\s*:\s*", "", cleaned, flags=re.IGNORECASE).strip()
 
     @staticmethod
     def _secret_block(secret_notes: str) -> str:

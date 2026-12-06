@@ -135,3 +135,11 @@ def test_free_talk_shows_speech_deed_and_question_separately(capsys):
     GameConsole(fancy=True).show(event)
     out = capsys.readouterr().out
     assert "robi: badam ślady" in out and "pyta MG: Czyje to ślady?" in out
+
+
+def test_inline_declared_action_is_split_too():
+    from src.game_state.combat import extract_declared_action
+    text = "Widzę, że Theron jest gotów do walki. AKCJA: Obrona, stawiam się w pozycji gotowej."
+    assert split_declared_action(text) == ("Widzę, że Theron jest gotów do walki.", "Obrona, stawiam się w pozycji gotowej.")
+    assert extract_declared_action(text) == "Obrona, stawiam się w pozycji gotowej."
+    assert split_declared_action("REAKCJA: brak")[1] == ""   # tylko samodzielne słowo AKCJA
