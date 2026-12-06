@@ -8,7 +8,12 @@ Legenda: ✅ działa i było sprawdzone w tej weryfikacji · 🟡 działa częś
 
 ## 🆕 AKTUALIZACJA 2026-12-05: mechanika w kodzie, scenariusze, CLI
 
-Poniższe zmiany **sprawdzono testami jednostkowymi z atrapą LLM (83 testy)**. Nie uruchomiono ich jeszcze z prawdziwymi modelami, bo Ollama była w trakcie aktualizacji; stąd status 🟡 przy tym, co zależy od jakości LLM.
+Poniższe zmiany sprawdzono testami jednostkowymi z atrapą LLM (85 testów), a po uruchomieniu Ollamy także na żywo (llama3, qwen2.5:7b): 5 testów `tests/live` przeszło, trzy pełne gry po 8 tur (seed 1) zakończyły się bez błędu (około 9 minut każda), a pilotaż `run_game_experiments` (2 warunki × 2 gry) wygenerował komplet wyników w `outputs/game_experiments/pilot/`.
+
+Wnioski z przebiegów na żywo:
+- Mechanika działa end-to-end: ataki, krytyki, mikstura, ucieczka, pokonanie wrogów, korekta trudności (1,0 → 1,15), zero błędów PvP i nieposiadanych przedmiotów.
+- Pierwsza gra pokazała, że llama3 sam zmyśla wyniki rzutów (4 wystąpienia) i że gracze opisują kilka akcji naraz (klasyfikator wybierał złą). Poprawiono prompty (zakaz własnych rzutów, krótsze odpowiedzi) oraz dodano deklarację `AKCJA:`; w kolejnej grze zmyślonych rzutów było 0, a akcje klasyfikowały się zgodnie z deklaracją.
+- Pilotaż (n = 2 gry na warunek, więc tylko orientacyjnie): `qwen2.5:7b` jako GM miał 0% błędów JSON arbitra wobec ok. 15% dla `llama3` (różnica istotna), ale odpowiadał wolniej (+2,8 s na odpowiedź, gra 16 zamiast 9,5 minuty). Pozostałych różnic nie da się odróżnić od szumu. W 8 turach żadna gra nie dobiegła końca scenariusza (wszystkie 4: limit tur), więc do wniosków o wynikach gry trzeba dłuższych sesji i kilkunastu gier na warunek.
 
 | Obszar | Stan | Co zrobiono |
 |--------|------|-------------|

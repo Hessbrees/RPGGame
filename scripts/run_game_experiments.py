@@ -7,6 +7,7 @@ ziarnami rzutów kośćmi, więc różnice między warunkami są sparowane po zi
 
 Metryki (z `GameOrchestrator.metrics`, dziennika akcji i transkryptu):
   - ukończenie gry (bez wyjątku) i wynik: victory / defeat / limit tur,
+  - postęp: rozpoczęte i wygrane starcia, pokonani wrogowie (gdy gry kończą się limitem tur),
   - zgodność narracji GM z wynikiem rzutów z kodu (`mechanics_contradiction_rate`; niższa = lepiej),
   - błędy formatu: nieczytelny JSON arbitra i klasyfikatora akcji, odfiltrowane zrzuty stanu przez GM,
   - dyscyplina graczy: próby ataku na sojuszników i użycia przedmiotów, których nie mają,
@@ -53,6 +54,9 @@ METRICS = {
     "victory": ("zwycięstwo", True),
     "defeat": ("porażka", False),
     "turns": ("liczba tur", True),
+    "encounters_started": ("rozpoczęte starcia", True),
+    "encounters_won": ("wygrane starcia", True),
+    "enemies_defeated": ("pokonani wrogowie", True),
     "contradiction": ("narracja przeczy rzutom", False),
     "intent_failures": ("błędy JSON klasyfikatora akcji (na akcję)", False),
     "arbiter_failures": ("błędy JSON arbitra (na akcję)", False),
@@ -225,8 +229,18 @@ def load_results(out: Path, conditions: list[str]) -> dict[str, dict[int, dict]]
     return results
 
 
+def metric_value(run: dict, metric: str) -> float | None:
+    """Wartość metryki z zapisu gry; liczniki postępu (starcia, wrogowie) są brane z `mechanics`,
+    więc działają także dla gier zapisanych, zanim trafiły do METRICS."""
+    if run.get(metric) is not None:
+        return run[metric]
+    value = (run.get("mechanics") or {}).get(metric)
+    return float(value) if isinstance(value, (int, float)) else None
+
+
 def metric_values(runs: dict[int, dict], metric: str) -> dict[int, float]:
-    return {s: r[metric] for s, r in runs.items() if r.get(metric) is not None}
+    values = {s: metric_value(r, metric) for s, r in runs.items()}
+    return {s: v for s, v in values.items() if v is not None}
 
 
 def summarize_results(results: dict[str, dict[int, dict]], conditions: list[str]) -> dict:
@@ -287,7 +301,7 @@ def write_outputs(out: Path, results, conditions) -> None:
         writer.writerow(["condition", "seed", "outcome", *METRICS])
         for condition in conditions:
             for seed, run in sorted(results.get(condition, {}).items()):
-                writer.writerow([condition, seed, run.get("outcome", "error"), *(run.get(m) for m in METRICS)])
+                writer.writerow([condition, seed, run.get("outcome", "error"), *(metric_value(run, m) for m in METRICS)])
     log(f"Gotowe: {out / 'summary.md'}")
 
 

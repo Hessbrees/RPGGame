@@ -127,6 +127,8 @@ def plot_image_experiment(summary_path: Path, out_dir: Path) -> list[Path]:
 
 
 GAME_PLOT_METRICS = [
+    ("encounters_won", "Wygrane starcia"),
+    ("enemies_defeated", "Pokonani wrogowie"),
     ("contradiction", "Narracja przeczy rzutom"),
     ("intent_failures", "Błędy JSON klasyfikatora"),
     ("arbiter_failures", "Błędy JSON arbitra"),
@@ -141,7 +143,10 @@ def plot_game_experiment(summary_path: Path, out_dir: Path) -> list[Path]:
         return []
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     conditions = list(summary["conditions"])
-    fig, axes = plt.subplots(2, 3, figsize=(14, 7))
+    rows = -(-len(GAME_PLOT_METRICS) // 3)
+    fig, axes = plt.subplots(rows, 3, figsize=(14, 3.5 * rows))
+    for ax in axes.flat[len(GAME_PLOT_METRICS):]:
+        ax.set_visible(False)
     for ax, (metric, title) in zip(axes.flat, GAME_PLOT_METRICS):
         stats = [summary["conditions"][c][metric] for c in conditions]
         valid = [(c, s) for c, s in zip(conditions, stats) if s.get("mean") is not None]

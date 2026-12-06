@@ -1,7 +1,32 @@
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from .base_rag import BaseRAG
+
+SUMMARY_PROMPT = (
+    "Podsumuj zwięźle poniższe zdarzenia z rozgrywki RPG w maksymalnie 3 zdaniach.\n"
+    "Pisz WYŁĄCZNIE po polsku, w czasie przeszłym, używając imion postaci. "
+    "Zwróć samo podsumowanie: bez wstępu (np. „Oto podsumowanie”), nagłówków i komentarzy.\n\n"
+    "Zdarzenia:\n"
+)
+RETRY_NOTE = "Poprzednie podsumowanie nie było napisane po polsku. Napisz je jeszcze raz, tylko po polsku.\n\n"
+# Powyżej takiego udziału angielskich słów funkcyjnych streszczenie uznajemy za angielskie.
+MAX_ENGLISH_RATIO = 0.08
+# Wstęp typu "Here is a brief summary of the events in 3 sentences:" albo "Oto podsumowanie:".
+PREAMBLE = re.compile(r"^\s*(?:here\s+is|here's|sure|oto|poniżej|podsumowanie)\b[^\n:]*:\s*", re.IGNORECASE)
+
+
+def clean_summary(text: str) -> str:
+    """Usuwa wstęp modelu przed właściwym streszczeniem."""
+    return PREAMBLE.sub("", text.strip(), count=1).strip()
+
+
+def is_polish(text: str) -> bool:
+    # Import lokalny: src.orchestrator importuje moduły RAG, więc import na górze pliku byłby cykliczny.
+    from src.orchestrator.transcript_metrics import english_word_ratio
+
+    return english_word_ratio(text) <= MAX_ENGLISH_RATIO
 
 
 class ChronicleRAG(BaseRAG):
@@ -87,11 +112,11 @@ class ChronicleRAG(BaseRAG):
         old_entries = entries[:-5]
         recent_entries = entries[-5:]
 
-        summary_prompt = (
-            "Podsumuj zwięźle poniższe zdarzenia z rozgrywki RPG w maksymalnie 3 zdaniach:\n\n"
-            + "\n".join(old_entries)
-        )
-        summary = str(self.llm.complete(summary_prompt))
+        summary_prompt = SUMMARY_PROMPT + "\n".join(old_entries)
+        summary = clean_summary(str(self.llm.complete(summary_prompt)))
+        if not is_polish(summary):
+            # Streszczenie trafia do kontekstu graczy, więc angielski tekst psułby język całej rozgrywki.
+            summary = clean_summary(str(self.llm.complete(RETRY_NOTE + summary_prompt)))
 
         compressed = [f"[PODSUMOWANIE] {summary}"] + recent_entries
         with open(journal_path, "w", encoding="utf-8") as f:

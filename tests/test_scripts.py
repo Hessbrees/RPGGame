@@ -76,6 +76,21 @@ def test_game_experiment_summary_pairs_by_seed_and_marks_improvement():
     assert rge.split_condition("qwen2.5:7b/llama3") == ("qwen2.5:7b", "llama3")
 
 
+def test_progress_metrics_come_from_mechanics_of_saved_games():
+    def run(seed, won):
+        return {"seed": seed, "completed": 1.0, "outcome": "limit",
+                "mechanics": {"encounters_started": 2, "encounters_won": won, "enemies_defeated": won + 1}}
+
+    results = {"base/base": {s: run(s, 0) for s in range(4)}, "better/base": {s: run(s, 1) for s in range(4)}}
+    summary = rge.summarize_results(results, ["base/base", "better/base"])
+    assert summary["conditions"]["base/base"]["encounters_started"]["mean"] == 2
+    assert summary["conditions"]["better/base"]["enemies_defeated"]["mean"] == 2
+    won = next(c for c in summary["comparisons"] if c["metric"] == "encounters_won")
+    assert won["mean"] == 1 and won["significant"]
+    assert "wygrane starcia" in rge.render_markdown(summary, ["base/base", "better/base"])
+    assert rge.metric_value({"mechanics": {"encounters_won": 1}}, "contradiction") is None
+
+
 def test_human_eval_roundtrip(tmp_path):
     exp = tmp_path / "exp"
     for variant, color in (("base", "red"), ("lora", "blue")):
