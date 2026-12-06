@@ -70,6 +70,28 @@ class ImageEvaluator:
         cos = (img * txt).sum(dim=-1)
         return [100.0 * max(float(c), 0.0) for c in cos]
 
+    def similarity(self, images: list, texts: list[str]):
+        """
+        Macierz [obrazy x teksty]: (kosinus * 100, prawdopodobieństwo tekstu dla obrazu po softmaksie
+        z temperaturą CLIP). Prawdopodobieństwa służą do klasyfikacji zero-shot, np. liczby postaci.
+        """
+        torch = self.torch
+        model, processor = self._load_clip()
+        inputs = processor(
+            text=texts, images=images, return_tensors="pt", padding=True, truncation=True, max_length=77
+        ).to(self.device)
+        with torch.no_grad():
+            img = torch.nn.functional.normalize(
+                _as_tensor(model.get_image_features(pixel_values=inputs["pixel_values"])), dim=-1)
+            txt = torch.nn.functional.normalize(
+                _as_tensor(model.get_text_features(
+                    input_ids=inputs["input_ids"], attention_mask=inputs["attention_mask"])),
+                dim=-1,
+            )
+            cos = img @ txt.T
+            probs = (model.logit_scale.exp() * cos).softmax(dim=-1)
+        return (100.0 * cos).float().cpu(), probs.float().cpu()
+
     def embeddings(self, images: list, backbone: str = "dino"):
         """Znormalizowane osadzenia obrazów (backbone: 'clip' lub 'dino')."""
         torch = self.torch

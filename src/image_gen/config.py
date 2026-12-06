@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 SD15_MODEL_ID = "stable-diffusion-v1-5/stable-diffusion-v1-5"
 SD_TURBO_MODEL_ID = "stabilityai/sd-turbo"
 CLIP_MODEL_ID = "openai/clip-vit-base-patch32"
+GLIGEN_MODEL_ID = "masterful/gligen-1-4-generation-text-box"
 DINO_MODEL_ID = "facebook/dinov2-small"
 
 # Modele destylowane (Turbo) nie używają classifier-free guidance.
@@ -37,6 +38,15 @@ class ImageGenConfig:
     steps: int = field(default_factory=lambda: int(os.getenv("IMAGE_STEPS", "25")))
     guidance_scale: float = field(default_factory=lambda: float(os.getenv("IMAGE_GUIDANCE", "7.0")))
     base_seed: int = field(default_factory=lambda: int(os.getenv("IMAGE_SEED", "42")))
+    # Liczba wariantów każdej sceny (różne seedy); zapisywany jest najlepszy według CLIP (selection.py).
+    candidates: int = field(default_factory=lambda: max(1, int(os.getenv("IMAGE_CANDIDATES", "3"))))
+    # Układ kadru: "gligen" - każda postać we własnej ramce (StableDiffusionGLIGENPipeline), "none" - sam prompt.
+    layout: str = field(default_factory=lambda: os.getenv("IMAGE_LAYOUT", "gligen"))
+    gligen_model_id: str = field(default_factory=lambda: os.getenv("IMAGE_GLIGEN_MODEL_ID", GLIGEN_MODEL_ID))
+    # Jak długo (ułamek kroków) GLIGEN pilnuje ramek; potem zwykłe odszumianie poprawia spójność obrazu.
+    gligen_beta: float = field(default_factory=lambda: float(os.getenv("IMAGE_GLIGEN_BETA", "0.6")))
+    # Wybór wariantu: "detector" (OWLv2 liczy postacie) albo "clip" (podobieństwo do opisu).
+    picker: str = field(default_factory=lambda: os.getenv("IMAGE_PICKER", "detector"))
 
     output_dir: str = field(default_factory=lambda: os.getenv("IMAGE_OUTPUT_DIR", "./outputs/images"))
 
@@ -56,7 +66,7 @@ class ImageGenConfig:
     # Zwalnianie VRAM (6 GB): Ollama i model dyfuzyjny nie mogą być ładowane jednocześnie.
     unload_ollama: bool = field(default_factory=lambda: _env_bool("IMAGE_UNLOAD_OLLAMA", True))
     ollama_base_url: str = field(default_factory=lambda: os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"))
-    ollama_model: str = field(default_factory=lambda: os.getenv("OLLAMA_MODEL", "llama3"))
+    ollama_model: str = field(default_factory=lambda: os.getenv("OLLAMA_MODEL", "qwen2.5:7b"))
     # Dodatkowe modele Ollama (np. osobny model GM/graczy), które też trzeba wyładować przed renderowaniem.
     ollama_extra_models: list[str] = field(default_factory=list)
 

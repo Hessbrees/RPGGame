@@ -117,7 +117,8 @@ class GameOrchestrator:
             image_config.planned_turns = min(image_config.planned_turns,
                                              TURNS_PER_ENCOUNTER * len(self.scenario.encounters))
         self.illustrator: IllustrationPipeline | None = (
-            IllustrationPipeline(llm, image_config) if image_config and image_config.enabled else None
+            IllustrationPipeline(llm, image_config, setting=self.scenario.visual)
+            if image_config and image_config.enabled else None
         )
 
     # ------------------------------------------------------------------

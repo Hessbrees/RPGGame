@@ -4,17 +4,21 @@ from pathlib import Path
 
 from src.game_state.mechanics import pick_weapon
 
-from .character_sheets import ENEMY_VISUALS, ENEMY_VISUALS_PLURAL, NUMBER_WORDS, WEAPONS_EN
+from .character_sheets import ENEMY_NOUNS, ENEMY_VISUALS, ENEMY_VISUALS_PLURAL, NUMBER_WORDS, WEAPONS_EN
 from .config import ImageGenConfig
 from .gallery import Gallery, ImageRecord
 from .image_generator import ImageGenerator, release_ollama
 from .prompt_builder import PromptBuilder
-from .scene_director import SceneDirector, SceneSpec
+from .scene_director import GENDER_EN, SceneDirector, SceneSpec
+from .layout import Figure, plan_layout
+from .selection import CandidatePicker, DetectionPicker, SceneCheck, scene_check
 
 logger = logging.getLogger(__name__)
 
 # Kandydatami do ilustracji są tylko narracje GM; luźny dialog i same akcje pomijamy (oszczędność wywołań LLM).
 ILLUSTRATABLE_TYPES = {"narration"}
+# Odstęp seedów kolejnych wariantów tej samej sceny (seedy scen różnią się o 1, więc się nie pokrywają).
+CANDIDATE_SEED_STEP = 1000
 
 
 @dataclass
@@ -25,6 +29,8 @@ class RenderJob:
     negative_prompt: str
     seed: int
     event_id: int | None = None
+    check: SceneCheck | None = None
+    figures: list[Figure] | None = None
 
 
 class IllustrationPipeline:
@@ -38,8 +44,11 @@ class IllustrationPipeline:
                 (LLM i model dyfuzyjny nigdy nie rywalizują o VRAM).
     """
 
-    def __init__(self, llm, config: ImageGenConfig | None = None):
+    def __init__(self, llm, config: ImageGenConfig | None = None, setting: str = ""):
         self.config = config or ImageGenConfig()
+        # Angielski opis scenerii scenariusza (miejsce i pora dnia) - kotwiczy miejsce na wszystkich obrazach.
+        self.setting = setting
+        self.picker = DetectionPicker() if self.config.picker == "detector" else CandidatePicker()
         self.director = SceneDirector(llm)
         self.builder = PromptBuilder(use_triggers=bool(self.config.lora_paths))
         self.generator = ImageGenerator(self.config)
@@ -74,27 +83,44 @@ class IllustrationPipeline:
 
         if callable(lore_context):
             lore_context = lore_context()
-        names = [p.name for p in game_state.players]
-        scene = self.director.analyze(events, names, lore_context,
-                                      character_info=self._character_info(game_state),
-                                      enemies=self._enemies(game_state),
-                                      weapons=self._weapons(game_state))
+        job = self.plan_scene(message, game_state, events, lore_context)
 
         is_opening = self._last_turn is None and self._counter == 0
-        if scene.importance < self.config.importance_threshold and not (is_opening or priority):
-            logger.info("Pominięto scenę (ważność %d < %d)", scene.importance, self.config.importance_threshold)
+        if job.scene.importance < self.config.importance_threshold and not (is_opening or priority):
+            logger.info("Pominięto scenę (ważność %d < %d)", job.scene.importance, self.config.importance_threshold)
             return None
-
-        self._ensure_tokenizer()
-        prompt, negative = self.builder.build(scene, game_state.players)
-        job = RenderJob(turn, scene, prompt, negative, self.config.base_seed + self._counter + len(self.queue),
-                        event_id=message.get("event_id"))
         self._last_turn = turn
 
         if self.config.mode == "deferred":
             self.queue.append(job)
             return None
         return self._render(job)
+
+    def plan_scene(self, message: dict, game_state, events: list[str], lore_context: str = "") -> RenderJob:
+        """Opis sceny (reżyser) i prompt dla zdarzenia, bez filtrów - także do ponownego renderu sesji."""
+        names = [p.name for p in game_state.players]
+        scene = self.director.analyze(events, names, lore_context,
+                                      character_info=self._character_info(game_state),
+                                      enemies=self._enemies(game_state),
+                                      weapons=self._weapons(game_state),
+                                      genders=self._genders(game_state),
+                                      setting=self.setting)
+        scene.enemy_groups = self._enemy_groups(game_state)
+        if scene.enemy_groups:
+            # W walce cała drużyna jest w kadrze - reżyser często wybierał jedną postać i druga znikała.
+            scene.characters_present = names
+
+        self._ensure_tokenizer()
+        figures = plan_layout(scene, game_state.players) if self.config.layout == "gligen" else []
+        if figures:
+            # Postacie opisują ramki GLIGEN, a prompt - całą scenę z tłem.
+            prompt, negative = self.builder.build_layout(scene)
+        else:
+            prompt, negative = self.builder.build(scene, game_state.players)
+        return RenderJob(message.get("turn", 0), scene, prompt, negative,
+                         self.config.base_seed + self._counter + len(self.queue),
+                         event_id=message.get("event_id"), check=scene_check(scene, game_state.players),
+                         figures=figures or None)
 
     def _on_pace(self, turn: int, used: int) -> bool:
         """Obrazy rozłożone równomiernie na planowaną długość sesji (bez planu - bez ograniczenia)."""
@@ -113,8 +139,25 @@ class IllustrationPipeline:
             persona = getattr(p, "persona", {}) or {}
             items = ", ".join(getattr(p, "inventory", []) or [])
             details = "; ".join(x for x in (persona.get("class", ""), f"items: {items}" if items else "") if x)
+            gender = GENDER_EN.get(persona.get("gender", ""), "")
+            details = "; ".join(x for x in (gender, details) if x)
             parts.append(f"{p.name} ({details})" if details else p.name)
         return ", ".join(parts)
+
+    @staticmethod
+    def _genders(game_state) -> dict[str, str]:
+        return {p.name: (getattr(p, "persona", {}) or {}).get("gender", "")
+                for p in getattr(game_state, "players", [])}
+
+    @staticmethod
+    def _enemy_groups(game_state) -> list[tuple[str, int]]:
+        """Liczba żywych wrogów każdego rodzaju (do nagłówka kompozycji i sprawdzania obrazu)."""
+        counts: dict[str, int] = {}
+        for npc in getattr(game_state, "active_npcs", []) or []:
+            kind = getattr(npc, "kind", "")
+            if getattr(npc, "hostile", False) and getattr(npc, "active", True) and kind in ENEMY_NOUNS:
+                counts[kind] = counts.get(kind, 0) + 1
+        return list(counts.items())
 
     @staticmethod
     def _weapons(game_state) -> dict[str, str]:
@@ -128,16 +171,23 @@ class IllustrationPipeline:
 
     @staticmethod
     def _enemies(game_state) -> list[tuple[str, str]]:
-        """Wrogowie bieżącego starcia (także ci, którzy właśnie padli) z angielskim opisem wyglądu."""
+        """
+        Wrogowie bieżącego starcia z angielskim opisem wyglądu. Liczba w opisie dotyczy żywych wrogów;
+        rodzaj, którego wszyscy przedstawiciele właśnie padli, jest opisany jako pokonany.
+        """
         seen: dict[str, str] = {}
-        for npc in getattr(game_state, "active_npcs", []) or []:
+        npcs = [n for n in getattr(game_state, "active_npcs", []) or [] if getattr(n, "hostile", False)]
+        for npc in npcs:
             kind = getattr(npc, "kind", "")
-            if getattr(npc, "hostile", False) and kind in ENEMY_VISUALS and kind not in seen:
-                count = sum(1 for n in game_state.active_npcs if getattr(n, "kind", "") == kind)
-                if count > 1 and kind in ENEMY_VISUALS_PLURAL:
-                    seen[kind] = f"{NUMBER_WORDS.get(count, 'several')} {ENEMY_VISUALS_PLURAL[kind]}"
-                else:
-                    seen[kind] = ENEMY_VISUALS[kind]
+            if kind not in ENEMY_VISUALS or kind in seen:
+                continue
+            alive = sum(1 for n in npcs if getattr(n, "kind", "") == kind and getattr(n, "active", True))
+            if alive == 0:
+                seen[kind] = f"a slain {ENEMY_NOUNS.get(kind, (kind,))[0]} lying on the ground"
+            elif alive > 1 and kind in ENEMY_VISUALS_PLURAL:
+                seen[kind] = f"{NUMBER_WORDS.get(alive, 'several')} {ENEMY_VISUALS_PLURAL[kind]}"
+            else:
+                seen[kind] = ENEMY_VISUALS[kind]
         return list(seen.items())
 
     def flush(self) -> list[Path]:
@@ -152,6 +202,7 @@ class IllustrationPipeline:
             return None
         self.flush()
         self.generator.unload()
+        self.picker.free()
         return self.gallery.build_html()
 
     # ------------------------------------------------------------------
@@ -160,13 +211,25 @@ class IllustrationPipeline:
             for model in dict.fromkeys([self.config.ollama_model, *self.config.ollama_extra_models]):
                 release_ollama(self.config.ollama_base_url, model)
 
-        image = self.generator.generate(job.prompt, job.negative_prompt, seed=job.seed)
+        seeds = [job.seed + k * CANDIDATE_SEED_STEP for k in range(self.config.candidates)]
+        extra = {"figures": job.figures} if job.figures else {}
+        images = [self.generator.generate(job.prompt, job.negative_prompt, seed=s, **extra) for s in seeds]
+        best, selection = 0, {}
+        if len(images) > 1 and job.check is not None:
+            try:
+                best, scores = self.picker.pick(images, job.check)
+                selection = {"seeds": seeds, "chosen": best, "scores": scores}
+            except Exception as exc:   # brak CLIP nie może zatrzymać zapisu ilustracji
+                logger.warning("Nie udało się ocenić wariantów obrazu: %s", exc)
+        image = images[best]
         record = ImageRecord(
             index=self._counter,
             turn=job.turn,
             prompt=job.prompt,
             negative_prompt=job.negative_prompt,
-            seed=job.seed,
+            seed=seeds[best],
+            selection=selection,
+            layout=[{"phrase": f.phrase, "box": [round(v, 3) for v in f.box]} for f in job.figures or []],
             model_id=self.config.model_id,
             loras=list(self.config.lora_paths),
             scene=job.scene.to_dict(),

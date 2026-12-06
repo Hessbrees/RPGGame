@@ -3,6 +3,9 @@
 ## Miejsce
 Las Szeptów
 
+## Obraz miejsca
+dark misty forest at night, black tree trunks, silver leaves, pale blue wisps of light
+
 ## Wstęp
 Dwoje poszukiwaczy przygód staje na skraju Lasu Szeptów. Z mgły dobiegają ciche głosy, a między czarnymi drzewami migoczą bladoniebieskie światła. Wieśniacy z pobliskiej osady twierdzą, że z lasu znikają ludzie, i obiecują zapłatę temu, kto odkryje przyczynę.
 

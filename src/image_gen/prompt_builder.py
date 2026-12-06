@@ -1,5 +1,11 @@
+import re
+from dataclasses import dataclass
+
 from .character_sheets import (
+    ENEMY_NEGATIVES,
+    ENEMY_NOUNS,
     NEGATIVE_PROMPT,
+    NUMBER_WORDS,
     STYLE_PREFIX,
     STYLE_TRIGGER,
     CharacterSheet,
@@ -12,14 +18,76 @@ from .scene_director import SceneSpec
 CLIP_MAX_TOKENS = 75
 # Rezerwa na separator ", " między opisem sceny a blokiem stylu i na niedokładność dekodowania.
 SAFETY_TOKENS = 3
+# Wagi fragmentów promptu (składnia "(tekst:1.2)", czytana przez ImageGenerator). SD 1.5 gubił postacie,
+# gdy w kadrze było ich więcej niż dwie - wzmocnienie bohaterów i wrogów utrzymuje ich na obrazie.
+SUBJECT_WEIGHT = 1.2
+HEADER_WEIGHT = 1.1
+# Styl i negatywny prompt dla GLIGEN: bez "concept art", które z ramkami w rzędzie dawało arkusz postaci.
+LAYOUT_STYLE = "cinematic wide shot, realistic fantasy digital painting, dramatic lighting, highly detailed"
+# Krótszy niż NEGATIVE_PROMPT, żeby razem z wykluczeniami układu zmieścił się w 75 tokenach.
+# Najważniejsze na początku: GLIGEN (SD 1.4) dodawał znaki wodne stocków i nagie postacie.
+LAYOUT_NEGATIVE = ("watermark, text, logo, stock photo, nude, naked, shirtless, character sheet, lineup, "
+                   "plain background, blurry, deformed, bad anatomy, horse, rider, army, crowd")
+WEIGHTED = re.compile(r"\(([^()]+):(\d+(?:\.\d+)?)\)")
+
+
+def plain_prompt(prompt: str) -> str:
+    """Prompt bez składni wag - do liczenia tokenów i oceny CLIP."""
+    return WEIGHTED.sub(r"\1", prompt)
+
+
+def weighted_segments(prompt: str) -> list[tuple[str, float]]:
+    """Dzieli prompt na fragmenty z wagami: "a, (b:1.2), c" -> [("a, ", 1.0), ("b", 1.2), (", c", 1.0)]."""
+    segments, pos = [], 0
+    for match in WEIGHTED.finditer(prompt):
+        if match.start() > pos:
+            segments.append((prompt[pos:match.start()], 1.0))
+        segments.append((match.group(1), float(match.group(2))))
+        pos = match.end()
+    if pos < len(prompt):
+        segments.append((prompt[pos:], 1.0))
+    return [(text, weight) for text, weight in segments if text.strip(" ,")]
+
+
+def _counted(count: int, singular: str, plural: str) -> str:
+    if count == 1:
+        return f"{'an' if singular[0] in 'aeiou' else 'a'} {singular}"
+    return f"{NUMBER_WORDS.get(count, 'several')} {plural}"
+
+
+def composition_header(heroes: int, enemy_groups: list) -> str:
+    """
+    Nagłówek z liczbą postaci w kadrze, np. "two human adventurers facing two goblins, wide shot".
+    Liczby pochodzą ze stanu gry - SD rysował trzy gobliny zamiast dwóch albo samych wrogów bez drużyny.
+    """
+    party = "" if heroes <= 0 else _counted(heroes, "human adventurer", "human adventurers")
+    foes = " and ".join(_counted(count, *ENEMY_NOUNS[kind]) for kind, count in enemy_groups
+                        if count > 0 and kind in ENEMY_NOUNS)
+    if party and foes:
+        return f"{party} facing {foes}, wide shot"
+    if party:
+        return f"{party} side by side, wide shot" if heroes > 1 else party
+    return foes
+
+
+@dataclass
+class _Part:
+    text: str
+    keep: int            # priorytet przy skracaniu (0 = zostaje zawsze, wyższe usuwane wcześniej)
+    weight: float = 1.0
+
+    def render(self) -> str:
+        text = self.text.strip(" ,.")
+        return f"({text}:{self.weight:g})" if self.weight != 1.0 else text
 
 
 class PromptBuilder:
     """
-    Składa końcowy prompt dla modelu dyfuzyjnego z trzech źródeł:
-    1) opis sceny, 2) karty postaci (+ modyfikatory ze stanu gry), 3) stały blok stylu.
-    Blok stylu ma zarezerwowany budżet tokenów, a ucinany jest tylko opis sceny, więc styl
-    jest zawsze obecny, a to warunek spójności obrazów w sesji.
+    Składa końcowy prompt dla modelu dyfuzyjnego z czterech źródeł:
+    1) nagłówek kompozycji (liczba bohaterów i wrogów ze stanu gry), 2) karty postaci i wygląd wrogów
+    (wzmocnione wagą), 3) opis sceny (miejsce, akcja, światło, nastrój), 4) stały blok stylu.
+    Blok stylu ma zarezerwowany budżet tokenów. Przy przekroczeniu limitu CLIP usuwane są całe
+    fragmenty od najmniej ważnych (nastrój, światło, potem skracana akcja) - postacie i miejsce zostają.
     """
 
     def __init__(self, style_prefix: str = STYLE_PREFIX, negative: str = NEGATIVE_PROMPT,
@@ -35,30 +103,90 @@ class PromptBuilder:
         player_states = player_states or []
         by_name = {p.name: p for p in player_states}
 
-        # Kolejność = priorytet przy ucinaniu do 75 tokenów CLIP: akcja, wrogowie, postacie, miejsce, światło, nastrój.
-        parts: list[str] = [scene.action] if scene.action else []
-        parts += scene.enemies
-
+        parts: list[_Part] = []
+        header = composition_header(len(scene.characters_present), scene.enemy_groups)
+        if header:
+            parts.append(_Part(header, 0, HEADER_WEIGHT))
         if self.use_character_sheets:
             compact = len(scene.characters_present) > 1
             for name in scene.characters_present:
                 state = by_name.get(name)
                 sheet: CharacterSheet = sheet_for(name, state.persona if state else None)
                 piece = sheet.render(use_trigger=self.use_triggers, compact=compact)
-                if state:
-                    modifier = state_modifiers(state.hp)
-                    if modifier:
-                        piece += f", {modifier}"
-                parts.append(piece)
+                modifier = state_modifiers(state.hp) if state else ""
+                parts.append(_Part(f"{piece}, {modifier}" if modifier else piece, 1, SUBJECT_WEIGHT))
+        parts += [_Part(enemy, 1, SUBJECT_WEIGHT) for enemy in scene.enemies]
 
         mood = ", ".join(scene.mood) if isinstance(scene.mood, (list, tuple)) else scene.mood
-        parts += [scene.location, scene.time_of_day, scene.lighting, f"{mood} atmosphere" if mood else ""]
+        parts += [
+            _Part(scene.location, 2),
+            _Part(scene.action, 3),
+            _Part(scene.time_of_day, 4),
+            _Part(scene.lighting, 4),
+            _Part(f"{mood} atmosphere" if mood else "", 5),
+        ]
+        parts = [p for p in parts if p.text and p.text.strip(" ,.")]
 
         style = f"{STYLE_TRIGGER}, {self.style_prefix}" if self.use_triggers else self.style_prefix
-        scene_prompt = ", ".join(p.strip(" ,.") for p in parts if p and p.strip())
         budget = max(CLIP_MAX_TOKENS - self._count(style) - SAFETY_TOKENS, 10)
-        scene_prompt = self._truncate(scene_prompt, budget)
-        return f"{scene_prompt}, {style}", self.negative
+        scene_prompt = self._fit(parts, budget)
+        return f"{scene_prompt}, {style}", self._negative(scene)
+
+    def build_layout(self, scene: SceneSpec, player_states: list | None = None) -> tuple[str, str]:
+        """
+        Prompt dla GLIGEN: postacie opisują ramki, więc prompt opisuje całą scenę i tło. Zwykły prompt (karty
+        postaci + "concept art") dawał w GLIGEN arkusz postaci: rząd figur na szarym tle, bez lasu.
+        """
+        header = composition_header(len(scene.characters_present), scene.enemy_groups).replace(", wide shot", "")
+        location = scene.location or "a dark forest"
+        subject = f"{header} in {location}" if header else location
+        mood = ", ".join(scene.mood) if isinstance(scene.mood, (list, tuple)) else scene.mood
+        parts = [_Part(f"fantasy battle scene, {subject}" if scene.enemy_groups else subject, 0),
+                 *[_Part(sheet_for(name, None).short or name, 1) for name in scene.characters_present],
+                 *[_Part(enemy, 1) for enemy in scene.enemies],
+                 _Part(scene.action, 3), _Part(scene.time_of_day, 4), _Part(scene.lighting, 4),
+                 _Part(f"{mood} atmosphere" if mood else "", 5)]
+        parts = [p for p in parts if p.text and p.text.strip(" ,.")]
+        style = f"{STYLE_TRIGGER}, {LAYOUT_STYLE}" if self.use_triggers else LAYOUT_STYLE
+        budget = max(CLIP_MAX_TOKENS - self._count(style) - SAFETY_TOKENS, 10)
+        return f"{self._fit(parts, budget)}, {style}", self._negative(scene, LAYOUT_NEGATIVE)
+
+    def _negative(self, scene: SceneSpec, base: str | None = None) -> str:
+        extra = [ENEMY_NEGATIVES[kind] for kind, _ in scene.enemy_groups if kind in ENEMY_NEGATIVES]
+        if base:   # krótki negatywny prompt GLIGEN - dodatki po nim
+            return ", ".join([base, *extra])
+        # Dodatki na początku: wspólny negatywny prompt ma ok. 66 tokenów, a dalsze są ucinane (limit 75).
+        return ", ".join([*extra, self.negative])
+
+    def _fit(self, parts: list[_Part], budget: int) -> str:
+        """Usuwa najmniej ważne fragmenty, aż prompt zmieści się w limicie tokenów CLIP."""
+        def joined(items):
+            return ", ".join(p.render() for p in items)
+
+        def size(items):
+            return self._count(plain_prompt(joined(items)))
+
+        for level in (5, 4):
+            if size(parts) <= budget:
+                return joined(parts)
+            parts = [p for p in parts if p.keep < level]
+        action = next((p for p in parts if p.keep == 3), None)
+        while action and size(parts) > budget:
+            words = action.text.split()
+            if len(words) <= 4:
+                parts = [p for p in parts if p is not action]
+                break
+            action.text = " ".join(words[:-2]).rstrip(" ,;:-")
+        if size(parts) <= budget:
+            return joined(parts)
+        # Długa sceneria ("dark misty forest at night, black tree trunks, ...") - zostaje pierwszy człon.
+        for part in parts:
+            if part.keep == 2 and "," in part.text:
+                part.text = part.text.split(",")[0]
+        if size(parts) <= budget:
+            return joined(parts)
+        # Ostateczność: same postacie i miejsce są za długie - ucinamy tekst bez wag.
+        return self._truncate(plain_prompt(joined(parts)), budget)
 
     def build_raw(self, text: str) -> tuple[str, str]:
         """Prompt bez udziału LLM i kart postaci (baseline): surowy tekst + blok stylu."""

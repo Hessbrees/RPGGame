@@ -203,7 +203,7 @@ pip install pytest
 pytest tests
 ```
 
-Testy jednostkowe (141) używają atrapy LLM i fałszywych embeddingów, więc nie wymagają Ollamy ani GPU: indeksowanie RAG i reranker, parser i stosowanie zmian stanu, mechanika walki (kości, ataki, PvP, przedmioty, tura wrogów, trudność), scenariusze i vibe, orkiestrator (cała sesja do zwycięstwa lub porażki, kompresja dziennika, kontekst graczy, osobne modele), `image_gen` (parser sceny, prompt, galeria, pipeline z atrapą generatora) oraz skrypty (metryki transkryptu, podsumowanie eksperymentu, ocena ludzka, wykresy).
+Testy jednostkowe (149) używają atrapy LLM i fałszywych embeddingów, więc nie wymagają Ollamy ani GPU: indeksowanie RAG i reranker, parser i stosowanie zmian stanu, mechanika walki (kości, ataki, PvP, przedmioty, tura wrogów, trudność), scenariusze i vibe, orkiestrator (cała sesja do zwycięstwa lub porażki, kompresja dziennika, kontekst graczy, osobne modele), `image_gen` (parser sceny, prompt, galeria, pipeline z atrapą generatora, nagłówek kompozycji, wybór wariantu) oraz skrypty (metryki transkryptu, podsumowanie eksperymentu, ocena ludzka, wykresy).
 
 Testy na żywo (`tests/live`, 5 przypadków: RAG-i, polska narracja GM, decyzje gracza, klasyfikator akcji, krótka sesja) są domyślnie pomijane. Uruchomienie przy działającej Ollamie: `$env:RPG_LIVE_TESTS=1; pytest tests/live -q`.
 
@@ -213,9 +213,11 @@ Testy na żywo (`tests/live`, 5 przypadków: RAG-i, polska narracja GM, decyzje 
 
 1. Ilustrację wyzwala tylko narracja Mistrza Gry. `SceneDirector` (LLM) zamienia ją na opis sceny w JSON po angielsku (miejsce, postacie, akcja, nastrój, światło) i ocenia jego ważność w skali 1–5. Ilustrowany jest ostatni moment (wcześniejsze zdarzenia to tylko tło); reżyser zna ekwipunek postaci i wrogów obecnych w scenie, a błędne lub polskie nazwy wrogów w opisie akcji są poprawiane w kodzie („werewolf”, „wilk” → „wolf”).
 2. Obraz powstaje, gdy ważność ≥ progu (`IMAGE_IMPORTANCE_THRESHOLD`, domyślnie 4); pierwsza scena jest ilustrowana zawsze, a łącznie nie więcej niż `IMAGE_MAX_IMAGES`. Obrazy są rozkładane równomiernie na zaplanowaną liczbę tur (`--turns`), a kilka (do 1/4 limitu) jest zarezerwowanych na pojawienie się wrogów – te sceny omijają odstęp i filtr ważności, więc finałowe starcie też ma ilustrację.
-3. `PromptBuilder` składa prompt w kolejności ważności: akcja, wygląd wrogów (z kodu, po angielsku), karty postaci (stałe opisy zgodne z ekwipunkiem; przy dwóch postaciach krótkie wersje, żeby wróg i miejsce zmieściły się w 75 tokenach CLIP; modyfikatory z HP, np. „wounded"), miejsce, światło i nastrój, a na końcu stały blok stylu. Ucinany jest tylko opis sceny, więc styl zawsze mieści się w limicie CLIP.
-4. `ImageGenerator` generuje obraz (SD 1.5, 512×512, ten sam seed i prompt dają ten sam wynik).
-5. Ollama i model dyfuzyjny nie mieszczą się razem w 6 GB VRAM, dlatego przed renderowaniem model Ollama jest wyładowywany (`IMAGE_UNLOAD_OLLAMA`).
+   Kod poprawia też płeć postaci („her sword” → „his dagger”) i broń zgodnie z ekwipunkiem. Miejsce akcji pilnuje sceneria scenariusza (sekcja `## Obraz miejsca`), więc w lesie nie pojawiają się zaułki ani korytarze, a pora dnia jest stała. Momenty, których model dyfuzyjny nie umie pokazać (podanie przedmiotu, rozmowa), dostają niską ważność. W walce w kadrze jest zawsze cała drużyna.
+3. `PromptBuilder` zaczyna prompt od nagłówka kompozycji z liczbą postaci ze stanu gry („two human adventurers facing two goblins, wide shot”). Dalej idą karty postaci i wygląd wrogów ze wzmocnioną wagą (składnia `(tekst:1.2)`), miejsce, akcja, światło i nastrój, a na końcu stały blok stylu. Rany to krótkie „wounded” / „bloodied” / „lying unconscious”. Gdy prompt przekracza 75 tokenów CLIP, usuwane są całe fragmenty od najmniej ważnych (nastrój, światło, potem skracana akcja), a postacie, wrogowie i miejsce zostają. Negatywny prompt wyklucza konie, armie i tłumy, a dla wilka także wilkołaka.
+4. **Układ kadru (GLIGEN, domyślnie).** `layout.py` daje każdej postaci własną ramkę: bohaterów z lewej, każdego żywego wroga osobno z prawej, a nieprzytomnego bohatera nisko przy ziemi. Każda ramka ma własny opis wyglądu. `ImageGenerator` rysuje scenę modelem GLIGEN (`StableDiffusionGLIGENPipeline`, SD 1.4 z ramkami), więc liczba postaci wynika z liczby ramek, a cechy jednej postaci (np. kaptur Arina) nie przechodzą na wrogów. Prompt opisuje wtedy całą scenę z tłem (`PromptBuilder.build_layout`). Bez GLIGEN (`IMAGE_LAYOUT=none` albo brak modelu) używany jest zwykły SD 1.5 z wagami fragmentów promptu.
+5. **Wybór wariantu.** Generowanych jest `IMAGE_CANDIDATES` wariantów (domyślnie 3, różne seedy). `DetectionPicker` (`selection.py`) liczy w każdym detektorem OWLv2 bohaterów i każdy rodzaj wroga, a następnie zapisuje wariant z najmniejszą liczbą brakujących i nadmiarowych postaci. Alternatywa (`IMAGE_PICKER=clip`) to ocena podobieństwa CLIP, która słabo rozróżnia liczbę postaci. Ramki i oceny wariantów trafiają do `index.jsonl` (`layout`, `selection`).
+6. Ollama i model dyfuzyjny nie mieszczą się razem w 6 GB VRAM, dlatego przed renderowaniem model Ollama jest wyładowywany (`IMAGE_UNLOAD_OLLAMA`).
 
 ### Konfiguracja (`.env`)
 
@@ -229,6 +231,12 @@ Testy na żywo (`tests/live`, 5 przypadków: RAG-i, polska narracja GM, decyzje 
 | `IMAGE_OUTPUT_DIR` | `./outputs/images` | katalog wyjściowy |
 | `IMAGE_IMPORTANCE_THRESHOLD`, `IMAGE_MAX_IMAGES` | `4`, `20` | filtr ilustrowanych scen |
 | `IMAGE_UNLOAD_OLLAMA` | `true` | zwalnianie VRAM przed renderowaniem |
+| `IMAGE_CANDIDATES` | `3` | liczba wariantów sceny; zapisywany najlepszy (1 = bez wyboru) |
+| `IMAGE_LAYOUT` | `gligen` | `gligen` (ramki postaci) / `none` (sam prompt, SD 1.5) |
+| `IMAGE_GLIGEN_MODEL_ID`, `IMAGE_GLIGEN_BETA` | `masterful/gligen-1-4-generation-text-box`, `0.6` | model GLIGEN i ułamek kroków, w których pilnuje ramek |
+| `IMAGE_PICKER` | `detector` | wybór wariantu: `detector` (OWLv2 liczy postacie) / `clip` |
+
+Ilustracje zapisanej sesji można wygenerować ponownie obecnym torem i porównać ze starymi (te same narracje, stan gry i seed pierwszego wariantu): `python -m scripts.rerender_session outputs/sessions/<sesja> [--layout gligen|none] [--picker detector|clip] [--out nazwa] [--baseline inny_przebieg]`. Wynik trafia do `<sesja>/<nazwa>/compare.html`. Modele GLIGEN (fp16, ok. 2,6 GB) i OWLv2 (ok. 620 MB) pobierają się z Hugging Face przy pierwszym użyciu.
 
 ### Trening LoRA stylu
 

@@ -11,7 +11,9 @@ STYLE_TRIGGER = "rpgstyle"
 NEGATIVE_PROMPT = (
     "blurry, low quality, deformed, extra limbs, extra fingers, bad anatomy, "
     "text, watermark, signature, cropped, out of frame, modern clothing, "
-    "comic panels, collage, split screen, lightsaber, glowing sword, sci-fi"
+    "comic panels, collage, split screen, lightsaber, glowing sword, sci-fi, "
+    # Konie, armie i tłumy pojawiały się zamiast drużyny (rycerz na koniu z armią przy podaniu mikstury).
+    "horse, rider, mounted knight, army, crowd, castle, city street"
 )
 
 
@@ -41,12 +43,12 @@ DEFAULT_SHEETS: dict[str, CharacterSheet] = {
     "Arin": CharacterSheet(
         name="Arin",
         appearance="a lean young thief, dark hooded cloak, short black hair, sharp green eyes, leather armor, a single dagger",
-        short="hooded young thief with a dagger",
+        short="young hooded male thief with a dagger",
     ),
     "Theron": CharacterSheet(
         name="Theron",
         appearance="a broad-shouldered veteran warrior, silver-trimmed plate armor, short brown beard, scarred face, a longsword",
-        short="bearded warrior in plate armor with a longsword",
+        short="bearded male warrior in plate armor with a longsword",
     ),
 }
 
@@ -56,7 +58,8 @@ ENEMY_VISUALS: dict[str, str] = {
     "wilk": "huge grey wolf with bared fangs",
     "szkielet": "undead skeleton warrior with a notched sword",
     "bandyta": "masked bandit with a club",
-    "widmo": "translucent pale ghost in tattered robes with glowing eyes",  # "guardian" dawał anioła w zbroi
+    # "guardian" dawał anioła w zbroi, a "translucent ghost" we mgle rozpływał się w samą mgłę.
+    "widmo": "pale spectral wraith in tattered grey robes with glowing eyes",
     "strażnik": "giant stone guardian golem with a halberd",
     "troll": "hulking mossy forest troll",
 }
@@ -65,8 +68,22 @@ ENEMY_VISUALS_PLURAL: dict[str, str] = {
     "wilk": "huge grey wolves with bared fangs",
     "szkielet": "undead skeleton warriors with notched swords",
     "bandyta": "masked bandits with clubs",
+    "widmo": "pale spectral wraiths in tattered grey robes with glowing eyes",
+    "troll": "hulking mossy forest trolls",
 }
-NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five"}
+# Krótka nazwa wroga (liczba pojedyncza, mnoga) do nagłówka kompozycji: "two adventurers fighting two goblins".
+ENEMY_NOUNS: dict[str, tuple[str, str]] = {
+    "goblin": ("goblin", "goblins"), "wilk": ("wolf", "wolves"), "szkielet": ("skeleton", "skeletons"),
+    "bandyta": ("bandit", "bandits"), "widmo": ("wraith", "wraiths"), "strażnik": ("stone golem", "stone golems"),
+    "troll": ("troll", "trolls"),
+}
+# Dodatki do negatywnego promptu zależne od wroga w scenie.
+ENEMY_NEGATIVES: dict[str, str] = {
+    "wilk": "werewolf, anthropomorphic wolf, wolf standing on two legs, wolf holding a weapon",
+    "widmo": "angel, wings",
+    "goblin": "orc army",
+}
+NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 # Broń z ekwipunku po angielsku (dłuższe nazwy przed krótszymi).
 WEAPONS_EN: dict[str, str] = {
     "miecz długi": "longsword", "miecz krótki": "short sword", "miecz": "sword", "sztylet": "dagger",
@@ -80,7 +97,7 @@ ENEMY_WORDS: dict[str, tuple[str, list[str]]] = {
     "wilk": ("wolf", ["werewolf", "wilk mgły", "wilka", "wilk"]),
     "szkielet": ("skeleton", ["szkielet"]),
     "bandyta": ("bandit", ["bandyta"]),
-    "widmo": ("ghost", ["wraith", "widmo", "widma"]),
+    "widmo": ("wraith", ["translucent ghost", "ghost", "spirit", "widmo", "widma"]),
     "strażnik": ("stone guardian", ["strażnik ruin", "strażnik"]),
     "troll": ("troll", ["troll leśny"]),
 }
@@ -96,10 +113,15 @@ def sheet_for(name: str, persona: dict | None = None) -> CharacterSheet:
 
 
 def state_modifiers(hp: int, max_hp: int = 100) -> str:
-    """Dynamiczne modyfikatory wyglądu zależne od stanu gry (HP)."""
+    """
+    Krótki modyfikator wyglądu zależny od HP. Długie "severely wounded, bloodied, exhausted" dla dwóch
+    postaci wypychało z promptu (limit 75 tokenów CLIP) miejsce akcji i SD rysował zamki zamiast lasu.
+    """
+    if hp <= 0:
+        return "lying unconscious on the ground"
     ratio = hp / max_hp if max_hp else 1.0
     if ratio <= 0.25:
-        return "severely wounded, bloodied, exhausted"
+        return "bloodied"
     if ratio <= 0.6:
-        return "wounded, torn clothes"
+        return "wounded"
     return ""

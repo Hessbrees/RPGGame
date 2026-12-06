@@ -18,7 +18,7 @@ Required keys:
 - "importance": integer 1-5, how visually significant and story-relevant this moment is
   (1 = idle talk, 3 = exploration, 5 = combat, discovery, death or climax)
 
-Player characters (use only these weapons and items): {characters}
+{setting_block}Player characters (use only these weapons and items): {characters}
 {enemies_block}{context_block}
 Earlier events (context only):
 {earlier}
@@ -53,6 +53,8 @@ class SceneSpec:
     source_text: str = ""
     # Wygląd wrogów obecnych w scenie - z kodu (stan gry), nie z LLM, więc zawsze zgodny z grą.
     enemies: list[str] = field(default_factory=list)
+    # Żywi wrogowie jako pary (klucz szablonu, liczba) - do nagłówka kompozycji i sprawdzania liczby postaci.
+    enemy_groups: list = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -82,13 +84,73 @@ MAX_ACTION_WORDS = 22
 
 
 def fix_character_weapons(action: str, weapons: dict[str, str]) -> str:
-    """Broń postaci w opisie akcji zgodna z ekwipunkiem (reżyser dawał Arinowi miecz i shurikeny)."""
+    """
+    Broń postaci w opisie akcji zgodna z ekwipunkiem (reżyser dawał Arinowi miecz i shurikeny).
+    Broń jest przypisywana do ostatniej wymienionej wcześniej postaci, także po przecinku
+    ("Arin dodges, his sword missing"), ale nie przez imię innej postaci.
+    """
     for name, weapon in weapons.items():
         if not weapon:
             continue
-        pattern = re.compile(rf"(\b{re.escape(name)}\b[^.;,]*?)\b(?:{WEAPON_WORDS})\b", re.IGNORECASE)
+        others = "|".join(re.escape(n) for n in weapons if n != name) or "(?!)"
+        pattern = re.compile(rf"(\b{re.escape(name)}\b(?:(?!\b(?:{others})\b)[^.;])*?)\b(?:{WEAPON_WORDS})\b",
+                             re.IGNORECASE)
         action = pattern.sub(lambda m: m.group(1) + weapon, action)
     return action
+
+
+GENDER_EN = {"mężczyzna": "male", "kobieta": "female"}
+
+
+def fix_pronouns(action: str, genders: dict[str, str]) -> str:
+    """W drużynie samych mężczyzn reżyser pisał o Arinie "her sword" - SD rysował wtedy kobietę."""
+    known = {GENDER_EN.get(g, g) for g in genders.values() if g}
+    if known != {"male"}:
+        return action
+    action = re.sub(r"\bherself\b", "himself", action, flags=re.IGNORECASE)
+    action = re.sub(r"\bshe\b", "he", action, flags=re.IGNORECASE)
+    # "her" przed rzeczownikiem to "his", w pozostałych miejscach "him".
+    action = re.sub(r"\bher\b(?=\s+[a-z])(?!\s+(?:and|as|while|with|to|in|on|at|from|before|after)\b)",
+                    "his", action, flags=re.IGNORECASE)
+    return re.sub(r"\bher\b", "him", action, flags=re.IGNORECASE)
+
+
+# Momenty, których SD 1.5 nie umie narysować (podanie mikstury, rozmowa) - dawały przypadkowe obrazy.
+NON_VISUAL_ACTION = re.compile(
+    r"\b(?:hands?|handing|passes|passing|gives?|giving|offers?|offering|speaks?|speaking|says|saying|"
+    r"talks?|talking|whispers?|asks?|asking|nods?|thinks?|ponders?)\b",
+    re.IGNORECASE,
+)
+NON_VISUAL_IMPORTANCE = 2
+
+# Miejsca spoza scenerii scenariusza (reżyser wymyślał w lesie zaułki, korytarze i tunele).
+FOREIGN_PLACES = re.compile(
+    r"\b(?:alley|street|city|town|corridor|tunnel|labyrinth|dungeon|castle|hall|chamber|room|tavern|"
+    r"ruins?|temple|cave|cavern|village)\b",
+    re.IGNORECASE,
+)
+PLACE_WORDS = re.compile(
+    r"\b(?:forest|woods?|glade|clearing|trees?|grove|thicket|ruins?|columns?|arch(?:es)?|statues?|temple|"
+    r"cave|cavern|village|castle|swamp|marsh|hills?|mountains?|road|river|lake)\b",
+    re.IGNORECASE,
+)
+TIME_WORDS = re.compile(r"\b(?:night|dusk|dawn|day|evening|morning|midnight|twilight)\b", re.IGNORECASE)
+LIGHT_SOURCE = re.compile(r"\b(?:torch\w*|fire\w*|flame\w*|lantern\w*|campfire)\b", re.IGNORECASE)
+
+
+def anchor_location(location: str, setting: str) -> str:
+    """
+    Miejsce akcji zgodne ze scenerią scenariusza. Zostaje opis reżysera, jeśli dotyczy tej samej scenerii
+    (np. "misty forest glade" w lesie), w przeciwnym razie (zaułek, korytarz, ruiny w lesie) - sceneria.
+    """
+    if not setting:
+        return location
+    own = {w.lower() for w in PLACE_WORDS.findall(setting)}
+    words = {w.lower() for w in PLACE_WORDS.findall(location or "")}
+    foreign = {w.lower() for w in FOREIGN_PLACES.findall(location or "")} - own
+    if words & own and not foreign:
+        return location
+    return setting
 
 
 def shorten_action(action: str, limit: int = MAX_ACTION_WORDS) -> str:
@@ -117,10 +179,13 @@ class SceneDirector:
         character_info: str = "",
         enemies: list[tuple[str, str]] | None = None,
         weapons: dict[str, str] | None = None,
+        genders: dict[str, str] | None = None,
+        setting: str = "",
     ) -> SceneSpec:
         """
         `enemies` to pary (klucz szablonu, angielski opis wyglądu) wrogów obecnych w scenie,
-        `weapons` - angielska nazwa broni każdej postaci (z ekwipunku).
+        `weapons` - angielska nazwa broni każdej postaci (z ekwipunku), `genders` - płeć postaci,
+        `setting` - angielski opis scenerii scenariusza (miejsce, pora dnia), który kotwiczy obraz.
         """
         enemies = enemies or []
         context_block = f"World lore (for visual details):\n{lore_context[:600]}\n" if lore_context else ""
@@ -131,6 +196,8 @@ class SceneDirector:
         )
         recent = events[-4:]
         prompt = DIRECTOR_PROMPT.format(
+            setting_block=(f"The whole adventure takes place here (the location must fit it): {setting}\n"
+                           if setting else ""),
             characters=character_info or ", ".join(character_names) or "none",
             enemies_block=enemies_block,
             context_block=context_block,
@@ -150,7 +217,18 @@ class SceneDirector:
         spec.source_text = recent[-1] if recent else ""
         spec.enemies = [visual for _, visual in enemies]
         action = fix_enemy_names(spec.action, [kind for kind, _ in enemies])
+        action = fix_pronouns(action, genders or {})
         spec.action = shorten_action(fix_character_weapons(action, weapons or {}))
+        if NON_VISUAL_ACTION.search(spec.action):
+            spec.importance = min(spec.importance, NON_VISUAL_IMPORTANCE)
+        if setting:
+            spec.location = anchor_location(spec.location, setting)
+            # Pora dnia i światło ze scenerii: wcześniej poranne słońce i księżyc przeplatały się co turę.
+            time = TIME_WORDS.search(setting)
+            spec.time_of_day = "" if time else spec.time_of_day   # pora jest już w opisie scenerii
+            if spec.location != setting and time:
+                spec.location = f"{spec.location}, {time.group(0).lower()}"
+            spec.lighting = spec.lighting if LIGHT_SOURCE.search(spec.lighting) else ""
         return spec
 
     @staticmethod

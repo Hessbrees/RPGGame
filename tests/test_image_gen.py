@@ -27,12 +27,14 @@ def test_scene_director_falls_back_on_garbage():
 
 
 def test_prompt_always_ends_with_style_even_when_scene_is_too_long():
+    from src.image_gen.prompt_builder import plain_prompt
     builder = PromptBuilder(use_triggers=True)
-    scene = SceneSpec(action=" ".join(["word"] * 200), characters_present=["Arin"])
+    scene = SceneSpec(action=" ".join(["word"] * 200), characters_present=["Arin"], location="misty forest")
     prompt, negative = builder.build(scene)
     assert prompt.endswith("highly detailed")
-    assert prompt.startswith("word")
-    assert builder._count(prompt) <= CLIP_MAX_TOKENS + 2
+    # Za długa akcja jest skracana, a postać i miejsce zostają.
+    assert prompt.startswith("(a human adventurer:1.1)") and "hooded cloak" in prompt and "misty forest" in prompt
+    assert builder._count(plain_prompt(prompt)) <= CLIP_MAX_TOKENS + 2
     assert negative
 
 
@@ -46,7 +48,7 @@ def test_character_sheets_and_hp_modifier():
     scene = SceneSpec(action="fight", characters_present=["Arin"])
     state = SimpleNamespace(name="Arin", persona={"class": "złodziej"}, hp=20)
     prompt = PromptBuilder().build(scene, [state])[0]
-    assert "hooded cloak" in prompt and "severely wounded" in prompt
+    assert "hooded cloak" in prompt and "bloodied" in prompt
     assert "hooded cloak" not in PromptBuilder(use_character_sheets=False).build(scene, [state])[0]
 
 
@@ -101,11 +103,11 @@ class DirectorLLM:
 
 def make_pipeline(tmp_path, monkeypatch, importance=5, **config_overrides):
     config = ImageGenConfig(mode="deferred", output_dir=str(tmp_path), unload_ollama=False, lora_paths=[],
-                            **config_overrides)
+                            **{"candidates": 1, **config_overrides})
     pipeline = IllustrationPipeline(DirectorLLM(importance), config)
     pipeline._tokenizer_ready = True
     monkeypatch.setattr(pipeline.generator, "generate",
-                        lambda prompt, negative_prompt="", seed=None: Image.new("RGB", (8, 8), "blue"))
+                        lambda prompt, negative_prompt="", seed=None, **kw: Image.new("RGB", (8, 8), "blue"))
     return pipeline
 
 
@@ -195,10 +197,12 @@ def test_two_characters_use_compact_sheets_so_enemy_and_place_fit_in_clip_budget
     from src.image_gen.pipeline import IllustrationPipeline as Pipeline
     scene = SceneSpec(action="the party fights", characters_present=["Arin", "Theron"],
                       enemies=["two small green-skinned goblins with pointed ears and rusty knives"],
-                      location="misty forest glade", mood="tense")
-    prompt = PromptBuilder(use_triggers=False).build(scene)[0]
-    assert "goblins" in prompt and "misty forest glade" in prompt and "tense atmosphere" in prompt
+                      location="misty forest glade", mood="tense", enemy_groups=[("goblin", 2)])
+    prompt, negative = PromptBuilder(use_triggers=False).build(scene)
+    assert prompt.startswith("(two human adventurers facing two goblins, wide shot:1.1)")
+    assert "(two small green-skinned goblins" in prompt and "misty forest glade" in prompt
     assert "shield" not in prompt and "twin daggers" not in prompt
+    assert "orc army" in negative
     state = SimpleNamespace(active_npcs=[SimpleNamespace(kind="goblin", hostile=True)] * 2)
     assert Pipeline._enemies(state) == [("goblin", "two small green-skinned goblins with pointed ears and rusty knives")]
 
@@ -223,3 +227,120 @@ def test_character_weapons_follow_inventory_and_long_actions_are_shortened():
     state = SimpleNamespace(players=[SimpleNamespace(name="Arin", inventory=["sztylet", "pochodnia"]),
                                      SimpleNamespace(name="Theron", inventory=["miecz długi"])])
     assert IllustrationPipeline._weapons(state) == weapons
+
+
+# ---------------------------------------------------------------------------
+# Postacie w kadrze: liczba, wagi, miejsce i wybór najlepszego wariantu
+# ---------------------------------------------------------------------------
+
+def test_composition_header_and_weighted_segments():
+    from src.image_gen.prompt_builder import composition_header, plain_prompt, weighted_segments
+    assert composition_header(2, [("goblin", 2)]) == "two human adventurers facing two goblins, wide shot"
+    assert composition_header(1, [("wilk", 1), ("troll", 1)]) == "a human adventurer facing a wolf and a troll, wide shot"
+    assert composition_header(2, []) == "two human adventurers side by side, wide shot"
+    assert weighted_segments("a, (b c:1.2), d") == [("a, ", 1.0), ("b c", 1.2), (", d", 1.0)]
+    assert plain_prompt("(x:1.1), y") == "x, y"
+
+
+def test_wounds_are_short_and_do_not_push_location_out_of_the_prompt():
+    from src.image_gen.prompt_builder import plain_prompt
+    players = [SimpleNamespace(name=n, persona={}, hp=5) for n in NAMES]
+    scene = SceneSpec(action="Arin dodges the skeleton's sword while Theron stands firm and parries a heavy blow",
+                      characters_present=NAMES, enemies=["two undead skeleton warriors with notched swords"],
+                      enemy_groups=[("szkielet", 2)], location="dark misty forest at night", mood="tense")
+    prompt = PromptBuilder(use_triggers=False).build(scene, players)[0]
+    assert "dark misty forest at night" in prompt and prompt.count("bloodied") == 2
+    assert "exhausted" not in prompt
+    assert PromptBuilder()._count(plain_prompt(prompt)) <= CLIP_MAX_TOKENS + 2
+
+
+def test_director_fixes_pronouns_weapons_places_and_demotes_item_handover():
+    from src.image_gen.scene_director import anchor_location, fix_pronouns
+    setting = "dark misty forest at night, black tree trunks"
+    weapons = {"Arin": "dagger", "Theron": "longsword"}
+    genders = {"Arin": "mężczyzna", "Theron": "mężczyzna"}
+
+    def run(answer):
+        llm = SimpleNamespace(complete=lambda prompt: json.dumps(answer))
+        return SceneDirector(llm).analyze(["GM: walka"], NAMES, weapons=weapons, genders=genders, setting=setting)
+
+    spec = run({"location": "Dark alley under moonlight", "action": "Arin dodges, her sword missing the skeleton",
+                "importance": 5, "time_of_day": "dawn", "lighting": "dappled sunlight"})
+    assert spec.action == "Arin dodges, his dagger missing the skeleton"
+    assert spec.location == setting and spec.time_of_day == "" and spec.lighting == ""
+    assert spec.importance == 5
+
+    spec = run({"location": "misty forest glade", "action": "Arin hands Theron a healing potion", "importance": 5,
+                "lighting": "torchlight"})
+    assert spec.importance == 2 and spec.location == "misty forest glade, night" and spec.lighting == "torchlight"
+
+    assert anchor_location("Dark ruins of Elderath", setting) == setting
+    assert anchor_location("dark forest tunnel", setting) == setting
+    assert fix_pronouns("she strikes her foe", {"Arin": "kobieta"}) == "she strikes her foe"
+    assert fix_pronouns("the wraith grabs her", genders) == "the wraith grabs him"
+
+
+def test_pipeline_draws_whole_party_with_counts_and_keeps_best_candidate(tmp_path, monkeypatch):
+    pipeline = make_pipeline(tmp_path, monkeypatch, candidates=3)
+    pipeline.setting = "dark misty forest at night"
+    chosen = {}
+
+    def pick(images, check):
+        chosen["check"] = check
+        return 2, [{"total": 1.0}, {"total": 2.0}, {"total": 3.0}]
+
+    pipeline.picker = SimpleNamespace(pick=pick, free=lambda: None)
+    goblins = [SimpleNamespace(kind="goblin", hostile=True, active=a) for a in (True, True, False)]
+    state = SimpleNamespace(players=[SimpleNamespace(name=n, persona={"gender": "mężczyzna"}, hp=100, inventory=[])
+                                     for n in NAMES], active_npcs=goblins)
+    pipeline.on_event(narration(1), state, ["GM: walka"])
+    job = pipeline.queue[0]
+    assert job.scene.characters_present == NAMES            # reżyser nie wybrał nikogo - w walce cała drużyna
+    assert job.scene.enemy_groups == [("goblin", 2)]       # martwy goblin nie jest liczony
+    assert job.prompt.startswith("fantasy battle scene, two human adventurers facing two goblins in")
+    assert [f.kind for f in job.figures] == ["hero", "hero", "goblin", "goblin"]   # ramki GLIGEN
+    pipeline.flush()
+    record = pipeline.gallery.records()[0]
+    assert record["seed"] == job.seed + 2000 and record["selection"]["chosen"] == 2
+    check = chosen["check"]
+    assert check.subjects[-1] == "a goblin" and check.counts[0][1] == 1   # poprawna opcja: "two goblins"
+    assert check.counts[-1][0][check.counts[-1][1]].endswith("four figures")
+
+
+def test_slain_enemy_kind_is_described_as_fallen():
+    state = SimpleNamespace(active_npcs=[SimpleNamespace(kind="wilk", hostile=True, active=False)])
+    assert IllustrationPipeline._enemies(state) == [("wilk", "a slain wolf lying on the ground")]
+    assert IllustrationPipeline._enemy_groups(state) == []
+
+
+def test_scenario_visual_setting_is_parsed():
+    from src.game_state.scenario import load_scenario
+    assert "forest" in load_scenario("las_szeptow").visual
+    assert "ruins" in load_scenario("ruiny_elderath").visual
+
+
+def test_layout_gives_each_figure_its_own_box_and_detector_counts():
+    from src.image_gen.layout import expected_counts, plan_layout
+    players = [SimpleNamespace(name="Arin", persona={}, hp=50), SimpleNamespace(name="Theron", persona={}, hp=0)]
+    scene = SceneSpec(characters_present=NAMES, enemy_groups=[("goblin", 2)])
+    figures = plan_layout(scene, players)
+    assert [f.kind for f in figures] == ["hero", "hero", "goblin", "goblin"]
+    assert figures[0].phrase.endswith("wounded") and "unconscious" in figures[1].phrase
+    assert figures[1].box[1] > 0.7                                   # nieprzytomny leży przy dolnej krawędzi
+    assert all(f.box[2] <= 0.48 for f in figures[:2]) and all(f.box[0] >= 0.52 for f in figures[2:])
+    assert figures[2].phrase == "small green-skinned goblin with pointed ears and a rusty knife"
+    assert expected_counts(figures) == {"hero": 2, "goblin": 2}
+    calm = plan_layout(SceneSpec(characters_present=["Arin"]), players)
+    assert len(calm) == 1 and calm[0].box[0] >= 0.1                  # bez wrogów bohater na środku
+
+
+def test_detection_picker_prefers_image_with_right_number_of_figures():
+    from src.image_gen.selection import DetectionPicker, SceneCheck
+    picker = DetectionPicker()
+    results = {"a": [("hero", 0.5, []), ("hero", 0.4, []), ("goblin", 0.6, []), ("goblin", 0.3, [])],
+               "b": [("hero", 0.9, []), ("goblin", 0.9, []), ("goblin", 0.8, []), ("goblin", 0.8, [])],
+               "c": [("goblin", 0.9, []), ("goblin", 0.9, [])]}
+    picker.detect = lambda image, queries: results[image]
+    best, scores = picker.pick(["c", "b", "a"], SceneCheck("", expected={"hero": 2, "goblin": 2}))
+    assert best == 2 and scores[2]["missing_or_extra"] == 0
+    assert scores[1]["missing_or_extra"] == 2 and scores[0]["missing_or_extra"] == 2

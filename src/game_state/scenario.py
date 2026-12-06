@@ -12,6 +12,7 @@ TEMPLATE_PREFIX = "scenario_template"
 
 SECTION_NAMES = {
     "miejsce": "location",
+    "obraz miejsca": "visual",
     "wstęp": "intro",
     "cel": "goal",
     "spotkania": "encounters",
@@ -48,6 +49,8 @@ class Scenario:
     encounters: list[tuple[str, int]] = field(default_factory=list)  # (klucz wroga, liczba)
     endings: str = ""
     gm_notes: str = ""   # wiedza tylko dla Mistrza Gry (trafia do hidden_info)
+    # Sceneria po angielsku dla ilustracji (miejsce i pora dnia) - obrazy zostają w miejscu przygody.
+    visual: str = ""
 
 
 DEFAULT_SCENARIO_FALLBACK = Scenario(
@@ -57,6 +60,7 @@ DEFAULT_SCENARIO_FALLBACK = Scenario(
     intro="Początek przygody w Lesie Szeptów",
     goal="Przetrwać w lesie i odkryć źródło szeptów.",
     encounters=[("goblin", 2), ("wilk", 1)],
+    visual="dark misty forest at night, black tree trunks, silver leaves, pale blue wisps of light",
 )
 
 

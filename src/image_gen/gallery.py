@@ -20,6 +20,8 @@ class ImageRecord:
     scene: dict = field(default_factory=dict)
     image_file: str = ""
     event_id: int | None = None   # zdarzenie sesji (narracja GM), które ilustruje obraz - do raportu sesji
+    selection: dict = field(default_factory=dict)   # warianty (seedy) i ich oceny, gdy było ich kilka
+    layout: list = field(default_factory=list)      # ramki postaci (GLIGEN): opis i położenie
     created: str = field(default_factory=lambda: datetime.now().isoformat(timespec="seconds"))
 
 

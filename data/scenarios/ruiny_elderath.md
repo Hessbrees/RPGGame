@@ -3,6 +3,9 @@
 ## Miejsce
 Ruiny Elderath
 
+## Obraz miejsca
+moonlit elven ruins at night, crumbling columns, ivy-covered arches, mossy elf statues
+
 ## Wstęp
 Mgła rozstępuje się, odsłaniając pokruszone kolumny, zarośnięte bluszczem łuki i mchem pokryte posągi elfów w świetle księżyca. Dwoje poszukiwaczy przygód dociera do Ruin Elderath, by odzyskać artefakt dla Kolegium Magów.
 
