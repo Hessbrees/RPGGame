@@ -10,7 +10,8 @@ STYLE_TRIGGER = "rpgstyle"
 # Wspólny negatywny prompt.
 NEGATIVE_PROMPT = (
     "blurry, low quality, deformed, extra limbs, extra fingers, bad anatomy, "
-    "text, watermark, signature, cropped, out of frame, modern clothing"
+    "text, watermark, signature, cropped, out of frame, modern clothing, "
+    "comic panels, collage, split screen, lightsaber, glowing sword, sci-fi"
 )
 
 
@@ -22,25 +23,66 @@ class CharacterSheet:
     appearance: str
     trigger_token: str = ""          # token aktywujący LoRA postaci (pusty, jeśli brak LoRA)
     aliases: list[str] = field(default_factory=list)
+    # Krótki opis na sceny z kilkoma postaciami: dwie pełne karty zajmowały ~45 z 75 tokenów CLIP
+    # i z promptu wypadali wrogowie, miejsce i światło.
+    short: str = ""
 
     def matches(self, text: str) -> bool:
         text_lower = text.lower()
         return any(n.lower() in text_lower for n in [self.name, *self.aliases])
 
-    def render(self, use_trigger: bool = True) -> str:
+    def render(self, use_trigger: bool = True, compact: bool = False) -> str:
         token = f"{self.trigger_token} " if (use_trigger and self.trigger_token) else ""
-        return f"{token}{self.appearance}"
+        return f"{token}{self.short if compact and self.short else self.appearance}"
 
 
+# Karty zgodne z ekwipunkiem z gry (Theron nie ma tarczy, Arin ma jeden sztylet).
 DEFAULT_SHEETS: dict[str, CharacterSheet] = {
     "Arin": CharacterSheet(
         name="Arin",
-        appearance="a lean young thief, dark hooded cloak, short black hair, sharp green eyes, leather armor, twin daggers",
+        appearance="a lean young thief, dark hooded cloak, short black hair, sharp green eyes, leather armor, a single dagger",
+        short="hooded young thief with a dagger",
     ),
     "Theron": CharacterSheet(
         name="Theron",
-        appearance="a broad-shouldered veteran warrior, silver-trimmed plate armor, short brown beard, scarred face, longsword and shield",
+        appearance="a broad-shouldered veteran warrior, silver-trimmed plate armor, short brown beard, scarred face, a longsword",
+        short="bearded warrior in plate armor with a longsword",
     ),
+}
+
+# Wygląd wrogów po angielsku (polskie nazwy typu "wilk" model dyfuzyjny ignoruje), klucz = szablon wroga.
+ENEMY_VISUALS: dict[str, str] = {
+    "goblin": "small green-skinned goblin with pointed ears and a rusty knife",
+    "wilk": "huge grey wolf with bared fangs",
+    "szkielet": "undead skeleton warrior with a notched sword",
+    "bandyta": "masked bandit with a club",
+    "widmo": "translucent pale ghost in tattered robes with glowing eyes",  # "guardian" dawał anioła w zbroi
+    "strażnik": "giant stone guardian golem with a halberd",
+    "troll": "hulking mossy forest troll",
+}
+ENEMY_VISUALS_PLURAL: dict[str, str] = {
+    "goblin": "small green-skinned goblins with pointed ears and rusty knives",
+    "wilk": "huge grey wolves with bared fangs",
+    "szkielet": "undead skeleton warriors with notched swords",
+    "bandyta": "masked bandits with clubs",
+}
+NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five"}
+# Broń z ekwipunku po angielsku (dłuższe nazwy przed krótszymi).
+WEAPONS_EN: dict[str, str] = {
+    "miecz długi": "longsword", "miecz krótki": "short sword", "miecz": "sword", "sztylet": "dagger",
+    "nóż": "knife", "topór": "axe", "włócznia": "spear", "kusza": "crossbow", "łuk": "bow",
+    "maczuga": "mace", "kostur": "staff", "pałka": "club",
+}
+
+# Słowa, którymi reżyser sceny (LLM) nazywa wrogów błędnie albo po polsku -> poprawna angielska nazwa.
+ENEMY_WORDS: dict[str, tuple[str, list[str]]] = {
+    "goblin": ("goblin", ["goblin"]),
+    "wilk": ("wolf", ["werewolf", "wilk mgły", "wilka", "wilk"]),
+    "szkielet": ("skeleton", ["szkielet"]),
+    "bandyta": ("bandit", ["bandyta"]),
+    "widmo": ("ghost", ["wraith", "widmo", "widma"]),
+    "strażnik": ("stone guardian", ["strażnik ruin", "strażnik"]),
+    "troll": ("troll", ["troll leśny"]),
 }
 
 

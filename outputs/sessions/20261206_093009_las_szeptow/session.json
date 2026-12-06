@@ -1,0 +1,27 @@
+{
+  "started": "2026-12-06T09:30:09",
+  "status": "victory",
+  "models": {
+    "gm": "llama3",
+    "players": [
+      "llama3"
+    ]
+  },
+  "scenario": "Las Szeptów",
+  "vibe": "zrównoważona",
+  "players": [
+    {
+      "name": "Arin",
+      "class": "złodziej",
+      "traits": "przebiegły, skryty, nie ufa obcym"
+    },
+    {
+      "name": "Theron",
+      "class": "wojownik",
+      "traits": "odważny, honorowy, lojalny"
+    }
+  ],
+  "images": 20,
+  "turns": 27,
+  "finished": "2026-12-06T10:07:07"
+}

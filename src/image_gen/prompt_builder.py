@@ -35,20 +35,24 @@ class PromptBuilder:
         player_states = player_states or []
         by_name = {p.name: p for p in player_states}
 
+        # Kolejność = priorytet przy ucinaniu do 75 tokenów CLIP: akcja, wrogowie, postacie, miejsce, światło, nastrój.
         parts: list[str] = [scene.action] if scene.action else []
+        parts += scene.enemies
 
         if self.use_character_sheets:
+            compact = len(scene.characters_present) > 1
             for name in scene.characters_present:
                 state = by_name.get(name)
                 sheet: CharacterSheet = sheet_for(name, state.persona if state else None)
-                piece = sheet.render(use_trigger=self.use_triggers)
+                piece = sheet.render(use_trigger=self.use_triggers, compact=compact)
                 if state:
                     modifier = state_modifiers(state.hp)
                     if modifier:
                         piece += f", {modifier}"
                 parts.append(piece)
 
-        parts += [scene.location, scene.time_of_day, scene.lighting, f"{scene.mood} atmosphere"]
+        mood = ", ".join(scene.mood) if isinstance(scene.mood, (list, tuple)) else scene.mood
+        parts += [scene.location, scene.time_of_day, scene.lighting, f"{mood} atmosphere" if mood else ""]
 
         style = f"{STYLE_TRIGGER}, {self.style_prefix}" if self.use_triggers else self.style_prefix
         scene_prompt = ", ".join(p.strip(" ,.") for p in parts if p and p.strip())

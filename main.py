@@ -2,6 +2,7 @@ import argparse
 import faulthandler
 import os
 import sys
+import traceback
 import webbrowser
 from dotenv import load_dotenv
 from llama_index.llms.ollama import Ollama
@@ -16,8 +17,10 @@ from src.session.pdf import html_to_pdf
 load_dotenv()
 
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
 OLLAMA_EMBEDDING_MODEL = os.getenv("OLLAMA_EMBEDDING_MODEL", "nomic-embed-text")
+OLLAMA_CONTEXT_WINDOW = int(os.getenv("OLLAMA_CONTEXT_WINDOW", "8192"))
+OLLAMA_MAX_TOKENS = int(os.getenv("OLLAMA_MAX_TOKENS", "800"))
 MAX_PLAYERS = 2
 
 
@@ -65,7 +68,13 @@ def main():
         return
 
     def make_llm(model: str) -> Ollama:
-        return Ollama(model=model, base_url=OLLAMA_BASE_URL, request_timeout=300.0)
+        # Okno kontekstu ustawiamy jawnie: bez tego qwen2.5/mistral dostają 32k tokenów, a ich bufor
+        # kontekstu nie mieści się w 6 GB VRAM (prompty gry mają najwyżej ~3 tys. tokenów).
+        # num_predict ogranicza długość odpowiedzi: qwen2.5 potrafił wpaść w pętlę i generować aż do
+        # przekroczenia czasu zapytania (najdłuższe potrzebne odpowiedzi to ~400 tokenów).
+        return Ollama(model=model, base_url=OLLAMA_BASE_URL, request_timeout=300.0,
+                      context_window=OLLAMA_CONTEXT_WINDOW,
+                      additional_kwargs={"num_predict": OLLAMA_MAX_TOKENS})
 
     llm = make_llm(OLLAMA_MODEL)
     gm_llm = make_llm(args.gm_model) if args.gm_model else None
@@ -83,6 +92,7 @@ def main():
         image_config.mode = args.illustrate
     if args.lora:
         image_config.lora_paths = args.lora
+    image_config.planned_turns = args.turns   # ilustracje rozłożone na całą sesję
     used_models = [args.gm_model, *(args.player_model or [])]
     image_config.ollama_extra_models = [m for m in dict.fromkeys(used_models) if m and m != OLLAMA_MODEL]
 
@@ -143,6 +153,21 @@ def main():
         faulthandler.dump_traceback_later(args.debug_hang, exit=False)
 
 
+def run_from_launcher_window() -> None:
+    """
+    Gra uruchomiona z okna startowego ma własne okno konsoli (RPGGAME_PAUSE=1): po końcu gry albo błędzie
+    czekamy na Enter, żeby wynik, linki do raportu i ewentualny błąd nie zniknęły razem z oknem.
+    """
+    try:
+        main()
+    except (Exception, KeyboardInterrupt):
+        traceback.print_exc()
+    input("\nNaciśnij Enter, aby zamknąć to okno…")
+
+
 if __name__ == "__main__":
-    main()
+    if os.getenv("RPGGAME_PAUSE") == "1":
+        run_from_launcher_window()
+    else:
+        main()
 

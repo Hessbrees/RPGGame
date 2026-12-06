@@ -14,9 +14,9 @@ from .mechanics import (
     roll_dice,
     skill_check,
 )
-from .state_updater import MAX_HP, StateUpdate, apply_state_update
+from .state_updater import MAX_HP, MAX_INVENTORY, StateUpdate, apply_state_update
 
-INTENT_KINDS = {"attack", "defend", "use_item", "flee", "check", "other"}
+INTENT_KINDS = {"attack", "defend", "use_item", "give", "flee", "check", "other"}
 JSON_BLOCK = re.compile(r"\{.*\}", re.DOTALL)
 
 # Rdzenie słów (polska fleksja), dopasowywane na początku wyrazu.
@@ -24,6 +24,8 @@ ATTACK_STEMS = ("atak", "uderz", "tnę", "rąb", "dźg", "dzg", "strzel", "zabij
 DEFEND_STEMS = ("bronię", "bronić", "obron", "osłani", "osłon", "blokuj", "unik", "zasłani", "tarcz")
 FLEE_STEMS = ("ucie", "wycof", "czmych", "zwiew")
 ITEM_STEMS = ("używ", "użyj", "użyc", "wypij", "piję", "pij", "zażyw", "opatru", "zjadam")
+# Podanie przedmiotu towarzyszowi ("podaję Theronowi miksturę", "daję mu sztylet").
+GIVE_STEMS = ("poda", "daj", "daję", "dam", "przekaz", "wręcz", "oddaj", "oddaję")
 # Czynności poza walką, których wynik nie jest pewny - rozstrzyga je test k20.
 CHECK_STEMS = (
     "szuk", "przeszuk", "bada", "badam", "zbada", "nasłuch", "nasluch", "śledz", "śledź", "tropi", "skrad",
@@ -81,6 +83,8 @@ def heuristic_intent(action: str) -> ActionIntent:
         kind = "attack"
     elif _word_starts(action, DEFEND_STEMS):
         kind = "defend"
+    elif _word_starts(action, GIVE_STEMS):
+        kind = "give"
     elif _word_starts(action, ITEM_STEMS):
         kind = "use_item"
     else:
@@ -229,42 +233,79 @@ def resolve_player_action(
         outcome = "sukces" if check.success else "porażka"
         result.lines.append(f"{player.name}: sprawdzenie k20={check.roll}+{player.attack_bonus // 2}={check.total} vs DC {check.dc} - {outcome}.")
 
-    elif intent.kind == "use_item":
-        _resolve_item(player, intent, rng, result, state)
+    elif intent.kind in ("use_item", "give"):
+        _resolve_item(player, intent, rng, result, state, action_text)
 
     return result
 
 
-def _ally_target(intent: ActionIntent, player: PlayerState, state: GameState | None) -> PlayerState | None:
-    """Sojusznik wskazany jako cel użycia przedmiotu (np. podanie mikstury towarzyszowi)."""
-    if state is None or not intent.target:
+def _ally_target(intent: ActionIntent, player: PlayerState, state: GameState | None,
+                 action_text: str = "") -> PlayerState | None:
+    """
+    Sojusznik, któremu gracz podaje przedmiot albo którego leczy. Klasyfikator często nie podaje celu
+    ("podam Theronowi miksturę" bez pola target) - wtedy szukamy imienia w treści akcji z czasownikiem
+    podawania, a przy jawnym "give" i jednym towarzyszu bierzemy właśnie jego.
+    """
+    if state is None:
         return None
-    return next((p for p in state.players if p is not player and _mentions(intent.target, p.name)), None)
+    allies = [p for p in state.players if p is not player]
+    if intent.target:
+        found = next((p for p in allies if _mentions(intent.target, p.name)), None)
+        if found is not None:
+            return found
+    giving = intent.kind == "give" or _word_starts(action_text, GIVE_STEMS)
+    if giving and action_text:
+        found = next((p for p in allies if _mentions(action_text, p.name)), None)
+        if found is not None:
+            return found
+    if intent.kind == "give" and len(allies) == 1:
+        return allies[0]
+    return None
+
+
+def _named_item(text: str, inventory: list[str]) -> str:
+    """Przedmiot z ekwipunku wspomniany w treści akcji (gdy klasyfikator nie podał pola item)."""
+    return next((item for item in inventory if text and _mentions(text, item)), "")
 
 
 def _resolve_item(player: PlayerState, intent: ActionIntent, rng: random.Random, result: Resolution,
-                  state: GameState | None = None) -> None:
-    if not intent.item:
+                  state: GameState | None = None, action_text: str = "") -> None:
+    item_text = intent.item or _named_item(action_text, player.inventory)
+    if not item_text:
         return  # nie wiadomo, o jaki przedmiot chodzi - zostaje opis narracyjny
-    owned = _find_item(intent.item, player.inventory)
+    owned = _find_item(item_text, player.inventory)
     if owned is None:
         result.invalid_item = True
-        result.lines.append(f"{player.name} nie ma przedmiotu \"{intent.item}\" w ekwipunku - akcja się nie udaje.")
+        result.lines.append(f"{player.name} nie ma przedmiotu \"{item_text}\" w ekwipunku - akcja się nie udaje.")
         return
+    ally = _ally_target(intent, player, state, action_text)
     heal_dice = next((d for key, d in HEAL_ITEMS.items() if key in owned.lower()), None)
     if heal_dice is None:
+        if ally is not None:
+            _give_item(player, ally, owned, result)
         return  # przedmiot bez efektu mechanicznego (np. pochodnia) - opisuje go GM
-    patient = _ally_target(intent, player, state) or player
+    patient = ally or player
     if patient.hp >= MAX_HP:
         result.lines.append(f"{patient.name} ma pełne zdrowie - {player.name} nie zużywa przedmiotu: {owned}.")
         return
-    if patient is player:
-        changes = apply_state_update(player, StateUpdate(hp_change=roll_dice(heal_dice, rng), items_lost=[owned]))
-        result.lines.append(f"{player.name} używa: {owned} ({', '.join(changes) or 'bez efektu'}).")
-        return
     apply_state_update(player, StateUpdate(items_lost=[owned]))
     changes = apply_state_update(patient, StateUpdate(hp_change=roll_dice(heal_dice, rng)))
-    result.lines.append(f"{player.name} używa: {owned} na {patient.name} ({', '.join(changes) or 'bez efektu'}).")
+    if not patient.active and patient.hp > 0:
+        patient.active = True   # mikstura stawia na nogi nieprzytomnego towarzysza
+        changes.append("odzyskuje przytomność")
+    target = "" if patient is player else f" na {patient.name}"
+    result.lines.append(f"{player.name} używa: {owned}{target} ({', '.join(changes) or 'bez efektu'}).")
+
+
+def _give_item(giver: PlayerState, receiver: PlayerState, item: str, result: Resolution) -> None:
+    """Przekazanie przedmiotu między graczami (naprawdę zmienia ekwipunki - wcześniej robiła to tylko narracja)."""
+    if len(receiver.inventory) >= MAX_INVENTORY:
+        result.lines.append(f"{receiver.name} nie ma miejsca na {item} - {giver.name} zatrzymuje przedmiot.")
+        return
+    giver.inventory.remove(item)
+    receiver.inventory.append(item)
+    result.kind = "give"
+    result.lines.append(f"{giver.name} przekazuje: {item} -> {receiver.name}.")
 
 
 def resolve_enemy_turn(state: GameState, rng: random.Random) -> Resolution:

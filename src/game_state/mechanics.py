@@ -42,6 +42,17 @@ ENEMY_TEMPLATES: dict[str, tuple[str, int, int, int, str]] = {
     "troll": ("Troll Leśny", 60, 14, 6, "2k10+6"),
 }
 
+# Czym walczy dany wróg (narrator bez tego daje wilkom miecze, a widmom zęby).
+ENEMY_ATTACKS: dict[str, str] = {
+    "goblin": "zardzewiały nóż i ostre zęby",
+    "wilk": "kły i pazury (to zwierzę - nie ma broni)",
+    "szkielet": "wyszczerbiony stary miecz",
+    "bandyta": "pałka i nóż",
+    "widmo": "lodowaty dotyk widmowych dłoni (to duch - nie ma ciała ani krwi)",
+    "strażnik": "kamienna halabarda",
+    "troll": "potężne pięści i wyrwany konar",
+}
+
 
 def roll_dice(spec: str, rng: random.Random) -> int:
     """Rzuca kośćmi w notacji '2k6+3' (lub '2d6+3'); wynik nie jest mniejszy od 0."""
@@ -131,12 +142,13 @@ def create_enemies(key: str, count: int, difficulty: float = 1.0) -> list[NpcSta
         label = f"{name} {i + 1}" if count > 1 else name
         enemies.append(NpcState(
             name=label,
-            description=f"{name} (wróg)",
+            description=f"{name}, walczy: {ENEMY_ATTACKS.get(key, 'bronią')}",
             hp=scaled_hp,
             max_hp=scaled_hp,
             ac=ac,
             attack_bonus=scaled_bonus,
             damage=damage,
             damage_mult=difficulty,
+            kind=key,
         ))
     return enemies

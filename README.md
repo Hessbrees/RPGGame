@@ -50,13 +50,16 @@ src/
 │   ├── game_state.py         ← PlayerState, NpcState, GameState
 │   ├── mechanics.py          ← kości, ataki, testy, szablony wrogów
 │   ├── combat.py             ← klasyfikacja i rozstrzyganie akcji, tura wrogów, trudność dynamiczna
+│   ├── party.py              ← drużyna: persony, statystyki i ekwipunek startowy
 │   ├── scenario.py           ← wczytywanie scenariuszy i profili vibe z data/
 │   └── state_updater.py      ← parser odpowiedzi arbitra, stosowanie zmian HP/ekwipunku, filtr narracji
 ├── session/
 │   ├── log.py                ← SessionLog: jedno wejście dla zdarzeń (terminal + zapis)
 │   ├── console.py            ← kolorowy terminal (rich) albo zwykły tekst przy przekierowaniu do pliku
 │   ├── recorder.py           ← folder sesji: events.jsonl, session.json, session.html, spis sesji
-│   └── report.py             ← raport HTML sesji i strona ze spisem sesji
+│   ├── report.py             ← raport HTML sesji (ze stylem do druku) i strona ze spisem sesji
+│   └── pdf.py                ← zapis raportu do PDF (Edge/Chrome w trybie bez okna)
+├── launcher.py               ← okno startowe (tkinter): parametry sesji i start gry
 └── image_gen/
     ├── config.py             ← konfiguracja (zmienne IMAGE_*)
     ├── scene_director.py
@@ -113,6 +116,10 @@ cp .env.example .env
 
 ## Uruchomienie
 
+**Okno startowe:** dwuklik na `RPGGame.cmd` (albo `python -m src.launcher`). W formularzu wybierasz scenariusz, styl, liczbę tur i graczy, modele Mistrza Gry i każdego gracza (lista z Ollamy), ilustracje, ziarno kości oraz opcje (raport w przeglądarce, PDF, kontynuacja dziennika, zwykły tekst). „Rozpocznij grę” uruchamia `main.py` z tymi parametrami w osobnym oknie konsoli, które po grze czeka na Enter. Pod formularzem widać odpowiadającą komendę. Ostatnie ustawienia zapisują się w `.launcher_settings.json`, a przyciski otwierają ostatni raport i spis sesji.
+
+Z linii poleceń:
+
 ```bash
 python main.py
 ```
@@ -140,14 +147,15 @@ python main.py --illustrate deferred --lora outputs/lora/style_r16/best --turns 
 | `--no-pdf` | nie zapisuj raportu do PDF (domyślnie `session.pdf` powstaje obok `session.html`) |
 | `--plain` | zwykły tekst w terminalu zamiast kolorowych paneli |
 
-Przykład z różnymi modelami: `python main.py --gm-model qwen2.5:7b --player-model llama3 mistral`. Ollama sama wymienia modele w pamięci GPU, więc przy 6 GB VRAM każda zmiana modelu w trakcie tury chwilę trwa.
+Okno kontekstu modeli ustawia `OLLAMA_CONTEXT_WINDOW` (domyślnie 8192; bez tego qwen2.5 i mistral dostają 32k tokenów i nie mieszczą się w 6 GB VRAM). `OLLAMA_MAX_TOKENS` (domyślnie 800) ogranicza długość odpowiedzi - qwen2.5 potrafił wpaść w pętlę i generować aż do przekroczenia czasu zapytania. Domyślny model to `qwen2.5:7b` (najlepszy polski i najmniej wymyślonych wrogów w porównaniu z llama3 i mistral). Przykład z różnymi modelami: `python main.py --gm-model qwen2.5:7b --player-model llama3 mistral`. Ollama sama wymienia modele w pamięci GPU, więc przy 6 GB VRAM każda zmiana modelu w trakcie tury chwilę trwa.
 
 ### Przebieg rozgrywki
 
-- **Rozmowa swobodna (jak przy stole):** każdy gracz odpowiada w trzech liniach: `MÓWIĘ:` (co postać mówi do drużyny), `ROBIĘ:` (jedna czynność albo `-`) i `PYTAM MG:` (pytanie o świat albo `-`). Parser toleruje markdown, brak polskich znaków i etykiety w środku linii, a bez etykiet cały tekst jest wypowiedzią. Czynności niepewne (badanie, nasłuchiwanie, skradanie, wspinaczka…) rozstrzyga test k20 vs DC 12 w kodzie. Po każdej rundzie **Mistrz Gry odpowiada drużynie**: odpowiada na pytania, opisuje skutki czynności zgodnie z wynikiem testu i dodaje nowy szczegół, który popycha historię. Zna nadchodzące zagrożenie ze scenariusza, więc może je zapowiadać. Kończy linią `DALEJ: ROZMOWA` albo `DALEJ: STARCIE`; starcie zaczyna się najwcześniej po 2 odpowiedziach GM, a po 3 zagrożenie nadchodzi samo. Wrogów wprowadza system, a GM opisuje ich pojawienie się pod dokładnie tymi nazwami.
+- **Rozmowa swobodna (jak przy stole):** każdy gracz odpowiada w trzech liniach: `MÓWIĘ:` (co postać mówi do drużyny), `ROBIĘ:` (jedna czynność albo `-`) i `PYTAM MG:` (pytanie o świat albo `-`). Parser toleruje markdown, brak polskich znaków i etykiety w środku linii, a bez etykiet cały tekst jest wypowiedzią. Czynności niepewne (badanie, nasłuchiwanie, skradanie, wspinaczka…) rozstrzyga test k20 vs DC 12 w kodzie. Po każdej rundzie **Mistrz Gry odpowiada drużynie**: odpowiada na pytania, opisuje skutki czynności zgodnie z wynikiem testu i dodaje nowy szczegół, który popycha historię. Zna nadchodzące zagrożenie ze scenariusza i tylko je może zapowiadać (nie potwierdza błędnych domysłów graczy), a po starciu wie, jak się skończyło (np. że wilk uciekł – ta informacja trafia też do graczy). Kończy znacznikiem `DALEJ: ROZMOWA` albo `DALEJ: STARCIE` (rozpoznawanym także w środku akapitu); starcie zaczyna się najwcześniej po 2 odpowiedziach GM, a po 3 zagrożenie nadchodzi samo. Wrogów wprowadza system, a GM opisuje ich pojawienie się pod dokładnie tymi nazwami.
 - **Drużyna:** każdy gracz wie, kto jest w drużynie i że sobie ufacie, a w starciu widzi „walczysz ramię w ramię z …” (cechy w rodzaju „nie ufa obcym” nie dotyczą towarzysza).
-- **Starcie (tryb turowy):** gracz kończy odpowiedź linią `AKCJA: ...`, a GM-LLM klasyfikuje tylko tę deklarację (atak, obrona, przedmiot, ucieczka, sprawdzenie). **Kod rozstrzyga akcję**: rzut k20 + bonus vs AC, obrażenia zależne od broni z ekwipunku, tura wrogów, leczenie miksturą. Atak na sojusznika jest odrzucany, użycie przedmiotu, którego gracz nie ma, nie działa. Mikstura przy pełnym HP nie jest zużywana. GM dostaje wynik jako wiążący fakt razem z podsumowaniem w jednym zdaniu („AKCJA UDANA – cios trafił…”) i tylko go opisuje (prompty zabraniają mu i graczom podawania własnych wyników rzutów); w konsoli widać linie `[Mechanika]`. Starcie trwa do pokonania wrogów (maks. 8 rund, potem wrogowie się wycofują), po czym trudność jest korygowana (0,5–2,0) zależnie od kondycji graczy.
-- **Stan:** HP, ekwipunek i `active` zmienia kod. W starciu HP zmienia wyłącznie mechanika, a arbiter (drugie wywołanie LLM) ustala tylko zdobyte i utracone przedmioty. Poza starciem arbiter może jeszcze zmienić HP (np. pułapka).
+- **Starcie (tryb turowy):** gracz kończy odpowiedź linią `AKCJA: ...`, a GM-LLM klasyfikuje tylko tę deklarację (atak, obrona, przedmiot, ucieczka, sprawdzenie). **Kod rozstrzyga akcję**: rzut k20 + bonus vs AC, obrażenia zależne od broni z ekwipunku, tura wrogów, leczenie miksturą (także towarzysza wskazanego w treści akcji – mikstura stawia na nogi nieprzytomnego), podanie przedmiotu towarzyszowi (przedmiot naprawdę zmienia właściciela). Atak na sojusznika jest odrzucany, użycie przedmiotu, którego gracz nie ma, nie działa. Mikstura przy pełnym HP nie jest zużywana. GM dostaje wynik jako wiążący fakt razem z werdyktem słownym („AKCJA UDANA – cios trafił, Widmo jest ranny, ale ŻYJE…”, „Wilk atakuje Therona i CHYBIA…”; akcja bez mechaniki dostaje „BRAK SKUTKU MECHANICZNEGO”), listą wrogów obecnych na scenie (z opisem, czym walczą) i słownym stanem bohaterów („ranny, przytomny, walczy dalej”), po czym tylko go opisuje (prompty zabraniają mu i graczom podawania własnych wyników rzutów); w konsoli widać linie `[Mechanika]`. Starcie trwa do pokonania wrogów (maks. 8 rund, potem wrogowie się wycofują), po czym trudność jest korygowana (0,5–2,0) zależnie od kondycji graczy.
+- **Stan:** HP, ekwipunek i `active` zmienia kod. W starciu (i przy każdej akcji z mechaniką) stan zmienia wyłącznie kod – arbiter-LLM nie jest wtedy wywoływany (tworzył przedmioty z niczego). Poza starciem arbiter ustala skutki opisu GM (np. pułapka, znaleziony przedmiot).
+- **Spójność narracji:** tajne notatki scenariusza GM dostaje tylko w rozmowie swobodnej (w walce zdradzał je wprost). Odpowiedź GM, która jest prawie kopią jednej z 4 poprzednich, jest generowana ponownie, a zdania powtórzone słowo w słowo są usuwane; gracz, który powtarza własne słowa albo pytanie towarzysza z tej samej rundy, też dostaje jedną ponowną próbę. Odpowiedź z chińskimi lub angielskimi wtrąceniami jest generowana ponownie (potem obce zdania są usuwane); usuwane są też linie przepisane z promptu, dopisana tura czatu (`user`), okruchy kodu i emoji. GM zna płeć bohaterów, a gracze w walce dostają imiona wrogów i podpowiedź, gdy tylko się bronią.
 - **Koniec gry:** porażka, gdy wszyscy gracze są nieprzytomni; zwycięstwo po rozstrzygnięciu wszystkich starć scenariusza; w przeciwnym razie limit tur.
 - **Scenariusz** (`data/scenarios/*.md`) określa miejsce, wstęp, cel, listę starć i wskazówki dla GM. Wskazówki trafiają do `hidden_info` i do promptów GM, ale nie do stanu publicznego ani graczy.
 - **Ograniczenia:** jakość narracji zależy od modelu; NPC to na razie wrogowie z systemu walki (brak sojuszniczych NPC z dialogami); wiadomości prywatne są obsługiwane przez `visible_to`, ale nikt ich nie wysyła.
@@ -195,7 +203,7 @@ pip install pytest
 pytest tests
 ```
 
-Testy jednostkowe (90) używają atrapy LLM i fałszywych embeddingów, więc nie wymagają Ollamy ani GPU: indeksowanie RAG i reranker, parser i stosowanie zmian stanu, mechanika walki (kości, ataki, PvP, przedmioty, tura wrogów, trudność), scenariusze i vibe, orkiestrator (cała sesja do zwycięstwa lub porażki, kompresja dziennika, kontekst graczy, osobne modele), `image_gen` (parser sceny, prompt, galeria, pipeline z atrapą generatora) oraz skrypty (metryki transkryptu, podsumowanie eksperymentu, ocena ludzka, wykresy).
+Testy jednostkowe (141) używają atrapy LLM i fałszywych embeddingów, więc nie wymagają Ollamy ani GPU: indeksowanie RAG i reranker, parser i stosowanie zmian stanu, mechanika walki (kości, ataki, PvP, przedmioty, tura wrogów, trudność), scenariusze i vibe, orkiestrator (cała sesja do zwycięstwa lub porażki, kompresja dziennika, kontekst graczy, osobne modele), `image_gen` (parser sceny, prompt, galeria, pipeline z atrapą generatora) oraz skrypty (metryki transkryptu, podsumowanie eksperymentu, ocena ludzka, wykresy).
 
 Testy na żywo (`tests/live`, 5 przypadków: RAG-i, polska narracja GM, decyzje gracza, klasyfikator akcji, krótka sesja) są domyślnie pomijane. Uruchomienie przy działającej Ollamie: `$env:RPG_LIVE_TESTS=1; pytest tests/live -q`.
 
@@ -203,9 +211,9 @@ Testy na żywo (`tests/live`, 5 przypadków: RAG-i, polska narracja GM, decyzje 
 
 ### Jak to działa
 
-1. Ilustrację wyzwala tylko narracja Mistrza Gry. `SceneDirector` (LLM) zamienia polskie zdarzenia na opis sceny w JSON po angielsku (miejsce, postacie, akcja, nastrój, światło) i ocenia jego ważność w skali 1–5.
-2. Obraz powstaje, gdy ważność ≥ progu (`IMAGE_IMPORTANCE_THRESHOLD`, domyślnie 4); pierwsza scena jest ilustrowana zawsze, a łącznie nie więcej niż `IMAGE_MAX_IMAGES`.
-3. `PromptBuilder` składa prompt z opisu sceny, kart postaci (stałe opisy wyglądu Arina i Therona, modyfikatory z HP, np. „wounded") i stałego bloku stylu. Ucinany jest tylko opis sceny, więc styl zawsze mieści się w limicie CLIP.
+1. Ilustrację wyzwala tylko narracja Mistrza Gry. `SceneDirector` (LLM) zamienia ją na opis sceny w JSON po angielsku (miejsce, postacie, akcja, nastrój, światło) i ocenia jego ważność w skali 1–5. Ilustrowany jest ostatni moment (wcześniejsze zdarzenia to tylko tło); reżyser zna ekwipunek postaci i wrogów obecnych w scenie, a błędne lub polskie nazwy wrogów w opisie akcji są poprawiane w kodzie („werewolf”, „wilk” → „wolf”).
+2. Obraz powstaje, gdy ważność ≥ progu (`IMAGE_IMPORTANCE_THRESHOLD`, domyślnie 4); pierwsza scena jest ilustrowana zawsze, a łącznie nie więcej niż `IMAGE_MAX_IMAGES`. Obrazy są rozkładane równomiernie na zaplanowaną liczbę tur (`--turns`), a kilka (do 1/4 limitu) jest zarezerwowanych na pojawienie się wrogów – te sceny omijają odstęp i filtr ważności, więc finałowe starcie też ma ilustrację.
+3. `PromptBuilder` składa prompt w kolejności ważności: akcja, wygląd wrogów (z kodu, po angielsku), karty postaci (stałe opisy zgodne z ekwipunkiem; przy dwóch postaciach krótkie wersje, żeby wróg i miejsce zmieściły się w 75 tokenach CLIP; modyfikatory z HP, np. „wounded"), miejsce, światło i nastrój, a na końcu stały blok stylu. Ucinany jest tylko opis sceny, więc styl zawsze mieści się w limicie CLIP.
 4. `ImageGenerator` generuje obraz (SD 1.5, 512×512, ten sam seed i prompt dają ten sam wynik).
 5. Ollama i model dyfuzyjny nie mieszczą się razem w 6 GB VRAM, dlatego przed renderowaniem model Ollama jest wyładowywany (`IMAGE_UNLOAD_OLLAMA`).
 

@@ -219,7 +219,9 @@ def test_session_is_won_when_all_encounters_are_cleared_and_long_journal_is_comp
     game = make_game(llm=ScriptedLLM(hp_changes={}, intent={"type": "attack", "target": ""}))
     game.rng = ConstRng(20)
     assert game.run_session(max_turns=40) == "victory"
-    assert game.metrics.encounters_won == 3 and game.metrics.enemies_defeated == 4
+    encounters = game.scenario.encounters
+    assert game.metrics.encounters_won == len(encounters) == 5
+    assert game.metrics.enemies_defeated == sum(count for _, count in encounters) == 7
     assert game.get_ending().endswith("sukcesem!")
     assert game.game_state.difficulty > 1.0  # gracze byli bez szwanku, więc trudność rośnie
     assert game.chronicle_rag.latest_summary() == "Streszczenie sesji."
@@ -239,12 +241,15 @@ def test_vibe_sets_start_difficulty_and_gm_profile(make_game):
     assert "Surowe konsekwencje" in game.game_master.system_prompt
 
 
-def test_scenario_secrets_reach_gm_but_not_public_state(make_game):
-    llm = ScriptedLLM()
+def test_scenario_secrets_reach_gm_only_outside_combat_and_never_public_state(make_game):
+    llm = ScriptedLLM(hp_changes={})
     game = make_game(llm=llm, scenario="las_szeptow")
+    game.run_free_conversation(max_exchanges=1)
+    table_prompt = next(p for p in llm.prompts if "W tej rundzie gracze:" in p)
+    assert "Tajne notatki" in table_prompt and "kamienia" in table_prompt
     game.process_player_action("Rozglądam się", "Arin")
-    gm_prompt = next(p for p in llm.prompts if "Akcja gracza:" in p)
-    assert "Tajne notatki" in gm_prompt and "kamienia" in gm_prompt
+    combat_prompt = next(p for p in llm.prompts if "Akcja gracza:" in p)
+    assert "Tajne notatki" not in combat_prompt          # w walce GM zdradzał sekrety wprost
     assert "kamienia" not in str(game.game_state.get_public_state())
     assert game.scenario.name == "Las Szeptów"
 
@@ -408,3 +413,164 @@ def test_labels_with_odd_diacritics_are_recognised():
     from src.agents.player_agent import parse_free_turn
     turn = parse_free_turn('MÓWIĘ: „Bądźmy gotowi." ROBIĖ: Idę dalej.')   # "Ė" zamiast "Ę" (zdarza się w llama3)
     assert (turn.speech, turn.deed) == ("Bądźmy gotowi.", "Idę dalej.")
+
+
+# ---------------------------------------------------------------------------
+# Spójność narracji z mechaniką (wnioski z analizy pełnej sesji)
+# ---------------------------------------------------------------------------
+
+def test_verdicts_say_who_still_stands_and_enemy_misses_cannot_be_read_as_hits():
+    from src.agents.game_master_agent import enemy_verdict, mechanics_verdict
+    hit = mechanics_verdict("Theron atakuje: Widmo (miecz długi): k20=17+4=21 vs AC 14 - trafienie, "
+                            "10 obrażeń (Widmo: HP 39 -> 29).")
+    assert "Widmo jest ranny, ale ŻYJE" in hit and "29 HP" in hit and "Nie pisz, że zginął" in hit
+    assert "pokonany" in mechanics_verdict("Theron atakuje: Widmo (miecz): k20=13+4=17 vs AC 14 - trafienie, "
+                                           "12 obrażeń (Widmo: HP 8 -> 0). Widmo pada.")
+    miss = enemy_verdict("Wilk atakuje: Theron: k20=9+4=13 vs AC 19 - pudło.")
+    assert miss == "Wilk atakuje Theron i CHYBIA - Theron nie odnosi żadnej rany."
+    crit = enemy_verdict("Wilk atakuje: Theron: k20=20+4=24 vs AC 15 - trafienie krytyczne, 20 obrażeń (HP 76 -> 56).")
+    assert "TRAFIA bardzo mocno Theron" in crit and "ranny, przytomny" in crit
+    assert mechanics_verdict("Arin przekazuje: sztylet -> Theron.").startswith("AKCJA UDANA - przedmiot zmienił")
+
+
+def test_next_scene_tag_is_found_and_removed_also_inline():
+    from src.agents.game_master_agent import split_next_scene
+    text = "Szepty dobiegają z kamienia. Czy jest chroniony? DALEJ: ROZMOWA\n\nKoniec."
+    assert split_next_scene(text) == ("Szepty dobiegają z kamienia. Czy jest chroniony?\n\nKoniec.", False)
+    assert split_next_scene("Kroki się zbliżają. **DALEJ: STARCIE**") == ("Kroki się zbliżają.", True)
+
+
+def test_combat_narration_gets_the_real_enemy_list_and_no_arbiter_call(make_game):
+    llm = ScriptedLLM(intent={"type": "attack", "target": "Wilk"})
+    game = make_game(llm=llm)
+    game.rng = ConstRng(1)   # pudło - wilk wciąż stoi
+    spawn(game, "wilk")
+    game.process_player_action("Atakuję wilka", "Theron")
+    gm_prompt = next(p for p in llm.prompts if "Akcja gracza:" in p)
+    assert "TYLKO ci wrogowie: Wilk (walczy: kły i pazury" in gm_prompt
+    assert not any("jesteś arbitrem" in p.lower() for p in llm.prompts)   # w walce stan liczy tylko kod
+
+
+def test_gm_is_told_when_the_fight_is_over_and_actions_without_mechanics_change_nothing(make_game):
+    llm = ScriptedLLM(hp_changes={}, intent={"type": "other"})
+    game = make_game(llm=llm)
+    spawn(game)
+    game.game_state.active_npcs[0].active = False   # ostatni goblin padł
+    game.process_player_action("Rozglądam się po polanie", "Arin")
+    gm_prompt = next(p for p in llm.prompts if "Akcja gracza:" in p)
+    assert "nie ma już żadnych wrogów" in gm_prompt and "nie wprowadzaj nowych wrogów" in gm_prompt.lower()
+    assert "BRAK SKUTKU MECHANICZNEGO" in gm_prompt
+
+
+def test_retreat_is_announced_to_everyone_and_reaches_the_next_free_conversation(make_game):
+    llm = ScriptedLLM(hp_changes={})
+    game = make_game(llm=llm, scenario="las_szeptow")
+    game.rng = ConstRng(1)
+    spawn(game, "wilk")
+    for _ in range(8):
+        game.run_turn_based_round()
+    assert any("Wilk ucieka" in m["content"] for m in game.message_history if m["type"] == "system")
+    game.run_free_conversation(max_exchanges=1)
+    table_prompt = [p for p in llm.prompts if "W tej rundzie gracze:" in p][-1]
+    assert "Jak skończyło się ostatnie starcie (wiążące): Wilk ucieka" in table_prompt
+
+
+def test_ending_does_not_claim_every_enemy_was_defeated_after_a_retreat(make_game):
+    game = make_game()
+    game.metrics.encounters_won, game._encounters_resolved = 2, 3
+    game.is_victory = lambda: True
+    assert "część wrogów uciekła" in game.get_ending()
+
+
+def test_gm_repeating_itself_gets_a_retry_and_repeated_sentences_are_dropped():
+    from src.agents.game_master_agent import GameMasterAgent
+    from src.agents.text_utils import drop_repeated_sentences
+
+    first = "Theron widzi, że szkielet jest chroniony przed goblinami, ale nie wie, czy jest chroniony przed wrogiem."
+    replies = iter([first + "\nDALEJ: ROZMOWA", first + "\nDALEJ: ROZMOWA",
+                    "Mgła gęstnieje, a spod korzeni dobiega cichy szept.\nDALEJ: ROZMOWA"])
+    prompts = []
+
+    class Llm:
+        def complete(self, prompt):
+            prompts.append(prompt)
+            return next(replies)
+
+    gm = GameMasterAgent(Llm())
+    gm.respond_to_table(turns="- Arin: hej", history="")
+    reply, _ = gm.respond_to_table(turns="- Arin: hej", history="")
+    assert reply.startswith("Mgła gęstnieje") and "poprzednia wersja" in prompts[-1]
+    assert gm.stats["repeat_retries"] == 1
+    doubled = f"{first}\n\nArin patrzy w las.\n\n{first}"
+    assert drop_repeated_sentences(doubled).count("szkielet") == 1
+
+
+def test_player_label_with_broken_character_and_repeated_question_retry():
+    from src.agents.player_agent import PlayerAgent, parse_free_turn
+    turn = parse_free_turn("MÓWIĘ: Uważaj.\nROBI�ę: szukam śladów\nPYTAM MG: Co to?")
+    assert turn.deed == "szukam śladów"
+
+    answers = iter(["MÓWIĘ: Chodźmy.\nROBIĘ: -\nPYTAM MG: Czy szkielet jest chroniony przed wrogiem?",
+                    "MÓWIĘ: Zostańmy.\nROBIĘ: -\nPYTAM MG: Skąd dochodzą szepty?"])
+
+    class Llm:
+        def complete(self, prompt):
+            return next(answers)
+
+    agent = PlayerAgent(Llm(), {"name": "Theron", "class": "wojownik"}, companions=["Arin"])
+    result = agent.take_free_turn("…", others=["„Musimy iść.” (pyta MG: Czy szkielet jest chroniony przed wrogiem?)"])
+    assert result.question == "Skąd dochodzą szepty?" and agent.repeat_retries == 1
+    assert "nigdy nie piszesz o Theron w trzeciej osobie" in agent.system_prompt
+
+
+def test_gm_answer_in_a_foreign_language_or_echoing_the_prompt_is_fixed():
+    from src.agents.game_master_agent import GameMasterAgent
+    from src.agents.text_utils import wrong_language
+    assert wrong_language("Arin 深吸了一口气 i patrzy w las.")
+    assert wrong_language("Theron's attack was swift and deadly, ending the life of the goblin with a single strike.")
+    assert not wrong_language("Theron uderza mieczem, a goblin cofa się z jękiem w stronę drzew.")
+
+    replies = iter(["Arin patrzy na Goblina 1. 他举起火把。", "Arin unosi pochodnię, a gobliny mrużą oczy.\n"
+                    "W skrócie: TEST NIEUDANY - nic nie zyskuje.\nArin: sprawdzenie k20=7+1=8 vs DC 15 - porażka."])
+
+    class Llm:
+        def complete(self, prompt):
+            return next(replies)
+
+    gm = GameMasterAgent(Llm())
+    text = gm.react_to_player_action("Unoszę pochodnię", "stan", mechanics="Arin: sprawdzenie k20=7+1=8 vs DC 15 - porażka.")
+    assert text == "Arin unosi pochodnię, a gobliny mrużą oczy."
+    assert gm.stats["language_retries"] == 1 and gm.stats["prompt_echo_stripped"] == 1
+
+
+def test_intro_names_the_party_and_keeps_secrets(make_game):
+    llm = ScriptedLLM()
+    game = make_game(llm=llm, scenario="las_szeptow")
+    game.start_adventure()
+    intro_prompt = next(p for p in llm.prompts if "Sytuacja:" in p)
+    assert "Drużyna graczy: Arin (złodziej, mężczyzna), Theron (wojownik, mężczyzna)" in intro_prompt
+    assert "Tajne notatki" not in intro_prompt
+    # Płeć bohaterów jest też w prompcie systemowym GM (qwen pisał o Theronie "jej miecz").
+    assert "Theron (wojownik, mężczyzna)" in game.game_master.system_prompt
+    assert game.game_master.system_prompt.count("Drużyna graczy:") == 1
+
+
+def test_model_artifacts_are_stripped():
+    from src.agents.text_utils import strip_artifacts
+    leaked = "Theron nadal stoi.endsWith\nuser\nTo dobrze, ale mogę prosić o więcej szczegółów?"
+    assert strip_artifacts(leaked) == "Theron nadal stoi"
+    assert strip_artifacts("Patrzę, czy nie lepiej się z.ToShorty wycofać.") == "Patrzę, czy nie lepiej się z wycofać."
+    assert strip_artifacts("Może być kryj<tag>obem. Pod🤔 zacząłem szukać.") == "Może być kryjobem. Pod zacząłem szukać."
+    assert strip_artifacts("Goblin pada. Potem user nic nie mówi.") == "Goblin pada. Potem user nic nie mówi."
+
+
+def test_attack_option_names_enemies_and_repeated_defence_is_nudged(make_game):
+    game = make_game()
+    spawn(game, "goblin", 2)
+    option = game._attack_option()
+    assert "Goblin 1" in option and "Goblin 2" in option and "nigdy na towarzysza" in option
+    arin = game.game_state.players[0]
+    assert "sama obrona" not in game._player_status(arin)
+    game.action_log += [{"player": "Arin", "kind": "defend"}, {"player": "Theron", "kind": "attack"},
+                        {"player": "Arin", "kind": "defend"}]
+    assert "sama obrona nie pokona wroga" in game._player_status(arin)

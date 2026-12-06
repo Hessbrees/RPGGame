@@ -2,6 +2,9 @@ import logging
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.game_state.mechanics import pick_weapon
+
+from .character_sheets import ENEMY_VISUALS, ENEMY_VISUALS_PLURAL, NUMBER_WORDS, WEAPONS_EN
 from .config import ImageGenConfig
 from .gallery import Gallery, ImageRecord
 from .image_generator import ImageGenerator, release_ollama
@@ -57,18 +60,28 @@ class IllustrationPipeline:
             return None
 
         turn = message.get("turn", 0)
-        if self._counter + len(self.queue) >= self.config.max_images:
+        priority = bool(message.get("priority"))   # np. pojawienie się wrogów - omija odstęp i tempo
+        used = self._counter + len(self.queue)
+        if used >= self.config.max_images:
             return None
-        if self._last_turn is not None and turn - self._last_turn < self.config.min_turn_gap:
-            return None
+        if not priority:
+            if used >= self.config.max_images - self.config.reserved_images():
+                return None
+            if self._last_turn is not None and turn - self._last_turn < self.config.min_turn_gap:
+                return None
+            if not self._on_pace(turn, used):
+                return None
 
         if callable(lore_context):
             lore_context = lore_context()
         names = [p.name for p in game_state.players]
-        scene = self.director.analyze(events, names, lore_context)
+        scene = self.director.analyze(events, names, lore_context,
+                                      character_info=self._character_info(game_state),
+                                      enemies=self._enemies(game_state),
+                                      weapons=self._weapons(game_state))
 
         is_opening = self._last_turn is None and self._counter == 0
-        if scene.importance < self.config.importance_threshold and not is_opening:
+        if scene.importance < self.config.importance_threshold and not (is_opening or priority):
             logger.info("Pominięto scenę (ważność %d < %d)", scene.importance, self.config.importance_threshold)
             return None
 
@@ -82,6 +95,50 @@ class IllustrationPipeline:
             self.queue.append(job)
             return None
         return self._render(job)
+
+    def _on_pace(self, turn: int, used: int) -> bool:
+        """Obrazy rozłożone równomiernie na planowaną długość sesji (bez planu - bez ograniczenia)."""
+        planned = self.config.planned_turns
+        if planned <= 0:
+            return True
+        budget = self.config.max_images - self.config.reserved_images()
+        allowed = -(-budget * (turn + 1) // planned)   # zaokrąglenie w górę
+        return used < allowed
+
+    @staticmethod
+    def _character_info(game_state) -> str:
+        """Postacie z klasą i ekwipunkiem - reżyser sceny dawał Arinowi miecz i shurikeny."""
+        parts = []
+        for p in getattr(game_state, "players", []):
+            persona = getattr(p, "persona", {}) or {}
+            items = ", ".join(getattr(p, "inventory", []) or [])
+            details = "; ".join(x for x in (persona.get("class", ""), f"items: {items}" if items else "") if x)
+            parts.append(f"{p.name} ({details})" if details else p.name)
+        return ", ".join(parts)
+
+    @staticmethod
+    def _weapons(game_state) -> dict[str, str]:
+        """Angielska nazwa najlepszej broni z ekwipunku każdej postaci (do poprawiania opisu akcji)."""
+        result = {}
+        for p in getattr(game_state, "players", []):
+            item, _ = pick_weapon(list(getattr(p, "inventory", []) or []))
+            lowered = item.lower()
+            result[p.name] = next((en for pl, en in WEAPONS_EN.items() if pl in lowered), "")
+        return result
+
+    @staticmethod
+    def _enemies(game_state) -> list[tuple[str, str]]:
+        """Wrogowie bieżącego starcia (także ci, którzy właśnie padli) z angielskim opisem wyglądu."""
+        seen: dict[str, str] = {}
+        for npc in getattr(game_state, "active_npcs", []) or []:
+            kind = getattr(npc, "kind", "")
+            if getattr(npc, "hostile", False) and kind in ENEMY_VISUALS and kind not in seen:
+                count = sum(1 for n in game_state.active_npcs if getattr(n, "kind", "") == kind)
+                if count > 1 and kind in ENEMY_VISUALS_PLURAL:
+                    seen[kind] = f"{NUMBER_WORDS.get(count, 'several')} {ENEMY_VISUALS_PLURAL[kind]}"
+                else:
+                    seen[kind] = ENEMY_VISUALS[kind]
+        return list(seen.items())
 
     def flush(self) -> list[Path]:
         """Renderuje zakolejkowane sceny (tryb deferred)."""

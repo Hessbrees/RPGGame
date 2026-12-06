@@ -1,0 +1,28 @@
+{
+  "started": "2026-12-06T12:31:57",
+  "status": "limit",
+  "models": {
+    "gm": "mistral",
+    "players": [
+      "mistral"
+    ]
+  },
+  "scenario": "Las Szeptów",
+  "vibe": "zrównoważona",
+  "seed": 7,
+  "players": [
+    {
+      "name": "Arin",
+      "class": "złodziej",
+      "traits": "przebiegły, skryty, nie ufa obcym"
+    },
+    {
+      "name": "Theron",
+      "class": "wojownik",
+      "traits": "odważny, honorowy, lojalny"
+    }
+  ],
+  "images": 9,
+  "turns": 8,
+  "finished": "2026-12-06T12:47:48"
+}

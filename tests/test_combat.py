@@ -207,3 +207,47 @@ def test_potion_can_heal_an_ally_and_item_typos_are_tolerated():
     arin.inventory.append("prowiant")
     food = resolve_player_action(arin, ActionIntent("use_item", item="proviants"), state, ConstRng(3))
     assert not food.invalid_item
+
+
+def test_potion_goes_to_the_ally_named_in_the_action_even_without_classifier_target():
+    state = make_state("goblin", 1)
+    arin, theron = state.players
+    arin.hp, theron.hp = 79, 60
+    # Ostatnia gra: klasyfikator nie podał celu i mikstura dla Therona wyleczyła Arina.
+    result = resolve_player_action(arin, ActionIntent("use_item", item="mikstura leczenia"), state, ConstRng(3),
+                                   action_text="Podam Theronowi miksturę leczenia")
+    assert theron.hp > 60 and arin.hp == 79 and "na Theron" in result.lines[0]
+
+
+def test_giving_an_item_moves_it_between_inventories_and_missing_items_are_refused():
+    state = make_state("goblin", 1)
+    arin, theron = state.players
+    given = resolve_player_action(arin, ActionIntent("give", item="sztylet"), state, ConstRng(3),
+                                  action_text="Daję Theronowi sztylet")
+    assert "sztylet" not in arin.inventory and "sztylet" in theron.inventory
+    assert given.lines == ["Arin przekazuje: sztylet -> Theron."]
+    # Theron nie ma pochodni - przedmiot nie powstaje z niczego.
+    missing = resolve_player_action(theron, ActionIntent("give", item="pochodnia"), state, ConstRng(3),
+                                    action_text="Podaję Arinowi pochodnię")
+    assert missing.invalid_item and "pochodnia" not in arin.inventory
+    assert heuristic_intent("Podaję Arinowi sztylet").kind == "give"
+
+
+def test_potion_given_to_an_unconscious_ally_brings_him_back():
+    state = make_state("goblin", 1)
+    arin, theron = state.players
+    theron.hp, theron.active = 0, False
+    result = resolve_player_action(arin, ActionIntent("give", item="mikstura"), state, ConstRng(3),
+                                   action_text="Wlewam Theronowi miksturę do ust")
+    assert theron.active and theron.hp > 0 and "odzyskuje przytomność" in result.lines[0]
+
+
+def test_state_description_names_the_condition_in_words():
+    state = make_state("wilk", 1)
+    state.players[0].hp, state.players[1].hp = 91, 50
+    text = state.describe_state()
+    assert "Arin: HP 91/100 (lekko ranny" in text and "Theron: HP 50/100 (ranny, przytomny" in text
+    assert "Wilk: HP" in text and "nietknięty" in text
+    state.active_npcs = []
+    assert "wrogów w pobliżu: brak" in state.describe_state()
+    assert "kły i pazury" in create_enemies("wilk", 1)[0].description

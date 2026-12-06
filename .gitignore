@@ -8,3 +8,4 @@ build/
 chroma_db/
 *.log
 doc/
+.launcher_settings.json

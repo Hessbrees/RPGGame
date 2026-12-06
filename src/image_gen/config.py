@@ -44,6 +44,14 @@ class ImageGenConfig:
     importance_threshold: int = field(default_factory=lambda: int(os.getenv("IMAGE_IMPORTANCE_THRESHOLD", "4")))
     min_turn_gap: int = 1  # minimalna liczba tur między kolejnymi obrazami
     max_images: int = field(default_factory=lambda: int(os.getenv("IMAGE_MAX_IMAGES", "20")))
+    # Planowana długość sesji (tury). Gdy > 0, obrazy są rozkładane równomiernie na całą grę -
+    # wcześniej limit wyczerpywał się w 2/3 sesji i finał z bossem nie miał ani jednej ilustracji.
+    planned_turns: int = 0
+    # Tyle obrazów zostaje w rezerwie na sceny priorytetowe (pojawienie się wrogów), max. 1/4 limitu.
+    priority_reserve: int = 3
+
+    def reserved_images(self) -> int:
+        return min(self.priority_reserve, self.max_images // 4)
 
     # Zwalnianie VRAM (6 GB): Ollama i model dyfuzyjny nie mogą być ładowane jednocześnie.
     unload_ollama: bool = field(default_factory=lambda: _env_bool("IMAGE_UNLOAD_OLLAMA", True))

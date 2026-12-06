@@ -17,7 +17,8 @@ from src.game_state.combat import (
     resolve_player_action,
 )
 from src.game_state.game_state import GameState, GameVibe, ConversationMode, PlayerState
-from src.game_state.mechanics import ENEMY_TEMPLATES, create_enemies
+from src.game_state.mechanics import ENEMY_ATTACKS, ENEMY_TEMPLATES, create_enemies
+from src.game_state.party import PLAYER_PRESETS
 from src.game_state.scenario import VIBE_SETTINGS, Scenario, load_scenario, load_vibe_profile
 from src.game_state.state_updater import apply_state_update
 from src.image_gen import ImageGenConfig, IllustrationPipeline
@@ -38,31 +39,8 @@ GM_CONTEXT_CHARS = 1500
 # a po tylu odpowiedziach zagrożenie nadchodzi samo (tempo jak przy stole).
 MIN_FREE_BEATS = 2
 MAX_FREE_BEATS = 3
-
-# Persony graczy wraz ze statystykami walki (skala HP 100) i wyposażeniem startowym.
-PLAYER_PRESETS = [
-    {
-        "persona": {
-            "name": "Arin",
-            "class": "złodziej",
-            "traits": "przebiegły, skryty, nie ufa obcym",
-            "backstory": "Wychował się na ulicach wielkiego miasta",
-        },
-        "ac": 13, "attack_bonus": 3, "damage_bonus": 4,
-        "inventory": ["sztylet", "pochodnia", "prowiant", "mikstura leczenia"],
-    },
-    {
-        "persona": {
-            "name": "Theron",
-            "class": "wojownik",
-            "traits": "odważny, honorowy, lojalny",
-            "backstory": "Były żołnierz Zakonu Srebrnego Ostrza",
-        },
-        "ac": 15, "attack_bonus": 4, "damage_bonus": 6,
-        "inventory": ["miecz długi", "pochodnia", "prowiant", "mikstura leczenia"],
-    },
-]
-
+# Spodziewana liczba tur na jedno starcie razem z rozmową przed nim (do rozkładu ilustracji).
+TURNS_PER_ENCOUNTER = 10
 
 class GameOrchestrator:
     """
@@ -104,10 +82,12 @@ class GameOrchestrator:
         self._pending_encounters = list(self.scenario.encounters)
         self._encounters_resolved = 0
         self._encounter_rounds = 0
+        self._aftermath = ""   # jak skończyło się ostatnie starcie (dla GM w rozmowie swobodnej)
 
         # MODUŁ 1: Gracze AI
         self.players: list[PlayerAgent] = []
         self._initialize_players(llm, num_players, player_llms)
+        self.game_master.set_party(self._party_description())
         self.log.update_meta(
             scenario=self.scenario.name,
             vibe=self.vibe.value,
@@ -131,6 +111,11 @@ class GameOrchestrator:
         self.action_log: list[dict] = []   # akcje graczy z wynikiem mechaniki i narracją GM (do metryk)
 
         # MODUŁ 6: Ilustracje (modele dyfuzyjne) – opcjonalne
+        if image_config and image_config.planned_turns > 0 and self.scenario.encounters:
+            # Gra kończy się po ostatnim starciu (ok. 8-10 tur na starcie), więc przy dużym limicie tur
+            # obrazy rozkładamy na spodziewaną długość sesji, a nie na sam limit.
+            image_config.planned_turns = min(image_config.planned_turns,
+                                             TURNS_PER_ENCOUNTER * len(self.scenario.encounters))
         self.illustrator: IllustrationPipeline | None = (
             IllustrationPipeline(llm, image_config) if image_config and image_config.enabled else None
         )
@@ -189,6 +174,7 @@ class GameOrchestrator:
 
         mechanics = "\n".join(resolution.lines)
         rules_context = self.judge_rag.query(f"Czy ta akcja jest zgodna z zasadami: {action}")
+        # Tajne notatki GM dostaje tylko w rozmowie swobodnej (w walce zdradzał je wprost).
         response = self.game_master.react_to_player_action(
             action,
             self.game_state.describe_state(),
@@ -196,7 +182,7 @@ class GameOrchestrator:
             persona=player_state.persona if player_state else None,
             rules=rules_context[:600],
             mechanics=mechanics,
-            secret_notes=self._secret_notes(),
+            enemies=self._enemy_labels(),
         )
         self.chronicle_rag.add_entry(f"[Tura {self.game_state.current_turn}] {player_name}: {action}")
         if mechanics:
@@ -214,7 +200,10 @@ class GameOrchestrator:
         })
 
         self.last_state_changes = {}
-        hp_from_code = bool(resolution.lines) or bool(self.game_state.alive_enemies())
+        # W starciu (i przy każdej akcji z mechaniką) HP i ekwipunek liczy wyłącznie kod. Arbiter-LLM
+        # tworzył tam przedmioty z niczego ("zdobyto: sztylet", którego nikt nie miał), więc go nie pytamy.
+        if resolution.lines or self.game_state.alive_enemies() or self._encounter_started():
+            return response
         updates = self.game_master.extract_state_updates(
             response, [p for p in self.game_state.players if p.active]
         )
@@ -222,11 +211,6 @@ class GameOrchestrator:
             update = updates.get(state.name)
             if update is None:
                 continue
-            if hp_from_code:
-                # W starciu HP i zużycie przedmiotów liczy kod; arbiter dodaje najwyżej łupy.
-                update.hp_change = 0
-                update.incapacitated = False
-                update.items_lost = []
             changes = apply_state_update(state, update)
             if changes:
                 self.last_state_changes[state.name] = changes
@@ -247,7 +231,8 @@ class GameOrchestrator:
         state_summary = str(self.game_state.get_public_state())
         lore_context = self.lore_rag.query(self.game_state.world_state or "świat gry")
         full_context = f"{state_summary}\n{lore_context}\n{extra_context}"
-        return self.game_master.narrate(self.game_state.world_state, full_context, self._secret_notes())
+        return self.game_master.narrate(self.game_state.world_state, full_context, self._secret_notes(),
+                                        party=self._party_description())
 
     # ------------------------------------------------------------------
     # Akcje mistrza gry i starcia
@@ -286,17 +271,22 @@ class GameOrchestrator:
         for enemy in enemies:
             self.game_state.add_npc(enemy)
         self._encounter_rounds = 0
+        self._aftermath = ""
         self.metrics.encounters_started += 1
         text = "Na scenę wkraczają wrogowie: " + ", ".join(f"{e.name} (HP {e.hp})" for e in enemies) + "."
         self._say("system", "System", text)
         self.chronicle_rag.add_entry(f"[Tura {self.game_state.current_turn}] {text}")
-        # GM opisuje dokładnie tych wrogów, których wprowadził system (bez zmyślonych potworów).
+        # GM opisuje dokładnie tych wrogów, których wprowadził system (bez zmyślonych potworów i bez sekretów).
         with self.log.waiting("Mistrz Gry opisuje zagrożenie…"):
             arrival = self.game_master.narrate_encounter(
-                [e.name for e in enemies], self.game_state.describe_state(), self._secret_notes()
+                [e.name for e in enemies], self.game_state.describe_state(), details=self._enemy_labels()
             )
-        self._say("narration", "GM", arrival)
+        self._say("narration", "GM", arrival, illustrate_first=True)
         self.chronicle_rag.add_entry(f"[GM]: {arrival}")
+
+    def _enemy_labels(self) -> list[str]:
+        """Żywi wrogowie z opisem, czym walczą (dla narratora)."""
+        return [f"{e.name} (walczy: {ENEMY_ATTACKS.get(e.kind, 'bronią')})" for e in self.game_state.alive_enemies()]
 
     def _enemy_phase(self) -> None:
         """Wrogowie atakują graczy (rzuty w kodzie); GM opisuje przebieg kontrataku."""
@@ -308,7 +298,8 @@ class GameOrchestrator:
         mechanics = "\n".join(resolution.lines)
         self.log.emit("mechanics", speaker="Wrogowie", turn=self.game_state.current_turn, lines=resolution.lines)
         with self.log.waiting("Mistrz Gry opisuje kontratak…"):
-            narration = self.game_master.narrate_enemy_phase(mechanics, self.game_state.describe_state())
+            narration = self.game_master.narrate_enemy_phase(mechanics, self.game_state.describe_state(),
+                                                             enemies=self._enemy_labels())
         self.chronicle_rag.add_entry(f"[Tura {self.game_state.current_turn}] Mechanika wrogów: {mechanics}")
         self.chronicle_rag.add_entry(f"[GM]: {narration}")
         self._say("narration", "GM", narration)
@@ -324,6 +315,21 @@ class GameOrchestrator:
         outcome = "wrogowie pokonani" if won else "wrogowie się wycofują"
         self.log.emit("system", f"Koniec starcia: {outcome} (trudność {old} -> {self.game_state.difficulty})",
                       turn=self.game_state.current_turn, won=won)
+        # Wynik starcia trafia na szynę (widzą go gracze i GM) - wcześniej po ucieczce wilka wszyscy
+        # rozmawiali tak, jakby nadal stał obok.
+        hostile = [n for n in self.game_state.active_npcs if n.hostile]
+        fled = [n.name for n in hostile if n.active]
+        fallen = [n.name for n in hostile if not n.active]
+        parts = []
+        if fallen:
+            parts.append(f"Pokonani: {', '.join(fallen)} - leżą na ziemi i już nie wstaną.")
+        if len(fled) == 1:
+            parts.append(f"{fled[0]} ucieka i znika z pola widzenia - nie ma go już w pobliżu.")
+        elif fled:
+            parts.append(f"{', '.join(fled)} uciekają i znikają z pola widzenia - nie ma ich już w pobliżu.")
+        self._aftermath = " ".join(parts) or "Walka dobiegła końca."
+        self._say("system", "System", f"Po walce: {self._aftermath}")
+        self.chronicle_rag.add_entry(f"[Tura {self.game_state.current_turn}] Po walce: {self._aftermath}")
         self.game_state.active_npcs = []
         self.game_state.conversation_mode = ConversationMode.FREE
         self._free_conv_start = len(self.message_history)
@@ -387,17 +393,23 @@ class GameOrchestrator:
         self.message_history.append(message)
         self._maybe_illustrate(message)
 
-    def _say(self, kind: str, speaker: str, content: str) -> None:
-        """Pokazuje wypowiedź (terminal, raport sesji) i wysyła ją na wspólną szynę komunikacyjną."""
+    def _say(self, kind: str, speaker: str, content: str, illustrate_first: bool = False) -> None:
+        """
+        Pokazuje wypowiedź (terminal, raport sesji) i wysyła ją na wspólną szynę komunikacyjną.
+        `illustrate_first` oznacza scenę, która dostaje ilustrację poza kolejnością (pojawienie się wrogów).
+        """
         event_id = self.log.emit(kind, content, speaker=speaker, turn=self.game_state.current_turn)
-        self.broadcast_message({
+        message = {
             "turn": self.game_state.current_turn,
             "speaker": speaker,
             "type": kind,
             "content": content,
             "visible_to": ["all"],
             "event_id": event_id,
-        })
+        }
+        if illustrate_first:
+            message["priority"] = True
+        self.broadcast_message(message)
 
     def _safe_lore_query(self, text: str) -> str:
         try:
@@ -466,13 +478,20 @@ class GameOrchestrator:
                       **self._report_link())
         with self.log.waiting("Mistrz Gry przygotowuje scenę…"):
             intro_context = self.lore_rag.query(self.scenario.location or self.scenario.name)
+            # Bez tajnych notatek: we wstępie modele wykładały je wprost (Widmo, kamień w korzeniach).
             intro = self.game_master.narrate(
                 situation=self.scenario.intro or f"Początek przygody: {self.scenario.name}",
-                context=intro_context,
-                secret_notes=self._secret_notes(),
+                context=intro_context[:1200],
+                party=self._party_description(),
             )
         self._say("narration", "GM", intro)
         return intro
+
+    def _party_description(self) -> str:
+        return ", ".join(
+            f"{p.name} ({', '.join(v for v in (p.persona.get('class', 'poszukiwacz przygód'), p.persona.get('gender')) if v)})"
+            for p in self.game_state.players
+        )
 
     def _report_link(self) -> dict:
         if not self.log.recorder:
@@ -498,7 +517,8 @@ class GameOrchestrator:
                     continue
                 situation = self._situation_for(player_name, "Rozpoczynacie przygodę...")
                 with self.log.waiting(f"{player_name} się zastanawia…"):
-                    free_turn = player_agent.take_free_turn(situation)
+                    # Wypowiedzi towarzyszy z tej rundy - gracz ma ich nie powtarzać.
+                    free_turn = player_agent.take_free_turn(situation, others=[line[2:] for line in table])
 
                 message = free_turn.as_message()
                 event_id = self.log.emit("dialog", message, speaker=player_name, turn=turn,
@@ -534,6 +554,7 @@ class GameOrchestrator:
                     threat=self._next_threat(),
                     secret_notes=self._secret_notes(),
                     final_beat=final_beat,
+                    aftermath=self._aftermath,
                 )
             self._say("narration", "GM", reply)
             self.chronicle_rag.add_entry(f"[GM]: {reply}")
@@ -573,6 +594,12 @@ class GameOrchestrator:
         key, _ = self._pending_encounters[0]
         return ENEMY_TEMPLATES.get(key, (key,))[0]
 
+    def _attack_option(self) -> str:
+        """Opcja ataku z imionami wrogów (gracze pisali \"Atakuję Theron\", gdy nie znali celu)."""
+        names = [e.name for e in self.game_state.alive_enemies()]
+        targets = ", ".join(names) if names else "wskaż wroga po imieniu"
+        return f"Atak na wroga: {targets} (nigdy na towarzysza z drużyny)"
+
     def _player_status(self, player_state: PlayerState) -> str:
         status = f"Twój stan: HP {player_state.hp}/100, ekwipunek: {', '.join(player_state.inventory) or 'pusty'}."
         allies = [p.name for p in self.game_state.players if p is not player_state]
@@ -581,6 +608,10 @@ class GameOrchestrator:
         enemies = self.game_state.alive_enemies()
         if enemies:
             status += " Wrogowie: " + ", ".join(f"{e.name} (HP {e.hp}/{e.max_hp})" for e in enemies) + "."
+            recent = [a["kind"] for a in self.action_log if a["player"] == player_state.name][-2:]
+            if recent == ["defend", "defend"]:
+                # W walce z wilkiem gracze bronili się 6 tur z rzędu, aż wilk uciekł - sama obrona nic nie daje.
+                status += " Bronisz się już kolejną turę - sama obrona nie pokona wroga, rozważ atak."
         return status
 
     def _maybe_compress_journal(self) -> None:
@@ -612,7 +643,10 @@ class GameOrchestrator:
             with self.log.waiting(f"{player_state.name} wybiera akcję…"):
                 action = player_agent.decide_action(
                     situation=f"{situation}\n\n{self._player_status(player_state)}",
-                    available_actions=["Atak (wskaż wroga po imieniu)", "Obrona", "Użyj przedmiotu z ekwipunku (miksturę możesz podać rannemu towarzyszowi)", "Uciekaj"]
+                    available_actions=[self._attack_option(), "Obrona",
+                                       "Użyj przedmiotu ze swojego ekwipunku (nazwij go)",
+                                       "Podaj przedmiot ze swojego ekwipunku towarzyszowi (nazwij przedmiot i komu; mikstura go leczy)",
+                                       "Uciekaj"]
                 )
             turn = self.game_state.current_turn
 
@@ -732,5 +766,7 @@ class GameOrchestrator:
         if outcome == "defeat":
             return "Wszyscy gracze polegli. Przygoda zakończona porażką."
         if outcome == "victory":
+            if self.metrics.encounters_won < self._encounters_resolved:
+                return "Drużyna przetrwała wszystkie zagrożenia (część wrogów uciekła). Przygoda zakończona sukcesem!"
             return "Wszystkie zagrożenia pokonane. Przygoda zakończona sukcesem!"
         return "Limit tur wyczerpany - przygoda pozostała nieukończona."

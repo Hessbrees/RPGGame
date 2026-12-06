@@ -18,6 +18,29 @@ MIN_DIFFICULTY = 0.5
 MAX_DIFFICULTY = 2.0
 
 
+def player_condition(hp: int, active: bool = True, max_hp: int = 100) -> str:
+    """Słowny opis kondycji bohatera (dla narratora; liczby same w sobie nic mu nie mówią)."""
+    if not active or hp <= 0:
+        return "nieprzytomny, leży na ziemi"
+    ratio = hp / max_hp
+    if ratio >= 1:
+        return "bez ran, w pełni sił"
+    if ratio >= 0.75:
+        return "lekko ranny, przytomny, stoi pewnie"
+    if ratio >= 0.4:
+        return "ranny, przytomny, walczy dalej"
+    return "ciężko ranny, przytomny, ledwo stoi"
+
+
+def enemy_condition(hp: int, max_hp: int) -> str:
+    if hp >= max_hp:
+        return "nietknięty"
+    ratio = hp / max_hp if max_hp else 0
+    if ratio >= 0.5:
+        return "draśnięty, walczy dalej"
+    return "ciężko ranny, ale wciąż walczy"
+
+
 @dataclass
 class PlayerState:
     """Stan pojedynczego gracza."""
@@ -46,6 +69,7 @@ class NpcState:
     damage_mult: float = 1.0     # mnożnik z poziomu trudności
     hostile: bool = True
     active: bool = True
+    kind: str = ""               # klucz szablonu (goblin, wilk...) - m.in. do opisu na ilustracjach
 
 
 @dataclass
@@ -97,14 +121,20 @@ class GameState:
         self.hidden_info[key] = value
 
     def describe_state(self) -> str:
-        """Zwięzły opis stanu dla promptów (autorytatywny: liczony w kodzie, nie przez LLM)."""
+        """Zwięzły opis stanu dla promptów (autorytatywny: liczony w kodzie, nie przez LLM).
+
+        Obok liczb jest słowny opis kondycji - małe modele nie wiedzą, co znaczy "HP 62/100",
+        i bez niego opisują lekko rannych bohaterów jako leżących bez przytomności.
+        """
         players = "; ".join(
-            f"{p.name}: HP {p.hp}/100, {'aktywny' if p.active else 'nieprzytomny'}, "
+            f"{p.name}: HP {p.hp}/100 ({player_condition(p.hp, p.active)}), "
             f"ekwipunek: {', '.join(p.inventory) or 'pusty'}"
             for p in self.players
         )
-        enemies = "; ".join(f"{n.name}: HP {n.hp}/{n.max_hp}" for n in self.alive_enemies())
-        enemies_text = f"; wrogowie: {enemies}" if enemies else ""
+        enemies = "; ".join(
+            f"{n.name}: HP {n.hp}/{n.max_hp} ({enemy_condition(n.hp, n.max_hp)})" for n in self.alive_enemies()
+        )
+        enemies_text = f"; wrogowie: {enemies}" if enemies else "; wrogów w pobliżu: brak"
         return f"Tura {self.current_turn}; gracze: {players}{enemies_text}"
 
     def get_public_state(self) -> dict:

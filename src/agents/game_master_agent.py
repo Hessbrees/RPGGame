@@ -3,15 +3,38 @@ import time
 from collections import Counter
 
 from src.game_state.combat import ActionIntent, heuristic_intent, parse_intent
+from src.game_state.game_state import player_condition
 from src.game_state.state_updater import StateUpdate, _load_json_object, parse_state_updates, strip_state_dump
+
+from .text_utils import (
+    drop_repeated_sentences, is_repeat, repeated_share, strip_artifacts, strip_foreign, wrong_language,
+)
 
 GAME_MASTER_SYSTEM_PROMPT = """Jesteś bezlitosnym Mistrzem Gry. Twoim celem nie jest pomaganie graczowi, \
 lecz sprawiedliwe, ale surowe egzekwowanie zasad świata. NPC są egoistyczni, świat jest niebezpieczny. \
 Jeśli gracz popełni błąd, pozwól mu ponieść surowe konsekwencje, wliczając w to śmierć postaci.
-NPC nie są Twoimi przyjaciółmi. Są przeszkodami. Walczą inteligentnie, uciekają, gdy przegrywają, \
-i kłamią, jeśli to im pomoże.
+NPC i potwory dbają tylko o siebie i są przeszkodami dla drużyny. Walczą inteligentnie, uciekają, \
+gdy przegrywają, i kłamią, jeśli to im pomoże.
+Bohaterowie graczy to zgrana drużyna, która sobie ufa - nie podważaj ich przyjaźni i nie oceniaj, \
+czy akcja pasuje do postaci; opisuj, co dzieje się w świecie.
 
 ZAWSZE ODPOWIADAJ WYŁĄCZNIE PO POLSKU. Nie używaj języka angielskiego."""
+
+PARTY_HEADER = "\n\nDrużyna graczy:"
+# Ile ostatnich odpowiedzi GM sprawdzamy pod kątem powtórzeń.
+RECENT_REPLIES = 4
+REPEAT_NOTE = ("\nUWAGA: poprzednia wersja Twojej odpowiedzi powtarzała wcześniejsze opisy prawie słowo w słowo. "
+               "Napisz ją od nowa innymi słowami i wnieś coś NOWEGO.")
+LANGUAGE_NOTE = ("\nUWAGA: poprzednia wersja Twojej odpowiedzi nie była po polsku. Napisz ją WYŁĄCZNIE po polsku - "
+                 "bez angielskich i chińskich słów.")
+# Linie, w których model przepisuje fragmenty promptu zamiast narracji (qwen2.5, mistral).
+PROMPT_ECHO = re.compile(
+    r"^\s*[*_#>-]*\s*(Wynik rozstrzygnięty|W skrócie\s*:|Co się stało \(|Sytuacja\s*:|Stan gry|Kontekst\s*:|"
+    r"Zakończ opis|Konsekwencje porażki|Co się dzieje i co widzą|Narracja\s*(\(|:)|Akcja gracza\s*:|"
+    r"Tajne notatki|Zasady gry|Na scenie walczą TYLKO|ODPOWIEDZ PO POLSKU|OPISZ PO POLSKU|"
+    r"[A-ZŁŚŻ]\w+: (sprawdzenie|test) k20|\w+ atakuje: .*k20=).*$",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 ARBITER_PROMPT = """Jesteś arbitrem gry RPG. Na podstawie opisu zdarzenia ustal jego skutki dla KAŻDEJ z postaci graczy.
 
@@ -40,8 +63,8 @@ Ekwipunek gracza: {inventory}
 Akcja do sklasyfikowania: {action}
 
 Odpowiedz WYŁĄCZNIE jednym obiektem JSON z polami:
-- "type": jedna z wartości "attack" (atak fizyczny lub strzał), "defend" (obrona, unik, osłona), "use_item" (użycie przedmiotu z ekwipunku), "flee" (ucieczka), "check" (próba zbadania, przekonania, otwarcia, zakradnięcia się), "other" (rozmowa, ruch, obserwacja)
-- "target": imię wroga lub sojusznika, którego dotyczy akcja, albo ""
+- "type": jedna z wartości "attack" (atak fizyczny lub strzał), "defend" (obrona, unik, osłona), "use_item" (użycie przedmiotu z ekwipunku), "give" (podanie lub przekazanie przedmiotu sojusznikowi), "flee" (ucieczka), "check" (próba zbadania, przekonania, otwarcia, zakradnięcia się), "other" (rozmowa, ruch, obserwacja)
+- "target": imię wroga lub sojusznika, którego dotyczy akcja (komu gracz coś podaje, kogo leczy), albo ""
 - "item": nazwa użytego przedmiotu albo ""
 - "dc": trudność dla "check" (10 łatwa, 15 umiarkowana, 20 trudna), w pozostałych przypadkach 12
 
@@ -50,7 +73,7 @@ JSON:"""
 TABLE_PROMPT = """{system}
 
 {secret}Scena: {location}. Cel drużyny: {goal}.
-{threat}
+{aftermath}{threat}
 Dotychczasowy przebieg:
 {history}
 
@@ -66,27 +89,76 @@ Nie podawaj liczb ani wyników rzutów.{pacing}
 Na końcu dodaj osobną linię: DALEJ: ROZMOWA (drużyna jeszcze bada i się naradza) albo DALEJ: STARCIE (drużyna rusza naprzód lub prowokuje zagrożenie i zaraz dojdzie do walki).
 ODPOWIEDZ PO POLSKU."""
 
-NEXT_SCENE = re.compile(r"^[\s*_>#-]*DALEJ[\s*_]*:[\s*_]*(?P<value>\w+).*$", re.IGNORECASE | re.MULTILINE)
+# "DALEJ: ..." w osobnej linii albo dopisane na końcu akapitu (llama3 robi jedno i drugie).
+NEXT_SCENE = re.compile(
+    r"(?:^|(?<=[\s.!?\"'„”*_(]))[*_>#-]*DALEJ[\s*_]*:[\s*_]*(?P<value>\w+)[^\n]*", re.IGNORECASE | re.MULTILINE
+)
+
+ATTACK_LINE = re.compile(r"^(?P<who>.+?) atakuje: (?P<target>[^(:]+?)\s*[(:]")
+HP_AFTER = re.compile(r"HP \d+ -> (?P<after>\d+)")
+NO_MECHANICS_VERDICT = ("BRAK SKUTKU MECHANICZNEGO - stan postaci i wrogów się nie zmienia: nie opisuj leczenia, "
+                        "nowych ran, ucieczki ani pokonania wrogów.")
+
+
+def _line_verdict(line: str) -> str:
+    low = line.lower()
+    attack = ATTACK_LINE.match(line)
+    hp_after = HP_AFTER.search(line)
+    if attack and "atakuje:" in low:
+        target = attack.group("target").strip()
+        if " pada" in low:
+            return f"AKCJA UDANA - {target} pokonany, pada i już nie walczy."
+        if "trafienie" in low:
+            left = f" (zostało mu {hp_after.group('after')} HP)" if hp_after else ""
+            return (f"AKCJA UDANA - cios trafił, {target} jest ranny, ale ŻYJE i walczy dalej{left}. "
+                    "Nie pisz, że zginął.")
+        if "pudło" in low:
+            return f"AKCJA NIEUDANA - cios chybił, {target} jest nietknięty."
+    if "sojusznika" in low and "odrzuca" in low:
+        return "AKCJA ODRZUCONA - nic się nie dzieje."
+    if "nie ma przedmiotu" in low:
+        return "AKCJA BEZ SKUTKU - postać nie ma tego przedmiotu, nic się nie zmienia."
+    if "pełne zdrowie" in low:
+        return "AKCJA BEZ SKUTKU - nikt nie potrzebował leczenia, przedmiot nie został zużyty."
+    if "przekazuje" in low:
+        return "AKCJA UDANA - przedmiot zmienił właściciela (nic poza tym się nie dzieje)."
+    if "używa:" in low and hp_after:
+        return "AKCJA UDANA - przedmiot zadziałał, rany się zasklepiają (tylko tej jednej postaci)."
+    if "postawę obronną" in low:
+        return "AKCJA UDANA - postać się osłania i trudniej ją trafić; nikogo nie rani."
+    if "próbuje uciec" in low:
+        return ("UCIECZKA UDANA - wrogowie nie dosięgną postaci w tej rundzie." if "udana" in low and "nieudana" not in low
+                else "UCIECZKA NIEUDANA - postać wciąż jest w zasięgu wrogów.")
+    if "sprawdzenie" in low or "test" in low:
+        if "sukces" in low:
+            return ("TEST UDANY - postać zyskuje drobną przewagę albo informację, ale nie rani wrogów, "
+                    "nie leczy i nikogo nie przegania.")
+        if "porażka" in low:
+            return "TEST NIEUDANY - nic nie zyskuje."
+    if "nie może dosięgnąć" in low:
+        return line.strip()
+    return ""
 
 
 def mechanics_verdict(mechanics: str) -> str:
-    """Jednozdaniowe podsumowanie wyniku dla GM (małe modele mylą trafienie z pudłem, czytając same rzuty)."""
-    low = mechanics.lower()
-    if " pada" in low:
-        return "AKCJA UDANA - wróg pokonany."
-    if "trafienie" in low:
-        return "AKCJA UDANA - cios trafił i zranił wroga, ale wróg wciąż stoi i walczy."
-    if "pudło" in low:
-        return "AKCJA NIEUDANA - cios chybił, wróg jest nietknięty."
-    if "pełne zdrowie" in low or "nie ma przedmiotu" in low or "odrzuca" in low:
-        return "AKCJA BEZ SKUTKU."
-    if "sukces" in low or "udana" in low:
-        return "AKCJA UDANA."
-    if "porażka" in low or "nieudana" in low:
-        return "AKCJA NIEUDANA."
-    if "używa" in low:
-        return "AKCJA UDANA - przedmiot zadziałał."
-    return ""
+    """Proste podsumowanie wyniku dla GM (małe modele mylą trafienie z pudłem, czytając same rzuty)."""
+    verdicts = [_line_verdict(line) for line in mechanics.splitlines() if line.strip()]
+    return " ".join(v for v in verdicts if v)
+
+
+def enemy_verdict(line: str) -> str:
+    """Wynik ataku wroga zdaniem, którego nie da się odczytać odwrotnie (pudło opisywane jako trafienie)."""
+    attack = ATTACK_LINE.match(line)
+    if not attack:
+        return line.strip()
+    enemy, target = attack.group("who").strip(), attack.group("target").strip()
+    if "pudło" in line.lower():
+        return f"{enemy} atakuje {target} i CHYBIA - {target} nie odnosi żadnej rany."
+    hp_after = HP_AFTER.search(line)
+    after = int(hp_after.group("after")) if hp_after else None
+    state = f" - {target} jest teraz: {player_condition(after, after > 0)}" if after is not None else ""
+    crit = " bardzo mocno" if "krytyczne" in line.lower() else ""
+    return f"{enemy} TRAFIA{crit} {target}{state}."
 
 
 def split_next_scene(text: str) -> tuple[str, bool]:
@@ -94,8 +166,9 @@ def split_next_scene(text: str) -> tuple[str, bool]:
     matches = list(NEXT_SCENE.finditer(text))
     if not matches:
         return text.strip(), False
-    wants_combat = matches[-1].group("value").upper().startswith("STARCI")
-    return NEXT_SCENE.sub("", text).strip(), wants_combat
+    wants_combat = matches[-1].group("value").upper().startswith(("STARCI", "WALK"))
+    cleaned = "\n".join(line.rstrip() for line in NEXT_SCENE.sub("", text).splitlines())
+    return re.sub(r"\n{3,}", "\n\n", cleaned).strip(), wants_combat
 
 
 class GameMasterAgent:
@@ -113,8 +186,10 @@ class GameMasterAgent:
         self.vibe = vibe
         self.vibe_profile = vibe_profile
         self.system_prompt = self._build_system_prompt(vibe, vibe_profile)
+        self.party = ""
         self.stats: Counter = Counter()      # liczniki do metryk (błędy parsowania, odfiltrowane stany)
         self.latencies: list[float] = []     # czasy odpowiedzi LLM w sekundach
+        self.recent_replies: list[str] = []  # ostatnie narracje (filtr powtórzeń)
 
     def _build_system_prompt(self, vibe: str, vibe_profile: str = "") -> str:
         vibe_instructions = {
@@ -127,18 +202,78 @@ class GameMasterAgent:
         profile = f" Cechy tego stylu: {vibe_profile}." if vibe_profile else ""
         return f"{GAME_MASTER_SYSTEM_PROMPT}\n\nStyl rozgrywki: {vibe_text}{profile}"
 
+    def set_party(self, party: str) -> None:
+        """
+        Drużyna graczy na stałe w prompcie systemowym (imię, klasa, płeć). Bez płci qwen2.5 pisał
+        o Theronie "jej miecz", a o Arinie "kiwnęła głową".
+        """
+        base = self.system_prompt.split(PARTY_HEADER)[0]
+        self.party = party
+        self.system_prompt = (f"{base}{PARTY_HEADER} {party}. Pisz o każdym bohaterze zgodnie z jego płcią "
+                              "(mężczyzna: on, jego, zrobił).") if party else base
+
     def _complete(self, prompt: str) -> str:
         start = time.perf_counter()
-        text = str(self.llm.complete(prompt))
+        try:
+            text = str(self.llm.complete(prompt))
+        except Exception as exc:
+            # Pojedyncze zawieszenie modelu (przekroczony czas zapytania) nie przerywa całej sesji.
+            if "timeout" not in type(exc).__name__.lower():
+                raise
+            self.stats["llm_timeouts"] += 1
+            text = str(self.llm.complete(prompt))
         self.latencies.append(time.perf_counter() - start)
         return text
 
     def _clean(self, text: str) -> str:
-        cleaned = strip_state_dump(text)
+        cleaned = strip_state_dump(strip_artifacts(text))
         if cleaned != re.sub(r"\n{3,}", "\n\n", text).strip():
             self.stats["state_dumps_stripped"] += 1
+        echo_free = PROMPT_ECHO.sub("", cleaned)
+        if echo_free != cleaned:
+            self.stats["prompt_echo_stripped"] += 1
+            cleaned = re.sub(r"\n{3,}", "\n\n", echo_free).strip() or cleaned
         # GM czasem naśladuje format graczy ("AKCJA: Co dalej?") - w narracji etykieta jest zbędna.
         return re.sub(r"[*_]*AKCJA[*_]*\s*:\s*", "", cleaned, flags=re.IGNORECASE).strip()
+
+    def _fresh(self, prompt: str, split: bool = False) -> tuple[str, bool]:
+        """
+        Narracja bez powtórek: gdy odpowiedź jest prawie kopią którejś z ostatnich, model dostaje jedną
+        ponowną próbę; zdania powtórzone słowo w słowo są usuwane. Zwraca (narracja, czy_GM_chce_starcia).
+        """
+        def ask(text: str) -> tuple[str, bool]:
+            cleaned = self._clean(self._complete(text))
+            return split_next_scene(cleaned) if split else (cleaned, False)
+
+        narration, combat = ask(prompt)
+        if wrong_language(narration):
+            # llama3 potrafi przejść na angielski, qwen2.5 wtrąca chińskie zdania.
+            self.stats["language_retries"] += 1
+            narration, combat = ask(prompt + LANGUAGE_NOTE)
+            if wrong_language(narration):
+                self.stats["language_failures"] += 1
+                narration = strip_foreign(narration)
+        if (is_repeat(narration, self.recent_replies, threshold=0.6)
+                or repeated_share(narration, self.recent_replies) >= 0.3):
+            # Wycinanie wielu zdań zostawiało poszarpany tekst - lepiej napisać odpowiedź od nowa.
+            self.stats["repeat_retries"] += 1
+            narration, combat = ask(prompt + REPEAT_NOTE)
+        deduped = drop_repeated_sentences(narration, self.recent_replies)
+        if deduped != narration:
+            self.stats["repeated_sentences_dropped"] += 1
+        self.recent_replies = (self.recent_replies + [deduped])[-RECENT_REPLIES:]
+        return deduped, combat
+
+    @staticmethod
+    def _enemies_block(enemies: list[str] | None) -> str:
+        """Kto naprawdę jest na scenie (GM bez tego dopisuje hordy, sługi i posiłki)."""
+        if enemies is None:
+            return ""
+        if not enemies:
+            return ("W pobliżu nie ma już żadnych wrogów - walka jest skończona. Nie wprowadzaj nowych wrogów, "
+                    "hord, sług ani posiłków.\n\n")
+        return (f"Na scenie walczą TYLKO ci wrogowie: {'; '.join(enemies)}. Nie ma tu innych istot - "
+                "nie dodawaj wrogów, sług ani posiłków.\n\n")
 
     @staticmethod
     def _secret_block(secret_notes: str) -> str:
@@ -146,17 +281,21 @@ class GameMasterAgent:
             return ""
         return f"Tajne notatki Mistrza Gry (nie zdradzaj ich graczom wprost): {secret_notes}\n\n"
 
-    def narrate(self, situation: str, context: str = "", secret_notes: str = "") -> str:
-        """Opisuje sytuację i prowadzi fabułę."""
+    def narrate(self, situation: str, context: str = "", secret_notes: str = "", party: str = "") -> str:
+        """Opisuje sytuację i prowadzi fabułę. `party` to drużyna (qwen bez niej wymyślał bohaterom imiona)."""
+        who = (f"Drużyna graczy: {party}. Zwracaj się do nich dokładnie tymi imionami, nie wymyślaj innych bohaterów.\n\n"
+               if party else "")
         prompt = (
             f"{self.system_prompt}\n\n"
             f"{self._secret_block(secret_notes)}"
-            f"Kontekst: {context}\n\n"
+            f"Kontekst (wiedza Mistrza Gry - nie przepisuj go): {context}\n\n"
+            f"{who}"
             f"Sytuacja: {situation}\n\n"
-            "Opisz co się dzieje i co gracze widzą.\n"
+            "Opisz w 4-6 zdaniach, co się dzieje i co gracze widzą. Nie zdradzaj tajemnic świata - "
+            "pokaż tylko to, co bohaterowie mogą zobaczyć i usłyszeć. Nie wprowadzaj jeszcze wrogów do walki.\n"
             "OPISZ PO POLSKU."
         )
-        return self._clean(self._complete(prompt))
+        return self._fresh(prompt)[0]
 
     def react_to_player_action(
         self,
@@ -167,8 +306,13 @@ class GameMasterAgent:
         rules: str = "",
         mechanics: str = "",
         secret_notes: str = "",
+        enemies: list[str] | None = None,
     ) -> str:
-        """Reaguje na akcję gracza i dostosowuje fabułę (wynik mechaniki jest wiążący)."""
+        """
+        Reaguje na akcję gracza i dostosowuje fabułę (wynik mechaniki jest wiążący).
+        `enemies` to wrogowie, którzy naprawdę są na scenie (pusta lista = walka skończona).
+        Tajnych notatek w walce nie przekazujemy - mały model zdradza je wprost.
+        """
         who = ""
         if player_name:
             char_class = (persona or {}).get("class", "")
@@ -178,17 +322,19 @@ class GameMasterAgent:
                 "pozostali gracze to odrębne postacie.\n\n"
             )
         rules_block = f"Zasady gry (z podręcznika): {rules}\n\n" if rules else ""
-        verdict = mechanics_verdict(mechanics)
+        verdict = mechanics_verdict(mechanics) if mechanics else NO_MECHANICS_VERDICT
         mechanics_block = (
             "Wynik rozstrzygnięty przez system (wiążący - opisz go barwnie, ale nie zmieniaj wyniku rzutów, "
             f"trafień ani obrażeń i nie dodawaj nowych wrogów):\n{mechanics}\n"
-            f"{f'W skrócie: {verdict} Twoja narracja musi to oddać.' if verdict else ''}\n\n"
             if mechanics else ""
         )
+        if verdict:
+            mechanics_block += f"W skrócie: {verdict} Twoja narracja musi to oddać.\n\n"
         prompt = (
             f"{self.system_prompt}\n\n"
             f"{self._secret_block(secret_notes)}"
             f"Stan gry (prowadzony przez system, jest wiążący): {game_state}\n\n"
+            f"{self._enemies_block(enemies)}"
             f"{rules_block}"
             f"{who}"
             f"Akcja gracza: {action}\n\n"
@@ -197,22 +343,28 @@ class GameMasterAgent:
             "Nie powtarzaj słów gracza - opisz, co dzieje się w świecie. "
             "Nie rzucaj kośćmi i nie podawaj żadnych wyników rzutów ani liczb - robi to system. "
             "Nie opisuj ataków wrogów ani ich skutków, bo wrogowie działają osobno po turach graczy. "
-            "Nie wypisuj stanu gry, słowników w nawiasach klamrowych ani liczby punktów zdrowia graczy - stanem zarządza system.\n"
+            "Nie wypisuj stanu gry, słowników w nawiasach klamrowych ani liczby punktów zdrowia graczy - stanem zarządza system. "
+            "Bohaterowie opisani jako przytomni stoją i walczą - nie opisuj ich jako leżących ani nieprzytomnych.\n"
             "ODPOWIEDZ PO POLSKU."
         )
-        return self._clean(self._complete(prompt))
+        return self._fresh(prompt)[0]
 
-    def narrate_enemy_phase(self, mechanics: str, game_state: str) -> str:
-        """Opisuje kontratak wrogów (wynik rzutów jest wiążący)."""
+    def narrate_enemy_phase(self, mechanics: str, game_state: str, enemies: list[str] | None = None) -> str:
+        """Opisuje kontratak wrogów (wynik rzutów jest wiążący, a każde pudło i trafienie dostaje werdykt słowny)."""
+        verdicts = "\n".join(f"- {enemy_verdict(line)}" for line in mechanics.splitlines() if line.strip())
+        who = f"Wrogowie i ich sposób walki: {'; '.join(enemies)}.\n" if enemies else ""
         prompt = (
             f"{self.system_prompt}\n\n"
             f"Stan gry (prowadzony przez system, jest wiążący): {game_state}\n\n"
+            f"{who}"
             f"Wrogowie kontratakują. Wynik rozstrzygnięty przez system (wiążący):\n{mechanics}\n\n"
-            "Opisz krótko (2-3 zdania) przebieg tego kontrataku, nie zmieniając wyniku rzutów ani obrażeń. "
-            "Nie wypisuj stanu gry ani liczby punktów zdrowia.\n"
+            f"Co się stało (opisz dokładnie to):\n{verdicts}\n\n"
+            "Opisz krótko (2-3 zdania) przebieg tego kontrataku. Gdy wróg CHYBIA, jego cios nie dosięga celu; "
+            "gdy TRAFIA, bohater jest ranny, ale przytomny, jeśli tak podano. Wrogowie walczą tylko tak, jak podano wyżej. "
+            "Nie dodawaj innych wrogów. Nie wypisuj stanu gry ani liczby punktów zdrowia.\n"
             "OPISZ PO POLSKU."
         )
-        return self._clean(self._complete(prompt))
+        return self._fresh(prompt)[0]
 
     def interpret_action(self, action: str, player, state) -> ActionIntent:
         """Klasyfikuje akcję gracza (typ, cel, przedmiot); przy nieczytelnej odpowiedzi LLM używa heurystyki."""
@@ -265,10 +417,13 @@ class GameMasterAgent:
         threat: str = "",
         secret_notes: str = "",
         final_beat: bool = False,
+        aftermath: str = "",
     ) -> tuple[str, bool]:
         """
         Odpowiedź Mistrza Gry w rozmowie swobodnej: odpowiada na pytania, opisuje skutki czynności
-        i wprowadza nowy szczegół. Zwraca (narracja, czy_GM_proponuje_starcie).
+        i wprowadza nowy szczegół. `aftermath` mówi, jak skończyło się poprzednie starcie
+        (np. że wilk uciekł - inaczej rozmowa toczy się tak, jakby nadal stał obok).
+        Zwraca (narracja, czy_GM_proponuje_starcie).
         """
         pacing = ("\nTo ostatnia chwila spokoju: zakończ opis wyraźną zapowiedzią zbliżającego się zagrożenia."
                   if final_beat else "")
@@ -277,24 +432,29 @@ class GameMasterAgent:
             secret=self._secret_block(secret_notes),
             location=location or "nieznane miejsce",
             goal=goal or "przetrwać",
-            threat=(f"Nadchodzące zagrożenie (możesz je zapowiadać, ale jeszcze nie atakuje): {threat}.\n"
-                    if threat else ""),
+            aftermath=f"Jak skończyło się ostatnie starcie (wiążące): {aftermath}\n" if aftermath else "",
+            threat=(f"Nadchodzące zagrożenie (jedyne, jakie możesz zapowiadać; jeszcze nie atakuje): {threat}. "
+                    "Nie wymyślaj innych potworów, a błędnych domysłów graczy o tym, co ich czeka, nie potwierdzaj.\n"
+                    if threat else "Żadne nowe zagrożenie nie nadchodzi - nie wymyślaj potworów.\n"),
             history=history or "(początek sesji)",
             turns=turns,
             mechanics=f"\nWyniki rzutów (wiążące):\n{mechanics}\n" if mechanics else "",
             pacing=pacing,
         )
-        return split_next_scene(self._clean(self._complete(prompt)))
+        return self._fresh(prompt, split=True)
 
-    def narrate_encounter(self, enemies: list[str], game_state: str, secret_notes: str = "") -> str:
+    def narrate_encounter(self, enemies: list[str], game_state: str, secret_notes: str = "",
+                          details: list[str] | None = None) -> str:
         """Opisuje pojawienie się wrogów, których wprowadził system (tylko ci wrogowie, bez wymyślonych)."""
+        looks = f"Jak walczą: {'; '.join(details)}.\n" if details else ""
         prompt = (
             f"{self.system_prompt}\n\n"
             f"{self._secret_block(secret_notes)}"
             f"Stan gry (prowadzony przez system, jest wiążący): {game_state}\n\n"
             f"Na scenę wkraczają dokładnie ci wrogowie: {', '.join(enemies)}.\n"
+            f"{looks}"
             "Opisz w 2-3 zdaniach, jak się pojawiają i jak wyglądają. Używaj dokładnie tych nazw. "
             "Nie dodawaj innych istot, nie opisuj jeszcze ataków ani obrażeń.\n"
             "OPISZ PO POLSKU."
         )
-        return self._clean(self._complete(prompt))
+        return self._fresh(prompt)[0]

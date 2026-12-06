@@ -144,3 +144,82 @@ def test_pipeline_queries_lore_lazily_only_after_cheap_filters(tmp_path, monkeyp
     pipeline.on_event(narration(1), STATE, [], lore)
     pipeline.on_event(narration(2), STATE, [], lore)  # limit osiągnięty - zapytanie RAG się nie wykona
     assert len(calls) == 1
+
+
+# ---------------------------------------------------------------------------
+# Zgodność ilustracji z historią
+# ---------------------------------------------------------------------------
+
+def test_director_output_is_cleaned_mood_list_and_enemy_names():
+    raw = json.dumps({"location": "forest", "characters_present": ["Arin", "Theron"],
+                      "action": "Arin attacks the werewolf with a dagger", "mood": ["tense", "agitated"]})
+
+    class Llm:
+        def __init__(self):
+            self.prompt = ""
+
+        def complete(self, prompt):
+            self.prompt = prompt
+            return raw
+
+    llm = Llm()
+    spec = SceneDirector(llm).analyze(["GM: wcześniej", "GM: Arin atakuje wilka"], NAMES,
+                                      character_info="Arin (złodziej; items: sztylet)",
+                                      enemies=[("wilk", "huge grey wolf with bared fangs")])
+    assert spec.mood == "tense, agitated"
+    assert spec.action == "Arin attacks the wolf with a dagger"
+    assert spec.characters_present == ["Arin"]               # Theron nic nie robi w tej chwili
+    assert spec.enemies == ["huge grey wolf with bared fangs"]
+    assert "MOMENT TO ILLUSTRATE:\nGM: Arin atakuje wilka" in llm.prompt and "items: sztylet" in llm.prompt
+
+
+def test_director_answer_in_polish_is_asked_again_in_english():
+    from src.image_gen.scene_director import is_polish
+    polish = json.dumps({"location": "ścieżka w lesie", "action": "Arin i Theron ostrożnie się poruszają przez mgłę"})
+    english = json.dumps({"location": "misty forest edge", "action": "Arin and Theron walk through the fog"})
+    answers = iter([polish, english])
+
+    class Llm:
+        def complete(self, prompt):
+            return next(answers)
+
+    spec = SceneDirector(Llm()).analyze(["GM: Arin i Theron wchodzą do lasu"], NAMES)
+    assert spec.action == "Arin and Theron walk through the fog" and spec.location == "misty forest edge"
+    assert is_polish("Arin i Theron ostrożnie się poruszają") and not is_polish("Arin and Theron in a misty forest")
+
+    stubborn = SceneDirector(SimpleNamespace(complete=lambda prompt: polish)).analyze(["GM: wstęp"], NAMES)
+    assert stubborn.action == "" and stubborn.location == "dark forest"
+
+
+def test_two_characters_use_compact_sheets_so_enemy_and_place_fit_in_clip_budget():
+    from src.image_gen.pipeline import IllustrationPipeline as Pipeline
+    scene = SceneSpec(action="the party fights", characters_present=["Arin", "Theron"],
+                      enemies=["two small green-skinned goblins with pointed ears and rusty knives"],
+                      location="misty forest glade", mood="tense")
+    prompt = PromptBuilder(use_triggers=False).build(scene)[0]
+    assert "goblins" in prompt and "misty forest glade" in prompt and "tense atmosphere" in prompt
+    assert "shield" not in prompt and "twin daggers" not in prompt
+    state = SimpleNamespace(active_npcs=[SimpleNamespace(kind="goblin", hostile=True)] * 2)
+    assert Pipeline._enemies(state) == [("goblin", "two small green-skinned goblins with pointed ears and rusty knives")]
+
+
+def test_images_are_paced_over_the_planned_session_and_enemy_arrivals_have_priority(tmp_path, monkeypatch):
+    pipeline = make_pipeline(tmp_path, monkeypatch, max_images=8, planned_turns=40)   # 2 w rezerwie
+    for turn in range(0, 10, 2):
+        pipeline.on_event(narration(turn), STATE, [])
+    assert len(pipeline.queue) == 2           # w 1/4 sesji co najwyżej ~1/4 zwykłego budżetu
+    arrival = {**narration(10), "priority": True}
+    pipeline.on_event(arrival, STATE, [])
+    assert len(pipeline.queue) == 3           # pojawienie się wrogów omija tempo i odstęp tur
+
+
+def test_character_weapons_follow_inventory_and_long_actions_are_shortened():
+    from src.image_gen.scene_director import fix_character_weapons, shorten_action
+    weapons = {"Arin": "dagger", "Theron": "longsword"}
+    assert fix_character_weapons("arin draws his sword , preparing", weapons) == "arin draws his dagger , preparing"
+    assert fix_character_weapons("Arin attacks goblin 1 with his sztylet", weapons).endswith("with his dagger")
+    assert fix_character_weapons("theron dodges the goblin's knife", weapons) == "theron dodges the goblin's knife"
+    assert len(shorten_action(" ".join(["w"] * 40)).split()) == 22
+    state = SimpleNamespace(players=[SimpleNamespace(name="Arin", inventory=["sztylet", "pochodnia"]),
+                                     SimpleNamespace(name="Theron", inventory=["miecz długi"])])
+    assert IllustrationPipeline._weapons(state) == weapons
