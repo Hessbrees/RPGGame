@@ -97,6 +97,21 @@ body.hide-status .status{display:none}
 .sessions a.card{display:grid;grid-template-columns:1fr auto;gap:4px 14px;text-decoration:none}
 .sessions a.card:hover{border-color:var(--gm)}
 .empty{color:var(--muted);text-align:center;padding:40px}
+@media print{
+:root{--bg:#fff;--paper:#fff;--ink:#1f1b16;--muted:#6b6156;--line:#d9d0bf;--gm:#8a5800;--gm-bg:#fbf5e8;
+--sys:#7a3496;--hit:#2f7d32;--miss:#a33;--heal:#1f6fa8;--chip:#f1ebdf;--p0:#2f8a5b;--p1:#2a6fc0;--p2:#9a46b8;--p3:#c26a12;
+--shadow:none}
+@page{size:A4;margin:14mm 12mm}
+body{font-size:12.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wrap{max-width:none;padding:0}
+.toolbar,.live,.eyebrow a,#lightbox,figure.illus details{display:none!important}
+body.hide-mech .mech,body.hide-mech .state,body.hide-status .status{display:flex}
+h1{font-size:26px}
+h2.turn{break-after:avoid;margin-top:18px}
+.msg,.mech,.roll,.state,.system,.status,.ending,.card,figure.illus{break-inside:avoid}
+.msg.gm .bubble{font-size:13.5px}
+figure.illus img{max-width:340px;cursor:default}
+}
 """
 
 SCRIPT = """
@@ -218,7 +233,7 @@ def _figure(rec: dict) -> str:
     scene = rec.get("scene", {}) or {}
     return (
         "<figure class='illus'>"
-        f"<img src='{_esc(rec.get('data_uri') or 'images/' + rec.get('image_file', ''))}' loading='lazy' alt='Ilustracja, tura {rec.get('turn', '')}'>"
+        f"<img src='{_esc(rec.get('data_uri') or 'images/' + rec.get('image_file', ''))}' alt='Ilustracja, tura {rec.get('turn', '')}'>"
         f"<figcaption>Ilustracja · tura {rec.get('turn', '')} · ważność sceny {scene.get('importance', '?')}/5"
         f"<details><summary>prompt i seed</summary>{_esc(rec.get('prompt', ''))}<br>seed {rec.get('seed', '?')}</details>"
         "</figcaption></figure>"

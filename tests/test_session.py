@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from src.session import GameConsole, SessionLog, SessionRecorder
 from src.session.console import split_declared_action
@@ -120,6 +121,8 @@ def test_launcher_opens_newest_report_in_browser(tmp_path, monkeypatch):
     for name in ("20261201_100000_a", "20261206_100000_b"):
         (tmp_path / name).mkdir()
         (tmp_path / name / "session.html").write_text("x", encoding="utf-8")
+        (tmp_path / name / "session.json").write_text("{}", encoding="utf-8")
+        (tmp_path / name / "events.jsonl").write_text("", encoding="utf-8")
     opened = []
     monkeypatch.setattr(launcher.webbrowser, "open", opened.append)
     monkeypatch.setattr(sys, "argv", ["launcher", "--root", str(tmp_path)])
@@ -143,3 +146,43 @@ def test_inline_declared_action_is_split_too():
     assert split_declared_action(text) == ("Widzę, że Theron jest gotów do walki.", "Obrona, stawiam się w pozycji gotowej.")
     assert extract_declared_action(text) == "Obrona, stawiam się w pozycji gotowej."
     assert split_declared_action("REAKCJA: brak")[1] == ""   # tylko samodzielne słowo AKCJA
+
+
+def test_launcher_pdf_rebuilds_report_and_prints_every_session(tmp_path, monkeypatch):
+    import sys
+    from src.session import __main__ as launcher
+    for name in ("20261201_100000_a", "20261206_100000_b"):
+        rec = SessionRecorder(tmp_path, name=name)
+        SessionLog(GameConsole(fancy=False), rec).finish("limit")
+    printed = []
+    monkeypatch.setattr(launcher, "find_browser", lambda: "edge.exe")
+    monkeypatch.setattr(launcher, "html_to_pdf", lambda report, browser: printed.append(report) or report.with_suffix(".pdf"))
+    monkeypatch.setattr(sys, "argv", ["launcher", "--root", str(tmp_path), "--pdf", "--all"])
+    launcher.main()
+    assert len(printed) == 2 and all(p.name == "session.html" and p.exists() for p in printed)
+
+
+def test_pdf_export_calls_headless_browser_and_report_has_print_style(tmp_path, monkeypatch):
+    from src.session import pdf
+    report = tmp_path / "session.html"
+    report.write_text(render_session({"scenario": "X", "status": "limit"}, sample_events(), []), encoding="utf-8")
+    assert "@media print" in report.read_text(encoding="utf-8")
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append(cmd)
+        target = next(a for a in cmd if a.startswith("--print-to-pdf=")).split("=", 1)[1]
+        Path(target).write_bytes(b"%PDF-1.7")
+
+    monkeypatch.setattr(pdf.subprocess, "run", fake_run)
+    out = pdf.html_to_pdf(report, browser="edge.exe")
+    assert out == report.with_suffix(".pdf").resolve() and out.read_bytes().startswith(b"%PDF")
+    assert "--headless=new" in calls[0] and calls[0][-1] == report.resolve().as_uri()
+
+
+def test_pdf_export_without_browser_raises_clear_error(tmp_path, monkeypatch):
+    import pytest
+    from src.session import pdf
+    monkeypatch.setattr(pdf, "find_browser", lambda: None)
+    with pytest.raises(RuntimeError, match="Edge ani Chrome"):
+        pdf.html_to_pdf(tmp_path / "session.html")

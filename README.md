@@ -137,6 +137,7 @@ python main.py --illustrate deferred --lora outputs/lora/style_r16/best --turns 
 | `--seed N` | ziarno rzutów kośćmi (powtarzalna mechanika; modele LLM nie są ziarnowane) |
 | `--debug-hang S` | po zakończeniu gry zrzuca stosy wątków, jeśli proces nie wyjdzie w S sekund |
 | `--no-open` | nie otwieraj raportu sesji w przeglądarce po grze (domyślnie raport się otwiera) |
+| `--no-pdf` | nie zapisuj raportu do PDF (domyślnie `session.pdf` powstaje obok `session.html`) |
 | `--plain` | zwykły tekst w terminalu zamiast kolorowych paneli |
 
 Przykład z różnymi modelami: `python main.py --gm-model qwen2.5:7b --player-model llama3 mistral`. Ollama sama wymienia modele w pamięci GPU, więc przy 6 GB VRAM każda zmiana modelu w trakcie tury chwilę trwa.
@@ -156,10 +157,11 @@ Przykład z różnymi modelami: `python main.py --gm-model qwen2.5:7b --player-m
 Każda gra ma własny folder `outputs/sessions/<data>_<scenariusz>/`:
 
 - `session.html` – czytelna kronika: wypowiedzi postaci jako dymki, narracja GM, rzuty kośćmi (trafienie / pudło, obrażenia), stan drużyny po każdej turze, ilustracje przy scenach, które przedstawiają. Przełączniki chowają mechanikę i stan, a kliknięcie powiększa obraz. W trakcie gry strona odświeża się co 20 s, a po grze otwiera się w przeglądarce.
+- `session.pdf` – ten sam raport w formacie A4 do wydruku lub wysłania; zapisuje go Edge albo Chrome w trybie bez okna (inną przeglądarkę wskazuje zmienna `PDF_BROWSER`). Bez przeglądarki gra kończy się normalnie, a PDF jest pomijany z komunikatem,
 - `events.jsonl` – te same zdarzenia w formie danych (typ, mówca, tura, tekst, rzuty), do analizy,
 - `session.json` – metadane (scenariusz, modele, ziarno, wynik), `images/` – ilustracje z `index.jsonl`.
 
-Spis wszystkich sesji: `outputs/sessions/index.html`. Ilustracje są osadzone w `session.html`, więc raport to jeden samodzielny plik (można go wysłać albo otworzyć w podglądzie pliku). Otwarcie w przeglądarce bez szukania ścieżki: `python -m src.session` (ostatnia sesja) albo `python -m src.session --all` (spis sesji). Raport powstaje także po przerwaniu gry (Ctrl+C). W terminalu (biblioteka `rich`) każda postać ma własny kolor, rzuty są wyróżnione, a stan drużyny to tabela z paskami HP. Przy przekierowaniu wyjścia do pliku (np. transkrypty eksperymentów) wypisywany jest zwykły tekst.
+Spis wszystkich sesji: `outputs/sessions/index.html`. Ilustracje są osadzone w `session.html`, więc raport to jeden samodzielny plik (można go wysłać albo otworzyć w podglądzie pliku). Otwarcie w przeglądarce bez szukania ścieżki: `python -m src.session` (ostatnia sesja) albo `python -m src.session --all` (spis sesji). PDF dla zapisanych wcześniej gier: `python -m src.session --pdf` (ostatnia sesja) lub `--pdf --all` (wszystkie); raport jest przy tym odbudowywany z `events.jsonl` w aktualnym wyglądzie. Raport powstaje także po przerwaniu gry (Ctrl+C). W terminalu (biblioteka `rich`) każda postać ma własny kolor, rzuty są wyróżnione, a stan drużyny to tabela z paskami HP. Przy przekierowaniu wyjścia do pliku (np. transkrypty eksperymentów) wypisywany jest zwykły tekst.
 
 Galeria z osadzonymi obrazami (`images/gallery.html`) nadal powstaje w folderze sesji. Odbudowa z istniejących obrazów: `python -c "from src.image_gen.gallery import Gallery; Gallery('outputs/sessions/<folder>/images').build_html()"`.
 

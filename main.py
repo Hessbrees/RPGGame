@@ -11,6 +11,7 @@ from src.game_state.game_state import GameVibe
 from src.game_state.scenario import DEFAULT_SCENARIO, list_scenarios
 from src.image_gen import ImageGenConfig
 from src.session import GameConsole, SessionLog, SessionRecorder
+from src.session.pdf import html_to_pdf
 
 load_dotenv()
 
@@ -31,6 +32,8 @@ def parse_args():
                         help="Nie otwieraj raportu sesji w przeglądarce po zakończeniu gry")
     parser.add_argument("--open-gallery", action="store_true",
                         help="(przestarzałe) raport sesji z ilustracjami otwiera się domyślnie")
+    parser.add_argument("--no-pdf", action="store_true",
+                        help="Nie zapisuj raportu sesji do PDF (domyślnie session.pdf obok session.html)")
     parser.add_argument("--plain", action="store_true",
                         help="Zwykły tekst w terminalu zamiast kolorowych paneli")
     parser.add_argument("--gm-model", default=None, help="Model Ollama dla Mistrza Gry (domyślnie OLLAMA_MODEL)")
@@ -125,6 +128,11 @@ def main():
         # Raport powstaje także po przerwaniu gry (Ctrl+C) albo błędzie.
         report = log.finish(status)
         print(f"\nRaport sesji:    {report.resolve().as_uri()}")
+        if not args.no_pdf:
+            try:
+                print(f"PDF:             {html_to_pdf(report).as_uri()}")
+            except Exception as exc:  # brak Edge/Chrome nie może zepsuć zakończenia gry
+                print(f"PDF pominięty:   {exc}")
         print(f"Wszystkie sesje: {recorder.index_path.resolve().as_uri()}")
         print("W przeglądarce:  python -m src.session   (spis sesji: python -m src.session --all)")
     if finished and not args.no_open:

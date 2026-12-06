@@ -58,6 +58,23 @@ class SessionRecorder:
         self.meta: dict = {"started": datetime.now().isoformat(timespec="seconds"), "status": "running"}
         self.meta.update(meta or {})
 
+    @classmethod
+    def load(cls, folder: str | Path) -> "SessionRecorder":
+        """Wczytuje zapisaną sesję (np. żeby odbudować raport nowszą wersją kodu)."""
+        rec = cls.__new__(cls)
+        rec.dir = Path(folder)
+        rec.root = rec.dir.parent
+        rec.events_path = rec.dir / "events.jsonl"
+        rec.meta_path = rec.dir / "session.json"
+        rec.report_path = rec.dir / "session.html"
+        rec.index_path = rec.root / "index.html"
+        rec.meta = json.loads(rec.meta_path.read_text(encoding="utf-8"))
+        rec.events = []
+        if rec.events_path.exists():  # sesja przerwana przed pierwszym zdarzeniem nie ma tego pliku
+            with open(rec.events_path, encoding="utf-8") as f:
+                rec.events = [json.loads(line) for line in f if line.strip()]
+        return rec
+
     @property
     def images_dir(self) -> Path:
         return self.dir / "images"

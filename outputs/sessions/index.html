@@ -78,4 +78,19 @@ body.hide-status .status{display:none}
 .sessions a.card{display:grid;grid-template-columns:1fr auto;gap:4px 14px;text-decoration:none}
 .sessions a.card:hover{border-color:var(--gm)}
 .empty{color:var(--muted);text-align:center;padding:40px}
+@media print{
+:root{--bg:#fff;--paper:#fff;--ink:#1f1b16;--muted:#6b6156;--line:#d9d0bf;--gm:#8a5800;--gm-bg:#fbf5e8;
+--sys:#7a3496;--hit:#2f7d32;--miss:#a33;--heal:#1f6fa8;--chip:#f1ebdf;--p0:#2f8a5b;--p1:#2a6fc0;--p2:#9a46b8;--p3:#c26a12;
+--shadow:none}
+@page{size:A4;margin:14mm 12mm}
+body{font-size:12.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wrap{max-width:none;padding:0}
+.toolbar,.live,.eyebrow a,#lightbox,figure.illus details{display:none!important}
+body.hide-mech .mech,body.hide-mech .state,body.hide-status .status{display:flex}
+h1{font-size:26px}
+h2.turn{break-after:avoid;margin-top:18px}
+.msg,.mech,.roll,.state,.system,.status,.ending,.card,figure.illus{break-inside:avoid}
+.msg.gm .bubble{font-size:13.5px}
+figure.illus img{max-width:340px;cursor:default}
+}
 </style></head><body><div class='wrap'><div class='hero'><div class='eyebrow'>RPGGame</div><h1>Zapisane sesje</h1></div><div class='sessions'><a class='card' href='20261206_075815_las_szeptow/session.html'><div><h3>Las Szeptów</h3><div class='sub'>06.12.2026 07:58 · styl zrównoważona · Arin, Theron</div></div><div style='text-align:right'><span class='badge limit'>Limit tur</span><div class='sub'>tury: 5 · ilustracje: 0</div></div></a><a class='card' href='20261206_074956_las_szeptow/session.html'><div><h3>Las Szeptów</h3><div class='sub'>06.12.2026 07:49 · styl zrównoważona · Arin, Theron</div></div><div style='text-align:right'><span class='badge limit'>Limit tur</span><div class='sub'>tury: 5 · ilustracje: 0</div></div></a><a class='card' href='20261206_074131_las_szeptow/session.html'><div><h3>Las Szeptów</h3><div class='sub'>06.12.2026 07:41 · styl zrównoważona · Arin, Theron</div></div><div style='text-align:right'><span class='badge limit'>Limit tur</span><div class='sub'>tury: 5 · ilustracje: 0</div></div></a><a class='card' href='20261206_060324_las_szeptow/session.html'><div><h3>Las Szeptów</h3><div class='sub'>06.12.2026 06:03 · styl zrównoważona · Arin, Theron</div></div><div style='text-align:right'><span class='badge limit'>Limit tur</span><div class='sub'>tury: 4 · ilustracje: 2</div></div></a></div></div></body></html>
