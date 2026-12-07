@@ -9,6 +9,7 @@ from llama_index.llms.ollama import Ollama
 from llama_index.embeddings.ollama import OllamaEmbedding
 from src.orchestrator import GameOrchestrator
 from src.game_state.game_state import GameVibe
+from src.game_state.party import DEFAULT_PLAYERS, PLAYER_PRESETS
 from src.game_state.scenario import DEFAULT_SCENARIO, list_scenarios
 from src.image_gen import ImageGenConfig
 from src.session import GameConsole, SessionLog, SessionRecorder
@@ -21,7 +22,7 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
 OLLAMA_EMBEDDING_MODEL = os.getenv("OLLAMA_EMBEDDING_MODEL", "nomic-embed-text")
 OLLAMA_CONTEXT_WINDOW = int(os.getenv("OLLAMA_CONTEXT_WINDOW", "8192"))
 OLLAMA_MAX_TOKENS = int(os.getenv("OLLAMA_MAX_TOKENS", "800"))
-MAX_PLAYERS = 2
+MAX_PLAYERS = len(PLAYER_PRESETS)
 
 
 def parse_args():
@@ -41,7 +42,8 @@ def parse_args():
                         help="Zwykły tekst w terminalu zamiast kolorowych paneli")
     parser.add_argument("--gm-model", default=None, help="Model Ollama dla Mistrza Gry (domyślnie OLLAMA_MODEL)")
     parser.add_argument("--player-model", nargs="+", default=None,
-                        help="Model(e) Ollama dla graczy: jeden dla wszystkich albo po jednym na gracza (Arin Theron)")
+                        help="Model(e) Ollama dla graczy: jeden dla wszystkich albo po jednym na gracza "
+                             "(kolejność: Arin Theron Lyra Brom)")
     parser.add_argument("--keep-journal", action="store_true",
                         help="Nie archiwizuj dziennika z poprzedniej sesji, dopisuj do niego")
     parser.add_argument("--vibe", choices=[v.value for v in GameVibe], default=GameVibe.BALANCED.value,
@@ -49,7 +51,7 @@ def parse_args():
     parser.add_argument("--scenario", default=DEFAULT_SCENARIO,
                         help=f"Scenariusz z data/scenarios (dostępne: {', '.join(list_scenarios()) or 'brak'})")
     parser.add_argument("--list-scenarios", action="store_true", help="Wypisz dostępne scenariusze i zakończ")
-    parser.add_argument("--players", type=int, default=MAX_PLAYERS, choices=range(1, MAX_PLAYERS + 1),
+    parser.add_argument("--players", type=int, default=DEFAULT_PLAYERS, choices=range(1, MAX_PLAYERS + 1),
                         metavar=f"1-{MAX_PLAYERS}", help="Liczba graczy AI")
     parser.add_argument("--seed", type=int, default=None, help="Ziarno rzutów kośćmi (powtarzalna mechanika)")
     parser.add_argument("--debug-hang", type=int, default=0, metavar="SEKUNDY",

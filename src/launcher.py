@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
 from src.game_state.game_state import GameVibe
-from src.game_state.party import PLAYER_PRESETS
+from src.game_state.party import DEFAULT_PLAYERS, PLAYER_PRESETS
 from src.game_state.scenario import DEFAULT_SCENARIO, list_scenarios, load_scenario
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -60,7 +60,7 @@ class LaunchSettings:
     scenario: str = DEFAULT_SCENARIO
     vibe: str = GameVibe.BALANCED.value
     turns: int = 10
-    players: int = len(PLAYER_PRESETS)
+    players: int = DEFAULT_PLAYERS
     gm_model: str = ""                                    # "" = OLLAMA_MODEL
     player_models: list[str] = field(default_factory=list)  # po jednym na gracza, "" = OLLAMA_MODEL
     illustrate: str = ""                                  # "" = IMAGE_GEN_MODE z .env

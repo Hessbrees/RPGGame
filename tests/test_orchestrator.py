@@ -555,6 +555,19 @@ def test_intro_names_the_party_and_keeps_secrets(make_game):
     assert game.game_master.system_prompt.count("Drużyna graczy:") == 1
 
 
+def test_four_player_party_gets_own_models_and_weapons(make_game):
+    from src.game_state.mechanics import pick_weapon
+
+    gm_llm, base = ScriptedLLM(), ScriptedLLM()
+    own = [ScriptedLLM() for _ in range(4)]
+    game = make_game(llm=base, gm_llm=gm_llm, num_players=4, player_llms=own, scenario="las_szeptow")
+    assert [p.name for p in game.game_state.players] == ["Arin", "Theron", "Lyra", "Brom"]
+    assert [p.llm for p in game.players] == own and game.game_master.llm is gm_llm
+    assert "Lyra (łowczyni, kobieta)" in game.game_master.system_prompt
+    assert pick_weapon(player(game, "Lyra").inventory)[0] == "łuk"
+    assert pick_weapon(player(game, "Brom").inventory)[0] == "maczuga"
+
+
 def test_model_artifacts_are_stripped():
     from src.agents.text_utils import strip_artifacts
     leaked = "Theron nadal stoi.endsWith\nuser\nTo dobrze, ale mogę prosić o więcej szczegółów?"

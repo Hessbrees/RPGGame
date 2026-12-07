@@ -5,6 +5,7 @@ import sys
 import pytest
 
 from src import launcher
+from src.game_state.party import PLAYER_PRESETS
 from src.launcher import LaunchSettings, build_args, validate
 
 
@@ -56,7 +57,8 @@ def test_settings_round_trip_and_bad_values_are_fixed(tmp_path):
     path.write_text(json.dumps({"scenario": "nie_ma", "vibe": "?", "turns": 999, "players": 7, "unknown": 1}),
                     encoding="utf-8")
     fixed = LaunchSettings.load(path)
-    assert (fixed.scenario, fixed.vibe, fixed.turns, fixed.players) == ("las_szeptow", "zrównoważona", 50, 2)
+    assert (fixed.scenario, fixed.vibe, fixed.turns, fixed.players) == ("las_szeptow", "zrównoważona", 50,
+                                                                         len(PLAYER_PRESETS))
     assert LaunchSettings.load(tmp_path / "missing.json") == LaunchSettings()
 
 

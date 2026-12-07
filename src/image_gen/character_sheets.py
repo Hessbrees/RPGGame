@@ -50,6 +50,17 @@ DEFAULT_SHEETS: dict[str, CharacterSheet] = {
         appearance="a broad-shouldered veteran warrior, silver-trimmed plate armor, short brown beard, scarred face, a longsword",
         short="bearded male warrior in plate armor with a longsword",
     ),
+    "Lyra": CharacterSheet(
+        name="Lyra",
+        appearance="a slender young female ranger, green hooded cloak, long auburn braid, leather armor, a longbow and quiver",
+        short="young female ranger with a bow",
+    ),
+    # Ogolona głowa odróżnia go od brodatego Therona.
+    "Brom": CharacterSheet(
+        name="Brom",
+        appearance="a stocky middle-aged male priest, grey wool robes over chainmail, shaved head, thick grey beard, a mace",
+        short="bald male priest in grey robes with a mace",
+    ),
 }
 
 # Wygląd wrogów po angielsku (polskie nazwy typu "wilk" model dyfuzyjny ignoruje), klucz = szablon wroga.
