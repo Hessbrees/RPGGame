@@ -16,6 +16,7 @@ class SessionMetrics:
     encounters_started: int = 0
     encounters_won: int = 0
     enemies_defeated: int = 0
+    npcs_met: int = 0
     difficulty_history: list[float] = field(default_factory=list)
 
     def to_dict(self) -> dict:

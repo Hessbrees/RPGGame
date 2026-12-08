@@ -83,3 +83,86 @@ def strip_artifacts(text: str) -> str:
     text = CHAT_TURN_LEAK.split(text, maxsplit=1)[0]
     text = EMOJI.sub("", CODE_TOKEN.sub("", text))
     return re.sub(r"[ \t]{2,}", " ", text).strip()
+
+
+def clip_words(text: str, max_words: int) -> str:
+    """
+    Skraca wypowiedź do `max_words` słów, zachowując całe zdania. Gdy już pierwsze zdanie jest za długie,
+    tnie je po przecinku (albo po prostu po limicie słów). Modele rozpisywały się na 30-40 słów tam,
+    gdzie gracz przy stole rzuca krótki komentarz.
+    """
+    text = " ".join(text.split())
+    if max_words <= 0 or len(text.split()) <= max_words:
+        return text
+    kept: list[str] = []
+    for sentence in SENTENCE_SPLIT.split(text):
+        if len(" ".join(kept + [sentence]).split()) > max_words:
+            break
+        kept.append(sentence)
+    if kept:
+        return " ".join(kept)
+    words = text.split()[:max_words]
+    head = " ".join(words)
+    comma = head.rfind(",")
+    if comma > len(head) // 2:
+        return head[:comma] + "…"
+    return head.rstrip(",;:-–") + "…"
+
+
+# Fragmenty wiadomości przy stole: „wypowiedź”, (robi: ...), (pyta MG: ...).
+TABLE_PARTS = re.compile(r"„([^”]+)”|\((?:robi|pyta MG): ([^)]+)\)")
+TABLE_NOTES = re.compile(r"\((?:robi|pyta MG):[^)]*\)")
+MIN_ECHO_CHARS = 12
+QUOTE_WITH_LABEL = re.compile(r'(?:[^\W\d_][\w ]{0,29}:\s*)?(?:„([^”]+)”|"([^"\n]+)"|“([^”]+)”)')
+
+
+def _norm(text: str) -> str:
+    return " ".join(re.sub(r"[^\w\s]", " ", text.lower()).split())
+
+
+def drop_table_echo(text: str, table: str) -> str:
+    """
+    Usuwa z narracji GM zdania, które przepisują słowa graczy albo NPC z bieżącej rundy. Modele cytowały
+    całą rundę z etykietami ("Arin: „…” (robi: …)") zamiast opisać, co dzieje się w świecie.
+    Gdy usunięte byłoby wszystko, zwraca tekst bez samych notatek (robi: / pyta MG:).
+    """
+    parts = [_norm(p) for groups in TABLE_PARTS.findall(table) for p in groups if len(p) >= MIN_ECHO_CHARS]
+    text = TABLE_NOTES.sub("", text)
+
+    def echoed(quote: str) -> bool:
+        q = _norm(quote)
+        return len(q) >= 4 and any((len(q) >= 8 and (q in p or p in q)) or similarity(q, p) >= 0.75 for p in parts)
+
+    # Cytat z rundy razem z etykietą mówiącego ("Arin: „…”", "Ona mruczy: „…”") znika w całości,
+    # także gdy obejmuje kilka zdań.
+    text = QUOTE_WITH_LABEL.sub(lambda m: " " if echoed(next(g for g in m.groups() if g)) else m.group(0), text)
+    if not parts:
+        return re.sub(r"[ \t]{2,}", " ", text).strip()
+    paragraphs = []
+    for paragraph in text.split("\n"):
+        kept = [s for s in SENTENCE_SPLIT.split(paragraph.strip())
+                if not (s and any(p in _norm(s) or similarity(_norm(s), p) >= 0.75 for p in parts))]
+        paragraphs.append(" ".join(kept))
+    result = re.sub(r"\n{3,}", "\n\n", "\n".join(paragraphs)).strip()
+    return result or re.sub(r"[ \t]{2,}", " ", text).strip()
+
+
+def drop_lines_for(text: str, names: list[str]) -> str:
+    """
+    Usuwa kwestie, które narrator wkłada w usta podanym postaciom ("Arin, z surową miną, pyta: „…”").
+    Gracze i NPC mówią sami - GM wymyślał im całe dialogi. Cytat może obejmować kilka zdań.
+    Gdy usunięte byłoby wszystko, zwraca tekst bez zmian.
+    """
+    names = [re.escape(n) for n in names if n]
+    if not names:
+        return text
+    who = rf"\b(?:{'|'.join(names)})\b"
+    quote = r"(?:„[^”]*”|\"[^\"\n]*\"|“[^”]*”)"
+    plain = r"[^.!?\n„\"“]*"
+    pattern = re.compile(
+        # "Arin, z surową miną, pyta: „…”(, dodaje.)" albo "„…”, powiedział Theron."
+        rf"{plain}{who}{plain}{quote}(?:\s*,{plain})?[.!?…]?|{quote}\s*,{plain}{who}{plain}[.!?…]?"
+    )
+    result = re.sub(r"[ \t]{2,}", " ", pattern.sub(" ", text))
+    result = re.sub(r"\n{3,}", "\n\n", "\n".join(line.strip() for line in result.split("\n"))).strip()
+    return result or text

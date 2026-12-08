@@ -16,9 +16,15 @@ SECTION_NAMES = {
     "wstęp": "intro",
     "cel": "goal",
     "spotkania": "encounters",
+    "postacie niezależne": "npcs",
     "zakończenia": "endings",
     "wskazówki dla mistrza gry": "gm_notes",
 }
+# "- po 1. starciu: Szeptucha Maru" albo "- na początku: Thalion" (kiedy NPC staje na drodze drużyny).
+NPC_LINE = re.compile(
+    r"^[-*]\s*(?:po\s+(?P<after>\d+)\.?\s*starci\w*|(?P<start>na\s+początku|na\s+start\w*))\s*:\s*(?P<name>.+?)\s*$",
+    re.IGNORECASE,
+)
 ENCOUNTER_LINE = re.compile(r"^[-*]\s*(?P<key>[\wąćęłńóśźż]+)\s*(?:[x×]\s*(?P<count>\d+))?\s*$", re.IGNORECASE)
 
 
@@ -47,6 +53,8 @@ class Scenario:
     intro: str = ""
     goal: str = ""
     encounters: list[tuple[str, int]] = field(default_factory=list)  # (klucz wroga, liczba)
+    # (po ilu rozstrzygniętych starciach się pojawia, imię z data/npcs) - spotkania poza walką
+    npcs: list[tuple[int, str]] = field(default_factory=list)
     endings: str = ""
     gm_notes: str = ""   # wiedza tylko dla Mistrza Gry (trafia do hidden_info)
     # Sceneria po angielsku dla ilustracji (miejsce i pora dnia) - obrazy zostają w miejscu przygody.
@@ -96,6 +104,12 @@ def parse_scenario(slug: str, text: str) -> Scenario:
                 match = ENCOUNTER_LINE.match(line.strip())
                 if match:
                     scenario.encounters.append((match["key"].lower(), int(match["count"] or 1)))
+        elif key == "npcs":
+            for line in lines:
+                match = NPC_LINE.match(line.strip())
+                if match:
+                    scenario.npcs.append((int(match["after"] or 0), match["name"]))
+            scenario.npcs.sort(key=lambda item: item[0])
         else:
             setattr(scenario, key, body)
     return scenario

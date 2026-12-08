@@ -17,6 +17,10 @@ Odnaleźć artefakt ukryty w sercu ruin i wynieść go żywym.
 - bandyta x2
 - strażnik x1
 
+## Postacie niezależne
+- na początku: Ilsa
+- po 1. starciu: Grisk Jednooki
+
 ## Zakończenia
 - Optymistyczne: artefakt trafia do Kolegium Magów, a ruiny zostają zabezpieczone.
 - Neutralne: bohaterowie wycofują się bez artefaktu.

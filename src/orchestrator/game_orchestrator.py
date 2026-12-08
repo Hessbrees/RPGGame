@@ -16,8 +16,9 @@ from src.game_state.combat import (
     resolve_enemy_turn,
     resolve_player_action,
 )
-from src.game_state.game_state import GameState, GameVibe, ConversationMode, PlayerState
+from src.game_state.game_state import GameState, GameVibe, ConversationMode, NpcState, PlayerState
 from src.game_state.mechanics import ENEMY_ATTACKS, ENEMY_TEMPLATES, create_enemies
+from src.game_state.npcs import NpcProfile, find_profile, load_npc_profiles
 from src.game_state.party import PLAYER_PRESETS
 from src.game_state.scenario import VIBE_SETTINGS, Scenario, load_scenario, load_vibe_profile
 from src.game_state.state_updater import apply_state_update
@@ -41,6 +42,10 @@ MIN_FREE_BEATS = 2
 MAX_FREE_BEATS = 3
 # Spodziewana liczba tur na jedno starcie razem z rozmową przed nim (do rozkładu ilustracji).
 TURNS_PER_ENCOUNTER = 10
+# Napotkana postać niezależna odpowiada drużynie tyle razy, potem odchodzi (albo wcześniej, gdy zaczyna się walka).
+NPC_MAX_REPLIES = 2
+# Tyle znaków historii widzi model grający NPC.
+NPC_CONTEXT_CHARS = 800
 
 class GameOrchestrator:
     """
@@ -83,6 +88,14 @@ class GameOrchestrator:
         self._encounters_resolved = 0
         self._encounter_rounds = 0
         self._aftermath = ""   # jak skończyło się ostatnie starcie (dla GM w rozmowie swobodnej)
+        # Postacie niezależne ze scenariusza: (po ilu starciach się pojawia, profil z data/npcs).
+        profiles = load_npc_profiles()
+        self._pending_npcs: list[tuple[int, NpcProfile]] = [
+            (after, find_profile(name, profiles)) for after, name in self.scenario.npcs
+        ]
+        self.present_npc: NpcProfile | None = None
+        self._npc_replies = 0
+        self._seed = seed
 
         # MODUŁ 1: Gracze AI
         self.players: list[PlayerAgent] = []
@@ -133,7 +146,9 @@ class GameOrchestrator:
             persona = preset["persona"]
             agent_llm = player_llms[i] if player_llms and i < len(player_llms) and player_llms[i] else llm
             companions = [n for n in names if n != persona["name"]]
-            self.players.append(PlayerAgent(agent_llm, persona, companions=companions))
+            # Osobny generator na gracza (długość wypowiedzi), żeby nie przesuwać rzutów kośćmi w grze.
+            rng = random.Random(None if self._seed is None else f"{self._seed}-{persona['name']}")
+            self.players.append(PlayerAgent(agent_llm, persona, companions=companions, rng=rng))
             self.game_state.players.append(PlayerState(
                 name=persona["name"],
                 persona=persona,
@@ -261,6 +276,8 @@ class GameOrchestrator:
         """Wprowadza do sceny kolejną grupę wrogów ze scenariusza (liczność zależy od stylu rozgrywki)."""
         if not self._pending_encounters:
             return
+        if self.present_npc is not None:
+            self._npc_leaves(f"{self.present_npc.short_name} cofa się i znika, zanim dojdzie do walki.")
         key, base_count = self._pending_encounters.pop(0)
         settings = VIBE_SETTINGS[self.vibe]
         if self.vibe == GameVibe.CHAOTIC:
@@ -508,6 +525,7 @@ class GameOrchestrator:
         """
         for _ in range(max_exchanges):
             turn = self.game_state.current_turn
+            self._maybe_meet_npc()
             history = self._gm_history()   # przed wypowiedziami tej rundy - te GM dostaje osobno
             table: list[str] = []
             mechanics: list[str] = []
@@ -516,7 +534,7 @@ class GameOrchestrator:
                 player_state = next((p for p in self.game_state.players if p.name == player_name), None)
                 if player_state is not None and not player_state.active:
                     continue
-                situation = self._situation_for(player_name, "Rozpoczynacie przygodę...")
+                situation = self._situation_for(player_name, "Rozpoczynacie przygodę...") + self._npc_hint()
                 with self.log.waiting(f"{player_name} się zastanawia…"):
                     # Wypowiedzi towarzyszy z tej rundy - gracz ma ich nie powtarzać.
                     free_turn = player_agent.take_free_turn(situation, others=[line[2:] for line in table])
@@ -543,6 +561,13 @@ class GameOrchestrator:
 
             if not table:
                 break
+            npc_label = ""
+            if self.present_npc is not None:
+                # NPC odpowiada drużynie własnym głosem, zanim odezwie się GM (GM widzi jego kwestię).
+                npc_label = self.present_npc.label()
+                npc_line = self._npc_says(table="\n".join(table), mechanics="\n".join(mechanics))
+                table.append(f"- {self.present_npc.short_name} (postać niezależna): „{npc_line}”")
+                self._npc_replies += 1
             self._free_beats += 1
             final_beat = self._free_beats >= MAX_FREE_BEATS and bool(self._pending_encounters)
             with self.log.waiting("Mistrz Gry odpowiada…"):
@@ -556,9 +581,12 @@ class GameOrchestrator:
                     secret_notes=self._secret_notes(),
                     final_beat=final_beat,
                     aftermath=self._aftermath,
+                    npc=npc_label,
                 )
             self._say("narration", "GM", reply)
             self.chronicle_rag.add_entry(f"[GM]: {reply}")
+            if self.present_npc is not None and self._npc_replies >= NPC_MAX_REPLIES:
+                self._npc_leaves(f"{self.present_npc.short_name} odchodzi swoją drogą.")
 
             # Starcie zaczyna się, gdy GM uzna, że drużyna weszła w zagrożenie (nie od razu po pierwszych słowach),
             # albo po kilku rundach rozmowy - tempo sesji pilnuje Mistrz Gry, a nie przypadkowe słowa graczy.
@@ -573,6 +601,61 @@ class GameOrchestrator:
 
         self.game_state.next_turn()
         self._maybe_compress_journal()
+
+    # ------------------------------------------------------------------
+    # Postacie niezależne (NPC)
+    # ------------------------------------------------------------------
+
+    def _maybe_meet_npc(self) -> None:
+        """Gdy przyszła pora (po N rozstrzygniętych starciach, poza walką), na drodze drużyny staje kolejny NPC."""
+        if (self.present_npc is not None or not self._pending_npcs or self.game_state.alive_enemies()
+                or self._pending_npcs[0][0] > self._encounters_resolved):
+            return
+        _, npc = self._pending_npcs.pop(0)
+        self.present_npc = npc
+        self._npc_replies = 0
+        self.game_state.add_npc(NpcState(name=npc.name, description=npc.role, hostile=False))
+        self.metrics.npcs_met += 1
+        self._say("system", "System", f"Na drodze drużyny staje: {npc.label()}.")
+        self.chronicle_rag.add_entry(f"[Tura {self.game_state.current_turn}] Drużyna spotyka: {npc.label()}")
+        self._npc_says(opening=True)
+
+    def _npc_says(self, table: str = "", mechanics: str = "", opening: bool = False) -> str:
+        """NPC mówi własnym głosem (osobna wiadomość na szynie, tak jak wypowiedź gracza)."""
+        npc = self.present_npc
+        turn = self.game_state.current_turn
+        with self.log.waiting(f"{npc.short_name} się odzywa…"):
+            text = self.game_master.play_npc(
+                npc,
+                table=table,
+                history=self.get_visible_history("GM", max_chars=NPC_CONTEXT_CHARS),
+                location=self.scenario.location or self.scenario.name,
+                mechanics=mechanics,
+                opening=opening,
+            ) or "…"
+        message = f"„{text}”"
+        event_id = self.log.emit("dialog", message, speaker=npc.short_name, turn=turn, speech=text, npc=True)
+        self.broadcast_message({"turn": turn, "speaker": npc.short_name, "type": "dialog", "content": message,
+                                "visible_to": ["all"], "event_id": event_id, "npc": True})
+        self.chronicle_rag.add_entry(f"[Tura {turn}] {npc.short_name} (NPC): {message}")
+        return text
+
+    def _npc_leaves(self, text: str) -> None:
+        if self.present_npc is None:
+            return
+        self.game_state.remove_npc(self.present_npc.name)
+        self._say("system", "System", text)
+        self.chronicle_rag.add_entry(f"[Tura {self.game_state.current_turn}] {text}")
+        self.present_npc = None
+        self._npc_replies = 0
+
+    def _npc_hint(self) -> str:
+        """Dla gracza: kto spoza drużyny stoi obok (żeby mógł się do niego zwrócić, targować albo grozić)."""
+        npc = self.present_npc
+        if npc is None:
+            return ""
+        return (f"\n\nObok was stoi {npc.label()} - postać spoza drużyny ({npc.disposition} wobec was). "
+                f"Możesz z nią rozmawiać, targować się, kpić albo grozić; nie ufaj jej na słowo.")
 
     @staticmethod
     def _short(text: str, limit: int = 40) -> str:

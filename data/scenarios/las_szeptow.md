@@ -19,6 +19,10 @@ Odnaleźć źródło szeptów i uwolnić las od zagrożenia, nie tracąc przy ty
 - widmo x1
 - troll x1
 
+## Postacie niezależne
+- po 1. starciu: Szeptucha Maru
+- po 3. starciu: Hask
+
 ## Zakończenia
 - Optymistyczne: bohaterowie niszczą kamień szeptów, a las cichnie.
 - Neutralne: bohaterowie uciekają z lasu z ranami, szepty trwają.

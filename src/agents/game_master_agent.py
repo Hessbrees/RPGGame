@@ -7,7 +7,8 @@ from src.game_state.game_state import player_condition
 from src.game_state.state_updater import StateUpdate, _load_json_object, parse_state_updates, strip_state_dump
 
 from .text_utils import (
-    drop_repeated_sentences, is_repeat, repeated_share, strip_artifacts, strip_foreign, wrong_language,
+    TABLE_PARTS,
+    clip_words, drop_lines_for, drop_repeated_sentences, drop_table_echo, is_repeat, repeated_share, strip_artifacts, strip_foreign, wrong_language,
 )
 
 GAME_MASTER_SYSTEM_PROMPT = """Jesteś bezlitosnym Mistrzem Gry. Twoim celem nie jest pomaganie graczowi, \
@@ -19,6 +20,33 @@ Bohaterowie graczy to zgrana drużyna, która sobie ufa - nie podważaj ich przy
 czy akcja pasuje do postaci; opisuj, co dzieje się w świecie.
 
 ZAWSZE ODPOWIADAJ WYŁĄCZNIE PO POLSKU. Nie używaj języka angielskiego."""
+
+NPC_PROMPT = """Grasz postać niezależną (NPC) w sesji RPG. Nie jesteś Mistrzem Gry ani narratorem - \
+mówisz WYŁĄCZNIE jako ta jedna postać.
+
+Postać: {name}{role}
+{card}
+
+Miejsce: {location}. Drużyna graczy: {party}.
+Co się ostatnio działo:
+{history}
+
+{now}
+{mechanics}
+Odpowiedz jako {name}: {length}, w pierwszej osobie i w stylu mowy tej postaci. Możesz dodać krótki gest w *gwiazdkach*.
+Postać ma własne interesy i ostry charakter: nie pomaga za darmo, targuje się, kpi, grozi, kłamie albo się obraża, \
+jeśli to do niej pasuje. Nie bądź uprzejmy ani pomocny na siłę i nie dziękuj drużynie.
+To, co postać wie, zdradza tylko za zapłatę, przysługę, pod groźbą albo po udanym teście drużyny - i nawet wtedy \
+jako trop, nie wykład. Sekretu nie zdradza nigdy.
+Nie opisuj działań graczy, wrogów ani otoczenia. Nie pisz imienia postaci przed wypowiedzią.
+ODPOWIEDZ PO POLSKU."""
+# Limit słów jednej wypowiedzi NPC.
+NPC_MAX_WORDS = 35
+NPC_REPEAT_NOTE = ("\nUWAGA: poprzednia wersja powtarzała słowa, które już padły (Twoje albo drużyny). "
+                   "Odpowiedz czymś NOWYM, własnymi słowami postaci - zareaguj na to, co drużyna właśnie zrobiła.")
+# Limity narracji GM (pełne zdania). U prawdziwego MG (CRD3) średnia wypowiedź ma 24 słowa, 90. percentyl 60.
+MAX_COMBAT_NARRATION_WORDS = 60
+MAX_TABLE_NARRATION_WORDS = 90
 
 PARTY_HEADER = "\n\nDrużyna graczy:"
 # Ile ostatnich odpowiedzi GM sprawdzamy pod kątem powtórzeń.
@@ -80,11 +108,13 @@ Dotychczasowy przebieg:
 W tej rundzie gracze:
 {turns}
 {mechanics}
-Odpowiedz drużynie jako Mistrz Gry w 3-5 zdaniach:
+Odpowiedz drużynie jako Mistrz Gry w 2-4 zdaniach:
 1. Odpowiedz na pytania graczy tym, co ich postacie widzą, słyszą lub wiedzą (tajne notatki zdradzaj tylko jako tropy).
 2. Opisz skutki ich czynności (wyniki rzutów są wiążące: sukces daje trop, porażka - kłopot albo nic).
 3. Dodaj jeden NOWY konkretny szczegół, który popycha historię naprzód (ślad, dźwięk, postać, zmiana w otoczeniu).
-Zwracaj się do postaci po imieniu. Nie powtarzaj słów graczy. Nie wprowadzaj wrogów do walki - zrobi to system.
+   Postać, którą wprowadzasz, ma wyrazisty charakter i własny interes - nie jest życzliwym pomocnikiem drużyny.
+Zwracaj się do postaci po imieniu. Nie powtarzaj słów graczy i nie pisz kwestii za nich ani za postacie niezależne -
+oni mówią sami. Nie wprowadzaj wrogów do walki - zrobi to system.
 Nie podawaj liczb ani wyników rzutów.{pacing}
 Na końcu dodaj osobną linię: DALEJ: ROZMOWA (drużyna jeszcze bada i się naradza) albo DALEJ: STARCIE (drużyna rusza naprzód lub prowokuje zagrożenie i zaraz dojdzie do walki).
 ODPOWIEDZ PO POLSKU."""
@@ -190,6 +220,7 @@ class GameMasterAgent:
         self.stats: Counter = Counter()      # liczniki do metryk (błędy parsowania, odfiltrowane stany)
         self.latencies: list[float] = []     # czasy odpowiedzi LLM w sekundach
         self.recent_replies: list[str] = []  # ostatnie narracje (filtr powtórzeń)
+        self.npc_lines: dict[str, list[str]] = {}   # kwestie każdego NPC (filtr powtórzeń)
 
     def _build_system_prompt(self, vibe: str, vibe_profile: str = "") -> str:
         vibe_instructions = {
@@ -236,10 +267,13 @@ class GameMasterAgent:
         # GM czasem naśladuje format graczy ("AKCJA: Co dalej?") - w narracji etykieta jest zbędna.
         return re.sub(r"[*_]*AKCJA[*_]*\s*:\s*", "", cleaned, flags=re.IGNORECASE).strip()
 
-    def _fresh(self, prompt: str, split: bool = False) -> tuple[str, bool]:
+    def _fresh(self, prompt: str, split: bool = False, max_words: int = 0, table: str = "",
+               speakers: list[str] | None = None) -> tuple[str, bool]:
         """
         Narracja bez powtórek: gdy odpowiedź jest prawie kopią którejś z ostatnich, model dostaje jedną
-        ponowną próbę; zdania powtórzone słowo w słowo są usuwane. Zwraca (narracja, czy_GM_chce_starcia).
+        ponowną próbę; zdania powtórzone słowo w słowo są usuwane. Z `max_words` narracja jest skracana
+        do pełnych zdań (modele ignorowały "2-3 zdania" i pisały po 200 słów, wkładając kwestie w usta graczom).
+        Zwraca (narracja, czy_GM_chce_starcia).
         """
         def ask(text: str) -> tuple[str, bool]:
             cleaned = self._clean(self._complete(text))
@@ -261,6 +295,16 @@ class GameMasterAgent:
         deduped = drop_repeated_sentences(narration, self.recent_replies)
         if deduped != narration:
             self.stats["repeated_sentences_dropped"] += 1
+        if table:
+            # GM przepisywał całą rundę ("Arin: „…” (robi: …)") zamiast opisać skutki i dopisywał bohaterom
+            # nowe kwestie ("Arin, z surową miną, pyta: „…”") - gracze i NPC mówią sami, więc te zdania usuwamy.
+            echo_free = drop_lines_for(drop_table_echo(deduped, table), speakers or [])
+            if echo_free != deduped:
+                self.stats["table_echo_stripped"] += 1
+                deduped = echo_free
+        if max_words and len(deduped.split()) > max_words:
+            self.stats["narration_clipped"] += 1
+            deduped = clip_words(deduped, max_words)
         self.recent_replies = (self.recent_replies + [deduped])[-RECENT_REPLIES:]
         return deduped, combat
 
@@ -339,7 +383,7 @@ class GameMasterAgent:
             f"{who}"
             f"Akcja gracza: {action}\n\n"
             f"{mechanics_block}"
-            "Zareaguj na tę akcję jako Mistrz Gry. Opisz konsekwencje w 3-5 zdaniach. "
+            "Zareaguj na tę akcję jako Mistrz Gry. Opisz konsekwencje w 2-3 krótkich zdaniach - w walce liczy się tempo. "
             "Nie powtarzaj słów gracza - opisz, co dzieje się w świecie. "
             "Nie rzucaj kośćmi i nie podawaj żadnych wyników rzutów ani liczb - robi to system. "
             "Nie opisuj ataków wrogów ani ich skutków, bo wrogowie działają osobno po turach graczy. "
@@ -347,7 +391,7 @@ class GameMasterAgent:
             "Bohaterowie opisani jako przytomni stoją i walczą - nie opisuj ich jako leżących ani nieprzytomnych.\n"
             "ODPOWIEDZ PO POLSKU."
         )
-        return self._fresh(prompt)[0]
+        return self._fresh(prompt, max_words=MAX_COMBAT_NARRATION_WORDS)[0]
 
     def narrate_enemy_phase(self, mechanics: str, game_state: str, enemies: list[str] | None = None) -> str:
         """Opisuje kontratak wrogów (wynik rzutów jest wiążący, a każde pudło i trafienie dostaje werdykt słowny)."""
@@ -364,7 +408,7 @@ class GameMasterAgent:
             "Nie dodawaj innych wrogów. Nie wypisuj stanu gry ani liczby punktów zdrowia.\n"
             "OPISZ PO POLSKU."
         )
-        return self._fresh(prompt)[0]
+        return self._fresh(prompt, max_words=MAX_COMBAT_NARRATION_WORDS)[0]
 
     def interpret_action(self, action: str, player, state) -> ActionIntent:
         """Klasyfikuje akcję gracza (typ, cel, przedmiot); przy nieczytelnej odpowiedzi LLM używa heurystyki."""
@@ -396,16 +440,52 @@ class GameMasterAgent:
             self.stats["arbiter_parse_failures"] += 1
         return parse_state_updates(raw, [p.name for p in players])
 
-    def play_npc(self, npc_name: str, npc_description: str, player_input: str) -> str:
-        """Odgrywa postać NPC w odpowiedzi na gracza."""
-        prompt = (
-            f"{self.system_prompt}\n\n"
-            f"Wciel się w NPC: {npc_name}. Opis: {npc_description}\n\n"
-            f"Gracz mówi: {player_input}\n\n"
-            f"Odpowiedz jako {npc_name}.\n"
-            "ODPOWIEDZ PO POLSKU."
+    def play_npc(self, npc, table: str = "", history: str = "", location: str = "",
+                 mechanics: str = "", opening: bool = False) -> str:
+        """
+        Odgrywa postać niezależną (`npc` to NpcProfile): wejście na scenę (`opening`) albo odpowiedź na to,
+        co właśnie powiedziała i zrobiła drużyna. Wyniki testów graczy (np. zastraszenia) są wiążące.
+        NPC nie trafia do filtra powtórzeń narracji GM - to osobny głos przy stole.
+        """
+        if opening:
+            now = ("Postać właśnie pojawia się na drodze drużyny i zaczepia ich pierwsza - w swoim stylu, "
+                   "zgodnie z tym, czego chce.")
+            length = "1-2 krótkie zdania"
+        else:
+            now = f"Drużyna właśnie powiedziała i zrobiła:\n{table or '(milczy)'}"
+            length = "jedno, najwyżej dwa krótkie zdania"
+        prompt = NPC_PROMPT.format(
+            name=npc.name,
+            role=f" ({npc.role})" if npc.role else "",
+            card=npc.card(),
+            location=location or "nieznane miejsce",
+            party=self.party or "poszukiwacze przygód",
+            history=history or "(początek spotkania)",
+            now=now,
+            mechanics=(f"Wyniki testów drużyny (wiążące - udany test działa na postać, nieudany nie):\n{mechanics}\n"
+                       if mechanics else ""),
+            length=length,
         )
-        return self._complete(prompt)
+        def ask(note: str = "") -> str:
+            text = self._clean(self._complete(prompt + note))
+            if wrong_language(text):
+                self.stats["language_retries"] += 1
+                text = self._clean(self._complete(prompt + note + LANGUAGE_NOTE))
+                if wrong_language(text):
+                    text = strip_foreign(text)
+            # Modele dopisują "Maru:" przed kwestią i biorą ją w cudzysłów.
+            for prefix in {npc.name, npc.short_name}:
+                text = re.sub(rf"^\s*[*_]*{re.escape(prefix)}[*_]*\s*:\s*", "", text)
+            return clip_words(text.strip().strip('"„”'), NPC_MAX_WORDS)
+
+        text = ask()
+        # NPC powtarzał własną zaczepkę albo przejmował kwestię gracza ("Słabe szepty, słabe ataki").
+        avoid = self.npc_lines.get(npc.name, [])[-3:] + [p for g in TABLE_PARTS.findall(table) for p in g if p]
+        if drop_table_echo(text, table) != text or is_repeat(text, avoid, threshold=0.7):
+            self.stats["npc_repeat_retries"] += 1
+            text = ask(NPC_REPEAT_NOTE)
+        self.npc_lines.setdefault(npc.name, []).append(text)
+        return text
 
     def respond_to_table(
         self,
@@ -418,15 +498,20 @@ class GameMasterAgent:
         secret_notes: str = "",
         final_beat: bool = False,
         aftermath: str = "",
+        npc: str = "",
     ) -> tuple[str, bool]:
         """
         Odpowiedź Mistrza Gry w rozmowie swobodnej: odpowiada na pytania, opisuje skutki czynności
         i wprowadza nowy szczegół. `aftermath` mówi, jak skończyło się poprzednie starcie
         (np. że wilk uciekł - inaczej rozmowa toczy się tak, jakby nadal stał obok).
+        `npc` to postać niezależna obecna w scenie - mówi sama za siebie, GM nie wkłada jej słów w usta.
         Zwraca (narracja, czy_GM_proponuje_starcie).
         """
         pacing = ("\nTo ostatnia chwila spokoju: zakończ opis wyraźną zapowiedzią zbliżającego się zagrożenia."
                   if final_beat else "")
+        if npc:
+            pacing += (f"\nW scenie jest postać niezależna: {npc}. Ona już odpowiedziała drużynie sama - "
+                       "nie powtarzaj jej słów i nie mów za nią; najwyżej opisz jej gest albo reakcję otoczenia.")
         prompt = TABLE_PROMPT.format(
             system=self.system_prompt,
             secret=self._secret_block(secret_notes),
@@ -441,7 +526,8 @@ class GameMasterAgent:
             mechanics=f"\nWyniki rzutów (wiążące):\n{mechanics}\n" if mechanics else "",
             pacing=pacing,
         )
-        return self._fresh(prompt, split=True)
+        speakers = re.findall(r"([^\W\d_]+) \(", self.party) + npc.split("–")[0].split()
+        return self._fresh(prompt, split=True, max_words=MAX_TABLE_NARRATION_WORDS, table=turns, speakers=speakers)
 
     def narrate_encounter(self, enemies: list[str], game_state: str, secret_notes: str = "",
                           details: list[str] | None = None) -> str:

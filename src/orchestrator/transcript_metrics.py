@@ -81,18 +81,44 @@ def mechanics_contradiction_rate(action_log: list[dict]) -> float | None:
     return wrong / len(attacks)
 
 
+# Części wiadomości gracza, które nie są wypowiedzią na głos: (robi: ...), (pyta MG: ...), linia AKCJA:.
+NOT_SPEECH = re.compile(r"\((?:robi|pyta MG):[^)]*\)|^\s*[*_]*AKCJA[*_]*\s*:.*$", re.IGNORECASE | re.MULTILINE)
+# Prawdziwi gracze (transkrypty Critical Role, zbiór CRD3): mediana 6 słów, 46% wypowiedzi ma najwyżej 5 słów.
+SHORT_LINE_WORDS = 6
+
+
+def spoken_words(message: str) -> int:
+    """Liczba słów wypowiedzianych przez gracza (bez opisu czynności, pytania do MG i deklaracji akcji)."""
+    return len(_words(NOT_SPEECH.sub("", message)))
+
+
+def _median(values: list[int]) -> float:
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    return float(ordered[mid]) if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2
+
+
 def transcript_metrics(message_history: list[dict], action_log: list[dict]) -> dict:
     """Zestaw metryk jakości rozmowy i narracji z jednej sesji."""
     gm = [m["content"] for m in message_history if m.get("speaker") == "GM"]
     players: dict[str, list[str]] = {}
+    npc_lines = 0
     for m in message_history:
-        if m.get("type") in {"dialog", "action"}:
+        if m.get("npc"):
+            npc_lines += 1
+        elif m.get("type") in {"dialog", "action"}:
             players.setdefault(m["speaker"], []).append(m["content"])
     player_texts = [t for texts in players.values() for t in texts]
     overlaps = [consecutive_overlap_rate(t) for t in players.values() if len(t) >= 2]
+    lengths = [spoken_words(t) for t in player_texts]
     return {
         "gm_messages": len(gm),
         "player_messages": len(player_texts),
+        "npc_messages": npc_lines,
+        "player_words_median": _median(lengths),
+        "player_short_share": sum(n <= SHORT_LINE_WORDS for n in lengths) / len(lengths) if lengths else 0.0,
         "gm_words_mean": sum(len(_words(t)) for t in gm) / len(gm) if gm else 0.0,
         "english_ratio_gm": english_word_ratio(" ".join(gm)),
         "english_ratio_players": english_word_ratio(" ".join(player_texts)),

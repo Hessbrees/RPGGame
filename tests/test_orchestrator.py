@@ -296,7 +296,12 @@ def test_session_is_recorded_as_events_and_html_report(make_game, tmp_path):
 
     kinds = {e["type"] for e in recorder.events}
     assert {"header", "narration", "dialog", "action", "mechanics", "phase", "status", "system"} <= kinds
-    assert recorder.meta["players"][0] == {"name": "Arin", "class": "złodziej", "traits": "przebiegły, skryty, nie ufa obcym"}
+    assert recorder.meta["players"][0] == {"name": "Arin", "class": "złodziej",
+                                           "traits": "cyniczny, chciwy, kąśliwy, nie ufa obcym"}
+    # Spotkani NPC mówią w raporcie własnym głosem (Maru po 1. starciu, Hask po 3.).
+    assert {"Maru", "Hask"} <= {e.get("speaker") for e in recorder.events if e.get("npc")}
+    html = report.read_text(encoding="utf-8")
+    assert "Szeptucha Maru" in html
     # Każda wiadomość na szynie wskazuje zdarzenie w raporcie (tam trafiają ilustracje).
     by_id = {e["id"]: e for e in recorder.events}
     for message in game.message_history:
@@ -587,3 +592,55 @@ def test_attack_option_names_enemies_and_repeated_defence_is_nudged(make_game):
     game.action_log += [{"player": "Arin", "kind": "defend"}, {"player": "Theron", "kind": "attack"},
                         {"player": "Arin", "kind": "defend"}]
     assert "sama obrona nie pokona wroga" in game._player_status(arin)
+
+
+# ---------------------------------------------------------------------------
+# Postacie niezależne (NPC) w rozmowie swobodnej
+
+class NpcLLM(ScriptedLLM):
+    """Atrapa, w której NPC odpowiada z imieniem i cudzysłowem (tak robią małe modele)."""
+
+    def complete(self, prompt):
+        if "Grasz postać niezależną" in prompt:
+            self.prompts.append(prompt)
+            return 'Maru: "Czego tu, żelazne głupki? Las was słyszy."'
+        return super().complete(prompt)
+
+
+def test_npc_appears_after_first_encounter_speaks_in_character_and_leaves(make_game):
+    llm = NpcLLM(hp_changes={})
+    game = make_game(llm=llm, scenario="las_szeptow")
+    game.run_free_conversation(max_exchanges=1)
+    assert game.present_npc is None                      # przed pierwszym starciem nikt nie przychodzi
+    game._encounters_resolved = 1
+    game.run_free_conversation(max_exchanges=1)
+
+    assert game.present_npc.name == "Szeptucha Maru" and game.metrics.npcs_met == 1
+    npc_lines = [m for m in game.message_history if m.get("npc")]
+    assert [m["speaker"] for m in npc_lines] == ["Maru", "Maru"]       # zaczepka i odpowiedź drużynie
+    assert npc_lines[0]["content"] == "„Czego tu, żelazne głupki? Las was słyszy.”"
+    npc_prompt = next(p for p in llm.prompts if "Grasz postać niezależną" in p)
+    assert "zgryźliwa" in npc_prompt and "Sekret (nigdy nie zdradzaj" in npc_prompt
+    player_prompt = next(p for p in llm.prompts if "MÓWIĘ:" in p and "Obok was stoi" in p)
+    assert "Szeptucha Maru" in player_prompt
+    table_prompt = [p for p in llm.prompts if "W tej rundzie gracze:" in p][-1]
+    assert "Maru (postać niezależna)" in table_prompt and "nie mów za nią" in table_prompt
+    assert any(n.name == "Szeptucha Maru" and not n.hostile for n in game.game_state.active_npcs)
+    assert not game.game_state.alive_enemies()
+
+    game.run_free_conversation(max_exchanges=1)            # druga odpowiedź - potem odchodzi
+    assert game.present_npc is None
+    assert all(n.name != "Szeptucha Maru" for n in game.game_state.active_npcs)
+    system = [m["content"] for m in game.message_history if m["type"] == "system"]
+    assert "Maru odchodzi swoją drogą." in system   # potem nadchodzi zagrożenie (3. odpowiedź GM)
+
+
+def test_npc_steps_away_when_combat_starts(make_game):
+    game = make_game(llm=NpcLLM(hp_changes={}), scenario="ruiny_elderath")
+    game.run_free_conversation(max_exchanges=1)            # Ilsa jest od początku przygody
+    assert game.present_npc.short_name == "Ilsa"
+    game._start_encounter()
+    assert game.metrics.npcs_met == 1 and game.present_npc is None
+    system = [m["content"] for m in game.message_history if m["type"] == "system"]
+    assert "Ilsa cofa się i znika, zanim dojdzie do walki." in system
+    assert [e.name for e in game.game_state.alive_enemies()] == ["Szkielet 1", "Szkielet 2"]
