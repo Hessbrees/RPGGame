@@ -103,7 +103,7 @@ class DirectorLLM:
 
 def make_pipeline(tmp_path, monkeypatch, importance=5, **config_overrides):
     config = ImageGenConfig(mode="deferred", output_dir=str(tmp_path), unload_ollama=False, lora_paths=[],
-                            **{"candidates": 1, **config_overrides})
+                            **{"candidates": 1, "refine": False, **config_overrides})
     pipeline = IllustrationPipeline(DirectorLLM(importance), config)
     pipeline._tokenizer_ready = True
     monkeypatch.setattr(pipeline.generator, "generate",
@@ -281,7 +281,7 @@ def test_director_fixes_pronouns_weapons_places_and_demotes_item_handover():
 
 
 def test_pipeline_draws_whole_party_with_counts_and_keeps_best_candidate(tmp_path, monkeypatch):
-    pipeline = make_pipeline(tmp_path, monkeypatch, candidates=3)
+    pipeline = make_pipeline(tmp_path, monkeypatch, candidates=3, inpaint_kinds=["goblin"])
     pipeline.setting = "dark misty forest at night"
     chosen = {}
 
@@ -297,8 +297,13 @@ def test_pipeline_draws_whole_party_with_counts_and_keeps_best_candidate(tmp_pat
     job = pipeline.queue[0]
     assert job.scene.characters_present == NAMES            # reżyser nie wybrał nikogo - w walce cała drużyna
     assert job.scene.enemy_groups == [("goblin", 2)]       # martwy goblin nie jest liczony
-    assert job.prompt.startswith("fantasy battle scene, two human adventurers facing two goblins in")
+    # Pierwszy przebieg bez wyglądu wrogów, drugi przemalowuje ich obszar własnym opisem.
+    assert job.prompt.startswith("fantasy battle scene, two human adventurers") and "goblin" not in job.prompt
+    assert job.inpaint[0].startswith("forest") and "goblin" not in job.inpaint[0] and "human" in job.inpaint[1]
     assert [f.kind for f in job.figures] == ["hero", "hero", "goblin", "goblin"]   # ramki GLIGEN
+    # Doszlifowanie dostaje pełny opis (wrogowie, akcja, styl) - wygląd jak przy zwykłym SD bez ramek.
+    assert "goblin" in job.refine_prompt[0] and "a fight" in job.refine_prompt[0]
+    assert "concept art" in job.refine_prompt[0]
     pipeline.flush()
     record = pipeline.gallery.records()[0]
     assert record["seed"] == job.seed + 2000 and record["selection"]["chosen"] == 2
@@ -340,7 +345,248 @@ def test_detection_picker_prefers_image_with_right_number_of_figures():
     results = {"a": [("hero", 0.5, []), ("hero", 0.4, []), ("goblin", 0.6, []), ("goblin", 0.3, [])],
                "b": [("hero", 0.9, []), ("goblin", 0.9, []), ("goblin", 0.8, []), ("goblin", 0.8, [])],
                "c": [("goblin", 0.9, []), ("goblin", 0.9, [])]}
-    picker.detect = lambda image, queries: results[image]
+    picker.detect = lambda image, queries, threshold=None: [] if queries == ["watermark"] else results[image]
     best, scores = picker.pick(["c", "b", "a"], SceneCheck("", expected={"hero": 2, "goblin": 2}))
     assert best == 2 and scores[2]["missing_or_extra"] == 0
     assert scores[1]["missing_or_extra"] == 2 and scores[0]["missing_or_extra"] == 2
+
+
+def test_detection_picker_checks_every_box_and_penalises_watermarks():
+    import torch
+
+    from src.image_gen.layout import Figure
+    from src.image_gen.selection import DetectionPicker, SceneCheck
+
+    class FakeClip:   # prawdopodobieństwo właściwej postaci w ramce zapisane w kolorze wycinka (kanał R)
+        def similarity(self, images, texts):
+            own = images[0].getpixel((0, 0))[0] / 255
+            return None, torch.tensor([[own, 1 - own] + [0.0] * (len(texts) - 2)])
+
+        def free(self):
+            pass
+
+    picker = DetectionPicker(evaluator=FakeClip())
+    counted = [("hero", 0.9, []), ("szkielet", 0.9, [])]
+    marks = {"ok": [], "text": [("watermark", 0.3, [])]}
+    picker.detect = lambda image, queries, threshold=None: marks[image.info["mark"]] if queries == ["watermark"] else counted
+    figures = [Figure("thief", (0.0, 0.0, 0.5, 1.0), "hero"), Figure("skeleton", (0.5, 0.0, 1.0, 1.0), "szkielet"),
+               Figure("warrior", (0.0, 0.9, 0.2, 1.0), "hero", lying=True)]   # leżący - bez sprawdzania ramki
+
+    def image(left, right, mark="ok"):   # lewa ramka (bohater) i prawa (szkielet) z zadaną "pewnością"
+        img = Image.new("RGB", (64, 64), (left, 0, 0))
+        img.paste((right, 0, 0), (32, 0, 64, 64))
+        img.info["mark"] = mark
+        return img
+
+    images = [image(250, 20), image(250, 240, "text"), image(240, 230)]
+    best, scores = picker.pick(images, SceneCheck("", expected={"hero": 1, "szkielet": 1}, figures=figures))
+    assert len(scores[0]["boxes"]) == 2
+    assert scores[0]["wrong_boxes"] == 1 and scores[0]["penalty"] == 1    # w ramce szkieletu samo tło
+    assert scores[1]["penalty"] == 2 and scores[1]["watermark"] == 0.3    # napis
+    assert best == 2 and scores[2]["penalty"] == 0
+
+
+def test_more_variants_are_rendered_until_detector_finds_the_right_count(tmp_path, monkeypatch):
+    pipeline = make_pipeline(tmp_path, monkeypatch, candidates=3, max_candidates=6)
+
+    def pick(images, check):   # dopiero piąty wariant ma właściwą liczbę postaci
+        scores = [{"missing_or_extra": 0 if i == 4 else 2, "total": 1.0 if i == 4 else -1.0} for i in range(len(images))]
+        return max(range(len(images)), key=lambda i: scores[i]["total"]), scores
+
+    pipeline.picker = SimpleNamespace(pick=pick, free=lambda: None)
+    pipeline.on_event(narration(1), STATE, ["GM: walka"])
+    seed = pipeline.queue[0].seed
+    pipeline.flush()
+    record = pipeline.gallery.records()[0]
+    assert len(record["selection"]["seeds"]) == 5 and record["seed"] == seed + 4000
+
+    pipeline.picker = SimpleNamespace(pick=lambda images, check: (0, [{"missing_or_extra": 3}] * len(images)),
+                                      free=lambda: None)
+    pipeline.on_event(narration(3), STATE, ["GM: walka"])
+    pipeline.flush()
+    assert len(pipeline.gallery.records()[1]["selection"]["seeds"]) == 6   # limit wariantów
+
+
+def test_only_listed_enemy_kinds_get_the_separate_inpainting_pass(tmp_path, monkeypatch):
+    pipeline = make_pipeline(tmp_path, monkeypatch)            # domyślnie tylko szkielety
+    players = [SimpleNamespace(name=n, persona={}, hp=100, inventory=[]) for n in NAMES]
+
+    def job_for(kind):
+        state = SimpleNamespace(players=players, active_npcs=[SimpleNamespace(kind=kind, hostile=True, active=True)])
+        return pipeline.plan_scene(narration(1), state, ["GM: walka"])
+
+    assert job_for("wilk").inpaint is None and "wolf" in job_for("wilk").prompt
+    skeleton = job_for("szkielet")
+    assert skeleton.inpaint is not None and "skeleton" not in skeleton.prompt
+
+
+def test_inpainting_falls_back_to_sd15_unet_when_model_is_missing(monkeypatch):
+    import pytest
+
+    diffusers = pytest.importorskip("diffusers")
+    from src.image_gen.image_generator import ImageGenerator
+
+    assert ImageGenConfig().inpaint_model_id.endswith("stable-diffusion-inpainting")
+
+    def offline(*args, **kwargs):
+        raise OSError("brak modelu")
+
+    fake = SimpleNamespace(set_progress_bar_config=lambda **kw: None)
+    monkeypatch.setattr(diffusers.UNet2DConditionModel, "from_pretrained", offline)
+    monkeypatch.setattr(diffusers.AutoPipelineForInpainting, "from_pipe", lambda pipe: fake)
+    generator = ImageGenerator(ImageGenConfig(mode="deferred"))
+    monkeypatch.setattr(generator, "load", lambda: None)
+    assert generator._load_inpainter() is fake
+
+
+def test_bright_panel_behind_an_enemy_is_found_by_brightness():
+    from PIL import Image
+
+    from src.image_gen.layout import Figure
+    from src.image_gen.selection import BRIGHT_BOX_JUMP, bright_boxes
+
+    figures = [Figure("hero", (0.05, 0.2, 0.25, 0.95), "hero"), Figure("skeleton", (0.6, 0.2, 0.8, 0.95), "szkielet")]
+    forest = Image.new("RGB", (200, 200), (30, 30, 30))
+    forest.paste((60, 60, 60), (120, 40, 160, 190))          # szkielet jaśniejszy od lasu
+    panel = forest.copy()
+    panel.paste((220, 220, 220), (120, 40, 160, 190))        # biały panel w ramce wroga
+    assert max(bright_boxes(forest, figures)) < BRIGHT_BOX_JUMP
+    assert bright_boxes(panel, figures)[1] > BRIGHT_BOX_JUMP
+
+
+def test_backdrop_guard_rejects_a_figure_pass_that_turns_the_box_into_a_bright_panel():
+    from PIL import Image
+
+    from src.image_gen.image_generator import backdrop_changed
+
+    dark = Image.new("RGB", (100, 100), (40, 40, 40))
+    panel = dark.copy()
+    panel.paste((230, 230, 230), (20, 0, 100, 100))
+    lit = dark.copy()
+    lit.paste((70, 70, 70), (20, 0, 100, 100))
+    assert backdrop_changed(dark, panel, (20, 0, 100, 100))
+    assert not backdrop_changed(dark, lit, (20, 0, 100, 100))
+
+
+def test_figure_crop_keeps_context_and_stays_inside_image():
+    from src.image_gen.image_generator import figure_crop
+
+    x0, y0, x1, y1 = figure_crop((0.02, 0.22, 0.2, 0.97), 768, 768)    # wąska ramka przy lewej krawędzi
+    assert x0 == 0 and 0 < y0 < 0.22 * 768 and y1 <= 768
+    assert x1 - x0 >= 0.5 * (y1 - y0) - 1                              # nie wąski pasek
+    x0, _, x1, _ = figure_crop((0.8, 0.2, 0.98, 0.97), 768, 768)
+    assert x1 == 768 and x0 < 0.8 * 768
+
+
+def test_refine_upscales_and_repaints_each_figure_with_its_own_description(monkeypatch):
+    from src.image_gen.image_generator import ImageGenerator
+    from src.image_gen.layout import Figure
+
+    config = ImageGenConfig(mode="deferred", refine_scale=1.5, detail_size=256)
+    generator = ImageGenerator(config)
+    calls = []
+
+    def fake_img2img(image, prompt, negative, strength, seed, control=None):
+        calls.append((image.size, prompt, negative))
+        return Image.new("RGB", image.size, "red")
+
+    monkeypatch.setattr(generator, "load_refiner", lambda: None)
+    monkeypatch.setattr(generator, "_img2img", fake_img2img)
+    figures = [Figure("hooded thief", (0.02, 0.22, 0.48, 0.97), "hero"),
+               Figure("bare white skeleton", (0.52, 0.22, 0.98, 0.97), "szkielet")]
+    result = generator.refine(Image.new("RGB", (64, 64), "blue"), "a forest", "blurry", figures, seed=1)
+    assert result.size == (96, 96)                                     # powiększenie 1.5x
+    assert calls[0][1] == "a forest" and calls[0][0] == (96, 96)
+    assert "hooded thief" in calls[1][1] and "face" in calls[1][1]
+    assert calls[2][1].startswith("a single bare white skeleton") and "human" in calls[2][2]
+    assert max(calls[1][0]) == 256                                     # wycinek postaci w większej skali
+
+
+def test_action_clause_keeps_what_the_character_does_without_naming_enemies():
+    from src.image_gen.layout import action_clause
+
+    party = ["Arin", "Theron", "Lyra", "Brom"]
+
+    def clause(action, name):
+        return action_clause(action, name, [n for n in party if n != name])
+
+    assert clause("Theron blocks troll’s strike with his longsword, protecting Brom.", "Theron") == \
+        "blocks the enemy's strike with his longsword"
+    assert clause("Arin attacks two goblins while Brom heals Lyra", "Arin") == "attacks the enemy"
+    assert clause("Arin attacks two goblins while Brom heals Lyra", "Brom") == "heals an ally"
+    assert clause("Brom's mace glows as Theron and Lyra charge", "Theron") == "charge"   # podmiot złożony
+    assert clause("Brom's mace glows as Theron and Lyra charge", "Brom") == ""          # rzecz, nie czynność
+    assert clause("Two skeletons emerge", "Arin") == ""
+    assert clause("Arin braces for Goblin 1's attack", "Arin") == "braces for the enemy's attack"
+    assert clause("Arin stabs the fallen goblin", "Arin") == "stabs the fallen enemy"
+    assert clause("Arin gives a potion to Theron as the wolf lunges", "Arin") == "gives a potion to an ally"
+
+
+def test_boxes_fit_the_silhouette_and_keep_heroes_left_of_enemies_in_any_format():
+    from src.image_gen.layout import MAX_ASPECT, plan_layout
+
+    scene = SceneSpec(characters_present=["Arin", "Theron"], enemy_groups=[("szkielet", 1)])
+    for width, height in ((512, 512), (768, 512), (896, 512)):
+        figures = plan_layout(scene, aspect=width / height)
+        heroes = [f for f in figures if f.kind == "hero"]
+        (skeleton,) = [f for f in figures if f.kind == "szkielet"]
+        assert max(f.box[2] for f in heroes) < skeleton.box[0]
+        for f in figures:   # jedna sylwetka na ramkę, a nie pół kadru (kolaż / dwa szkielety)
+            x0, y0, x1, y1 = f.box
+            assert (x1 - x0) * width <= MAX_ASPECT[f.kind] * (y1 - y0) * height + 1
+        assert abs((skeleton.box[0] + skeleton.box[2]) / 2 - 0.75) < 1e-6   # środkiem w swoim pasie
+
+
+def test_acting_hero_stands_next_to_the_enemy_with_the_action_in_their_box():
+    from src.image_gen.layout import plan_layout
+
+    scene = SceneSpec(characters_present=["Arin", "Theron", "Lyra", "Brom"], enemy_groups=[("troll", 1)],
+                      action="Theron blocks troll's strike with his longsword, protecting Brom.")
+    figures = plan_layout(scene)
+    heroes = [f for f in figures if f.kind == "hero"]
+    theron = heroes[-1]                                     # najbliżej trolla
+    assert "plate armor" in theron.phrase and "blocks the enemy's strike" in theron.phrase
+    assert "troll" not in theron.phrase and "silver-trimmed" in theron.detail   # pełna karta do doszlifowania
+    assert theron.box[3] == max(f.box[3] for f in heroes)  # na pierwszym planie
+
+
+def test_item_visuals_cover_new_items_and_pipeline_collects_inventory(tmp_path, monkeypatch):
+    from src.image_gen.item_icons import FALLBACK_VISUAL, ItemIconLibrary, item_slug, item_visual
+
+    assert "healing potion" in item_visual("Mikstura leczenia")
+    assert item_visual("mikstura siły").startswith("a small glass vial")      # rdzeń słowa
+    assert item_visual("kościany sztylet") == "a steel dagger"                # broń przed "kość"
+    assert item_visual("dziwny przedmiot") == FALLBACK_VISUAL
+    assert item_slug("Miecz długi") == "miecz_dlugi"
+    assert ItemIconLibrary(tmp_path).missing(["łuk", "Łuk ", ""]) == ["łuk"]
+
+    pipeline = make_pipeline(tmp_path, monkeypatch, item_icons=True)
+    made = {}
+    monkeypatch.setattr(ItemIconLibrary, "generate", lambda self, names, model_id, **kw: made.setdefault("n", names))
+    state = SimpleNamespace(players=[SimpleNamespace(name="Lyra", persona={}, hp=100, inventory=["łuk", "Bandaż"])])
+    pipeline.on_event({"type": "dialog", "turn": 1, "content": "..."}, state, [])   # nie narracja - też zbiera
+    pipeline.close()
+    assert made["n"] == ["łuk", "bandaż"]
+
+
+def test_action_picks_pose_and_pose_map_draws_skeletons_facing_each_other():
+    from src.image_gen.layout import Figure
+    from src.image_gen.poses import draw_pose_map, keypoints, pose_for
+
+    def hero(action, lying=False):
+        return Figure("ranger", (0.1, 0.2, 0.3, 0.95), "hero", lying, action=action)
+
+    assert pose_for(hero("shoots an arrow at the enemy"), True) == "bow"
+    assert pose_for(hero("blocks the enemy's strike with his longsword"), True) == "block"
+    assert pose_for(hero("heals an ally"), True) == "cast"
+    assert pose_for(hero(""), True) == "ready" and pose_for(hero(""), False) == "stand"
+    assert pose_for(hero("", lying=True), True) is None
+    assert pose_for(Figure("wolf", (0.5, 0.5, 0.9, 0.95), "wilk"), True) is None      # czworonóg - bez szkieletu
+
+    right = keypoints("bow", (0.1, 0.2, 0.3, 0.95), 512, 512)
+    left = keypoints("bow", (0.6, 0.2, 0.8, 0.95), 512, 512, facing_right=False)
+    assert right[7][0] > right[1][0] and left[4][0] < left[1][0]   # ręka z łukiem wyciągnięta ku przeciwnikowi
+    figures = [hero("shoots"), Figure("goblin", (0.6, 0.45, 0.8, 0.95), "goblin"),
+               Figure("wolf", (0.8, 0.5, 0.98, 0.95), "wilk")]
+    pose_map, drawn = draw_pose_map(figures, (256, 256), True)
+    assert drawn == 2 and pose_map.size == (256, 256) and pose_map.getbbox() is not None

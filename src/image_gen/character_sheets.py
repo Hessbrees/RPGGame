@@ -67,7 +67,10 @@ DEFAULT_SHEETS: dict[str, CharacterSheet] = {
 ENEMY_VISUALS: dict[str, str] = {
     "goblin": "small green-skinned goblin with pointed ears and a rusty knife",
     "wilk": "huge grey wolf with bared fangs",
-    "szkielet": "undead skeleton warrior with a notched sword",
+    # "undead skeleton warrior" był zbyt podobny do wojownika w zbroi - GLIGEN zamieniał bohaterów w szkielety.
+    # "grinning skull" dawał czasem samą wielką czaszkę na pół ramki zamiast całej postaci, a "white" - biały
+    # panel albo prześcieradło za szkieletem.
+    "szkielet": "full-body bony skeleton standing upright, pale bones, ribcage, arms and legs, rusty sword, no armor",
     "bandyta": "masked bandit with a club",
     # "guardian" dawał anioła w zbroi, a "translucent ghost" we mgle rozpływał się w samą mgłę.
     "widmo": "pale spectral wraith in tattered grey robes with glowing eyes",
@@ -77,7 +80,7 @@ ENEMY_VISUALS: dict[str, str] = {
 ENEMY_VISUALS_PLURAL: dict[str, str] = {
     "goblin": "small green-skinned goblins with pointed ears and rusty knives",
     "wilk": "huge grey wolves with bared fangs",
-    "szkielet": "undead skeleton warriors with notched swords",
+    "szkielet": "full-body bony skeletons standing upright, pale bones, ribcages, arms and legs, rusty swords, no armor",
     "bandyta": "masked bandits with clubs",
     "widmo": "pale spectral wraiths in tattered grey robes with glowing eyes",
     "troll": "hulking mossy forest trolls",
@@ -93,6 +96,8 @@ ENEMY_NEGATIVES: dict[str, str] = {
     "wilk": "werewolf, anthropomorphic wolf, wolf standing on two legs, wolf holding a weapon",
     "widmo": "angel, wings",
     "goblin": "orc army",
+    # Szkielety wychodziły jak figurki na szarym tle zamiast w lesie.
+    "szkielet": "figurine, toy, action figure, armored skeleton knight, giant skull, oversized skull, anatomy chart, white background",
 }
 NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 # Broń z ekwipunku po angielsku (dłuższe nazwy przed krótszymi).

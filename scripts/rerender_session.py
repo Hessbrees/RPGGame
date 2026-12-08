@@ -88,11 +88,17 @@ def main() -> None:
     parser.add_argument("--layout", default=None, help="gligen / none (domyślnie IMAGE_LAYOUT)")
     parser.add_argument("--picker", default=None, help="detector / clip (domyślnie IMAGE_PICKER)")
     parser.add_argument("--baseline", default=None, help="Podfolder innego przebiegu do pokazania obok")
+    parser.add_argument("--turns", default="", help="Tylko te tury, np. 20,23,26")
+    parser.add_argument("--inpaint-kinds", default=None, help="Wrogowie przemalowywani osobno, np. szkielet,goblin")
+    parser.add_argument("--inpaint-model", default=None, help="Model inpaintingu; pusty napis = UNet SD 1.5")
     args = parser.parse_args()
 
     session = Path(args.session)
     events = read_jsonl(session / "events.jsonl")
     old_records = read_jsonl(session / "images" / "index.jsonl")
+    if args.turns:
+        wanted = {int(t) for t in args.turns.split(",")}
+        old_records = [r for r in old_records if r["turn"] in wanted]
     out = session / args.out
     if (out / "images" / "index.jsonl").exists():
         (out / "images" / "index.jsonl").unlink()
@@ -100,11 +106,16 @@ def main() -> None:
 
     config = ImageGenConfig(mode="deferred", output_dir=str(out / "images"), candidates=args.candidates,
                             max_images=len(old_records) + 1, planned_turns=0, lora_paths=[],
+                            max_candidates=max(args.candidates, ImageGenConfig().max_candidates),
                             base_seed=old_records[0]["seed"] if old_records else 42)
     if args.layout:
         config.layout = args.layout
     if args.picker:
         config.picker = args.picker
+    if args.inpaint_kinds is not None:
+        config.inpaint_kinds = [k.strip() for k in args.inpaint_kinds.split(",") if k.strip()]
+    if args.inpaint_model is not None:
+        config.inpaint_model_id = args.inpaint_model
     pipeline = IllustrationPipeline(make_llm(), config, setting=load_scenario(args.scenario).visual)
 
     original_generate = pipeline.generator.generate

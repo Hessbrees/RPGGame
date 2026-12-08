@@ -2,14 +2,18 @@ import base64
 import io
 import json
 import mimetypes
+import os
 import re
 import unicodedata
 from datetime import datetime
 from pathlib import Path
 
+from .items import session_items
 from .report import render_index, render_session
 
 DEFAULT_ROOT = "./outputs/sessions"
+# Biblioteka ikon przedmiotów (image_gen.item_icons) - wspólna dla wszystkich sesji.
+ITEM_ICON_DIR = os.getenv("IMAGE_ITEM_ICON_DIR", "assets/items")
 JPEG_QUALITY = 82
 
 
@@ -102,13 +106,24 @@ class SessionRecorder:
                 images.append(r)
         return images
 
+    def _item_icons(self) -> dict[str, str]:
+        """Ikonki przedmiotów tej sesji, które są już w bibliotece (nazwa małymi literami -> data URI)."""
+        from src.image_gen.item_icons import ItemIconLibrary
+
+        library = ItemIconLibrary(ITEM_ICON_DIR)
+        icons = {}
+        for name in session_items(self.events):
+            if path := library.path(name):
+                icons[name] = _data_uri(path)
+        return icons
+
     def build_report(self) -> Path:
         """Zapisuje metadane, raport sesji i odświeża spis sesji. Zwraca ścieżkę raportu."""
         images = self._images()
         self.meta["images"] = len(images)
         self.meta["turns"] = max((e.get("turn", 0) for e in self.events), default=0)
         self.meta_path.write_text(json.dumps(self.meta, ensure_ascii=False, indent=2), encoding="utf-8")
-        self.report_path.write_text(render_session(self.meta, self.events, images), encoding="utf-8")
+        self.report_path.write_text(render_session(self.meta, self.events, images, self._item_icons()), encoding="utf-8")
         self.build_index()
         return self.report_path
 

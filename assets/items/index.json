@@ -1,0 +1,74 @@
+{
+ "pochodnia": {
+  "file": "pochodnia.png",
+  "visual": "a burning wooden torch",
+  "prompt": "fantasy rpg inventory icon of a burning wooden torch, single object centered, isolated on a dark background, painterly game asset, soft rim light, highly detailed",
+  "seed": 9,
+  "model_id": "Lykon/dreamshaper-8",
+  "clip": 34.84
+ },
+ "prowiant": {
+  "file": "prowiant.png",
+  "visual": "travel rations, a loaf of bread and cheese wrapped in cloth",
+  "prompt": "fantasy rpg inventory icon of travel rations, a loaf of bread and cheese wrapped in cloth, single object centered, isolated on a dark background, painterly game asset, soft rim light, highly detailed",
+  "seed": 8,
+  "model_id": "Lykon/dreamshaper-8",
+  "clip": 33.66
+ },
+ "mikstura leczenia": {
+  "file": "mikstura_leczenia.png",
+  "visual": "a round glass flask with glowing red healing potion, cork stopper",
+  "prompt": "fantasy rpg inventory icon of a round glass flask with glowing red healing potion, cork stopper, single object centered, isolated on a dark background, painterly game asset, soft rim light, highly detailed",
+  "seed": 7,
+  "model_id": "Lykon/dreamshaper-8",
+  "clip": 37.55
+ },
+ "bandaż": {
+  "file": "bandaz.png",
+  "visual": "a rolled linen bandage",
+  "prompt": "fantasy rpg inventory icon of a rolled linen bandage, single object centered, isolated on a dark background, painterly game asset, soft rim light, highly detailed",
+  "seed": 8,
+  "model_id": "Lykon/dreamshaper-8",
+  "clip": 34.48
+ },
+ "pięści": {
+  "file": "piesci.png",
+  "visual": "a pair of leather knuckle wraps",
+  "prompt": "fantasy rpg inventory icon of a pair of leather knuckle wraps, single object centered, isolated on a dark background, painterly game asset, soft rim light, highly detailed",
+  "seed": 9,
+  "model_id": "Lykon/dreamshaper-8",
+  "clip": 33.34
+ },
+ "maczuga": {
+  "file": "maczuga.png",
+  "visual": "a spiked iron morning star mace on a wooden handle, object only",
+  "prompt": "fantasy rpg inventory icon of a spiked iron morning star mace on a wooden handle, object only, single object centered, isolated on a dark background, painterly game asset, soft rim light, highly detailed",
+  "seed": 10,
+  "model_id": "Lykon/dreamshaper-8",
+  "clip": 24.65
+ },
+ "łuk": {
+  "file": "luk.png",
+  "visual": "a simple wooden longbow standing upright, string and one arrow, object only",
+  "prompt": "fantasy rpg inventory icon of a simple wooden longbow standing upright, string and one arrow, object only, single object centered, isolated on a dark background, painterly game asset, soft rim light, highly detailed",
+  "seed": 7,
+  "model_id": "Lykon/dreamshaper-8",
+  "clip": 22.82
+ },
+ "sztylet": {
+  "file": "sztylet.png",
+  "visual": "a short curved dagger with a dark wooden handle and a small brass guard, tilted diagonally",
+  "prompt": "fantasy rpg inventory icon of a short curved dagger with a dark wooden handle and a small brass guard, tilted diagonally, single object centered, isolated on a dark background, painterly game asset, soft rim light, highly detailed",
+  "seed": 7,
+  "model_id": "Lykon/dreamshaper-8",
+  "clip": 21.04
+ },
+ "miecz długi": {
+  "file": "miecz_dlugi.png",
+  "visual": "a straight steel longsword lying flat on a dark wooden table, top-down view, golden cross-guard",
+  "prompt": "fantasy rpg inventory icon of a straight steel longsword lying flat on a dark wooden table, top-down view, golden cross-guard, single object centered, isolated on a dark background, painterly game asset, soft rim light, highly detailed",
+  "seed": 10,
+  "model_id": "Lykon/dreamshaper-8",
+  "clip": 23.03
+ }
+}

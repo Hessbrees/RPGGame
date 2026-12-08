@@ -28,6 +28,16 @@ LAYOUT_STYLE = "cinematic wide shot, realistic fantasy digital painting, dramati
 # Najważniejsze na początku: GLIGEN (SD 1.4) dodawał znaki wodne stocków i nagie postacie.
 LAYOUT_NEGATIVE = ("watermark, text, logo, stock photo, nude, naked, shirtless, character sheet, lineup, "
                    "plain background, blurry, deformed, bad anatomy, horse, rider, army, crowd")
+# Przemalowanie obszaru wrogów: wrogowie w ludzkiej postaci i wykluczenia ludzkich cech dla pozostałych.
+HUMAN_ENEMIES = {"bandyta"}
+NON_HUMAN_NEGATIVE = "human, man, woman, human face"
+# Tylko w przemalowaniu wrogów (w pierwszym przebiegu "hood" zabrałby Arinowi kaptur).
+INPAINT_NEGATIVES = {"szkielet": "hood, hooded cloak, mask, clothes, flesh, skin"}
+# Doszlifowanie pojedynczej postaci (wycinek wokół jej ramki): jej własny opis + styl bez "wide shot".
+DETAIL_STYLE = "fantasy digital painting, dramatic lighting, sharp focus, highly detailed"
+DETAIL_FACE = "detailed face"
+DETAIL_NEGATIVE = ("blurry, deformed, disfigured, ugly face, bad anatomy, bad hands, extra limbs, extra fingers, "
+                   "watermark, text, nude, naked, white background, plain background, collage, panel, border")
 WEIGHTED = re.compile(r"\(([^()]+):(\d+(?:\.\d+)?)\)")
 
 
@@ -47,6 +57,17 @@ def weighted_segments(prompt: str) -> list[tuple[str, float]]:
     if pos < len(prompt):
         segments.append((prompt[pos:], 1.0))
     return [(text, weight) for text, weight in segments if text.strip(" ,")]
+
+
+def detail_prompt(figure) -> tuple[str, str]:
+    """
+    (prompt, negatyw) przebiegu na jedną ramkę: tylko opis tej postaci, więc cztery postacie z jednego
+    przebiegu GLIGEN przestają wyglądać jak klony. Nieludzkim wrogom negatyw odbiera ludzkie cechy.
+    """
+    if figure.kind == "hero":   # pełna karta postaci: krótki opis z ramki dawał srebrnowłose klony
+        return f"{figure.detail or figure.phrase}, {DETAIL_FACE}, {DETAIL_STYLE}", DETAIL_NEGATIVE
+    negative = DETAIL_NEGATIVE if figure.kind in HUMAN_ENEMIES else f"{NON_HUMAN_NEGATIVE}, {DETAIL_NEGATIVE}"
+    return f"a single {figure.phrase}, {DETAIL_STYLE}", negative
 
 
 def _counted(count: int, singular: str, plural: str) -> str:
@@ -132,24 +153,48 @@ class PromptBuilder:
         scene_prompt = self._fit(parts, budget)
         return f"{scene_prompt}, {style}", self._negative(scene)
 
-    def build_layout(self, scene: SceneSpec, player_states: list | None = None) -> tuple[str, str]:
+    def build_layout(self, scene: SceneSpec, player_states: list | None = None,
+                     describe_enemies: bool = True) -> tuple[str, str]:
         """
         Prompt dla GLIGEN: postacie opisują ramki, więc prompt opisuje całą scenę i tło. Zwykły prompt (karty
         postaci + "concept art") dawał w GLIGEN arkusz postaci: rząd figur na szarym tle, bez lasu.
+        `describe_enemies=False` - prompt pierwszego przebiegu, gdy wrogów domaluje osobno build_enemy_inpaint:
+        wygląd wrogów w opisie całej sceny przechodził na bohaterów (cztery szkielety zamiast dwóch).
         """
-        header = composition_header(len(scene.characters_present), scene.enemy_groups).replace(", wide shot", "")
+        groups = scene.enemy_groups if describe_enemies else []
+        header = composition_header(len(scene.characters_present), groups).replace(", wide shot", "")
         location = scene.location or "a dark forest"
         subject = f"{header} in {location}" if header else location
+        if scene.enemy_groups and not describe_enemies:
+            subject = f"{subject}, ready for battle"
         mood = ", ".join(scene.mood) if isinstance(scene.mood, (list, tuple)) else scene.mood
         parts = [_Part(f"fantasy battle scene, {subject}" if scene.enemy_groups else subject, 0),
                  *[_Part(sheet_for(name, None).short or name, 1) for name in scene.characters_present],
-                 *[_Part(enemy, 1) for enemy in scene.enemies],
-                 _Part(scene.action, 3), _Part(scene.time_of_day, 4), _Part(scene.lighting, 4),
-                 _Part(f"{mood} atmosphere" if mood else "", 5)]
+                 *[_Part(enemy, 1) for enemy in (scene.enemies if describe_enemies else [])],
+                 _Part(scene.action if describe_enemies else "", 3), _Part(scene.time_of_day, 4),
+                 _Part(scene.lighting, 4), _Part(f"{mood} atmosphere" if mood else "", 5)]
         parts = [p for p in parts if p.text and p.text.strip(" ,.")]
         style = f"{STYLE_TRIGGER}, {LAYOUT_STYLE}" if self.use_triggers else LAYOUT_STYLE
         budget = max(CLIP_MAX_TOKENS - self._count(style) - SAFETY_TOKENS, 10)
         return f"{self._fit(parts, budget)}, {style}", self._negative(scene, LAYOUT_NEGATIVE)
+
+    def build_enemy_inpaint(self, scene: SceneSpec) -> tuple[str, str]:
+        """
+        Drugi przebieg: przemalowanie ramek wrogów, każdej osobno. Zwraca (kontekst, negatyw): opis wroga
+        z ramki dokleja generator ("a single <opis>, <kontekst>"). Prompt nie opisuje bohaterów, więc ich wygląd
+        nie może się wymieszać; jedna ramka - jeden wróg, więc liczba się zgadza (wspólny prompt dla całego
+        obszaru dawał zwykle jednego wroga zamiast dwóch). Dla wrogów nieludzkich negatyw wyklucza ludzkie cechy.
+        """
+        location = (scene.location or "a dark forest").split(",")[0]
+        parts = [_Part(location, 0), _Part(scene.time_of_day, 4), _Part(scene.lighting, 4)]
+        parts = [p for p in parts if p.text and p.text.strip(" ,.")]
+        budget = max(CLIP_MAX_TOKENS - self._count(LAYOUT_STYLE) - SAFETY_TOKENS - 25, 10)   # 25 na opis wroga
+        negative = self._negative(scene, LAYOUT_NEGATIVE)
+        own = [INPAINT_NEGATIVES[kind] for kind, _ in scene.enemy_groups if kind in INPAINT_NEGATIVES]
+        if not any(kind in HUMAN_ENEMIES for kind, _ in scene.enemy_groups):
+            own.append(NON_HUMAN_NEGATIVE)
+        negative = ", ".join([*own, negative])
+        return f"{self._fit(parts, budget)}, {LAYOUT_STYLE}", negative
 
     def _negative(self, scene: SceneSpec, base: str | None = None) -> str:
         extra = [ENEMY_NEGATIVES[kind] for kind, _ in scene.enemy_groups if kind in ENEMY_NEGATIVES]

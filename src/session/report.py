@@ -6,6 +6,7 @@ from collections import Counter
 from datetime import datetime
 
 from .console import split_declared_action
+from .items import item_uses, parse_line, summarize
 
 OUTCOME_LABELS = {
     "victory": "Zwycięstwo",
@@ -46,6 +47,14 @@ h1{font:600 34px/1.2 Georgia,"Times New Roman",serif;margin:6px 0 8px}
 .hpnum{font-size:13px;color:var(--muted)}
 .items{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .item{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--chip)}
+.item img{width:18px;height:18px;border-radius:4px;vertical-align:-4px;margin:0 4px 0 -4px}
+.roll img.ico{width:22px;height:22px;border-radius:5px;vertical-align:-6px;margin-right:4px}
+.gear{margin:22px 0}.gear h2{font-size:15px;margin:0 0 10px}
+.gear .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.gear .it{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:var(--chip)}
+.gear .it img,.gear .it .noimg{width:56px;height:56px;border-radius:10px;flex:none;object-fit:cover}
+.gear .it .noimg{display:grid;place-items:center;font-size:26px;background:var(--line)}
+.gear .it b{display:block;font-size:14px}.gear .it span{font-size:12px;color:var(--muted)}
 .toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);
 display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13px;margin-bottom:8px}
 .toolbar label{cursor:pointer;user-select:none}
@@ -83,7 +92,7 @@ font-variant-numeric:tabular-nums}
 .pill{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--chip);font-variant-numeric:tabular-nums}
 .pill.enemy{color:var(--miss)}.pill.down{text-decoration:line-through;opacity:.7}
 figure.illus{margin:10px 0 16px 48px}
-figure.illus img{width:100%;max-width:512px;border-radius:12px;display:block;cursor:zoom-in;box-shadow:var(--shadow)}
+figure.illus img{width:100%;max-width:768px;border-radius:12px;display:block;cursor:zoom-in;box-shadow:var(--shadow)}
 figure.illus figcaption{font-size:12px;color:var(--muted);margin-top:4px}
 figure.illus details{margin-top:2px}
 .ending{margin:34px 0 10px;padding:18px 20px;border-radius:14px;background:var(--gm-bg);border:1px solid var(--line);
@@ -110,7 +119,7 @@ h1{font-size:26px}
 h2.turn{break-after:avoid;margin-top:18px}
 .msg,.mech,.roll,.state,.system,.status,.ending,.card,figure.illus{break-inside:avoid}
 .msg.gm .bubble{font-size:13.5px}
-figure.illus img{max-width:340px;cursor:default}
+figure.illus img{width:auto;max-width:100%;max-height:340px;cursor:default}
 }
 """
 
@@ -165,11 +174,18 @@ def _roll_class(line: str) -> str:
     return ""
 
 
-def _roll_html(line: str) -> str:
+def _icon(icons: dict | None, item: str, cls: str = "") -> str:
+    uri = (icons or {}).get(item.strip().lower())
+    return f"<img{f' class={cls!r}' if cls else ''} src='{uri}' alt='{_esc(item)}' title='{_esc(item)}'>" if uri else ""
+
+
+def _roll_html(line: str, icons: dict | None = None) -> str:
+    use = parse_line(line)
+    marker = (_icon(icons, use.item, "ico") if use else "") or "🎲"
     text = _esc(line)
     text = re.sub(r"(k20=\S+?=\d+ vs (?:AC|DC) \d+)", r"<span class='dice'>\1</span>", text)
     text = re.sub(r"(\d+ obrażeń)", r"<span class='dmg'>\1</span>", text)
-    return f"<div class='roll {_roll_class(line)}'>🎲 {text}</div>"
+    return f"<div class='roll {_roll_class(line)}'>{marker} {text}</div>"
 
 
 def _fmt_time(iso: str) -> str:
@@ -198,7 +214,7 @@ def _hp_color(hp: int, max_hp: int) -> str:
     return "var(--hit)" if ratio > 0.6 else "#d39b16" if ratio > 0.3 else "var(--miss)"
 
 
-def _party(status: dict | None, players: list[dict], palette: _Palette) -> str:
+def _party(status: dict | None, players: list[dict], palette: _Palette, icons: dict | None = None) -> str:
     if not status:
         return ""
     persona = {p["name"]: p for p in players}
@@ -207,7 +223,8 @@ def _party(status: dict | None, players: list[dict], palette: _Palette) -> str:
         info = persona.get(p["name"], {})
         pct = max(0, min(100, round(100 * p["hp"] / p["max_hp"]))) if p["max_hp"] else 0
         state = "" if p["active"] else " · <b style='color:var(--miss)'>nieprzytomny</b>"
-        items = "".join(f"<span class='item'>{_esc(i)}</span>" for i in p["inventory"]) or "<span class='item'>pusty</span>"
+        items = ("".join(f"<span class='item'>{_icon(icons, i)}{_esc(i)}</span>" for i in p["inventory"])
+                 or "<span class='item'>pusty</span>")
         cards.append(
             "<div class='card'>"
             f"<h3 style='color:{palette.color(p['name'])}'>{_esc(p['name'])}</h3>"
@@ -240,7 +257,7 @@ def _figure(rec: dict) -> str:
     )
 
 
-def _event_html(e: dict, palette: _Palette) -> str:
+def _event_html(e: dict, palette: _Palette, icons: dict | None = None) -> str:
     kind, speaker, text = e.get("type"), e.get("speaker"), e.get("text", "")
     if kind == "phase":
         phase = e.get("phase", "")
@@ -263,7 +280,7 @@ def _event_html(e: dict, palette: _Palette) -> str:
                 f"<div class='bubble'><div class='who'><b style='color:{color}'>{_esc(speaker)}</b> <span>{label}</span></div>"
                 f"{_rich_text(body)}{decl}</div></div>")
     if kind == "mechanics":
-        return f"<div class='mech'>{''.join(_roll_html(line) for line in e.get('lines', []))}</div>"
+        return f"<div class='mech'>{''.join(_roll_html(line, icons) for line in e.get('lines', []))}</div>"
     if kind == "state_change":
         return f"<div class='state'>↳ {_esc(speaker)}: {_esc(', '.join(e.get('changes', [])))}</div>"
     if kind == "system":
@@ -271,6 +288,26 @@ def _event_html(e: dict, palette: _Palette) -> str:
     if kind == "status":
         return _status_strip(e)
     return ""
+
+
+def _gear(events: list[dict], icons: dict | None = None) -> str:
+    """Moduł „Przedmioty w użyciu”: ikonka, liczba ataków/trafień, zużyć i przekazań, kto używał."""
+    summaries = summarize(item_uses(events))
+    if not summaries:
+        return ""
+    cards = []
+    for s in summaries:
+        facts = []
+        if s.attacks:
+            facts.append(f"ataki: {s.attacks} (trafienia {s.hits})")
+        if s.uses:
+            facts.append(f"użyto: {s.uses}×")
+        if s.gives:
+            facts.append(f"przekazano: {s.gives}×")
+        image = _icon(icons, s.item) or "<div class='noimg'>🎒</div>"
+        cards.append(f"<div class='it'>{image}<div><b>{_esc(s.item)}</b><span>{' · '.join(facts)}<br>"
+                     f"{_esc(', '.join(s.actors))} · od tury {s.first_turn}</span></div></div>")
+    return f"<div class='gear'><h2>Przedmioty w użyciu</h2><div class='grid'>{''.join(cards)}</div></div>"
 
 
 def _stats(events: list[dict]) -> str:
@@ -288,7 +325,8 @@ def _stats(events: list[dict]) -> str:
     return "Wypowiedzi: " + " · ".join(p for p in parts if p)
 
 
-def render_session(meta: dict, events: list[dict], images: list[dict]) -> str:
+def render_session(meta: dict, events: list[dict], images: list[dict], icons: dict | None = None) -> str:
+    """`icons` - ikonki przedmiotów (nazwa małymi literami -> data URI), zob. image_gen.item_icons."""
     players = meta.get("players", [])
     palette = _Palette(players)
     status = meta.get("status", "running")
@@ -317,7 +355,7 @@ def render_session(meta: dict, events: list[dict], images: list[dict]) -> str:
         if kind == "ending":
             ending = e.get("text", "")
             continue
-        chunk = _event_html(e, palette)
+        chunk = _event_html(e, palette, icons)
         chunk += "".join(_figure(r) for r in by_event.get(e["id"], []))
         if chunk:
             turns.setdefault(e.get("turn", 0), []).append(chunk)
@@ -356,7 +394,7 @@ def render_session(meta: dict, events: list[dict], images: list[dict]) -> str:
         f"<h1>{_esc(meta.get('scenario', 'Sesja'))}</h1>"
         f"<div class='meta'><span class='badge {status}'>{OUTCOME_LABELS.get(status, status)}</span>"
         f"{''.join(f'<span>{b}</span>' for b in meta_bits)}</div>{live}</div>"
-        f"{_party(last_status, players, palette)}"
+        f"{_party(last_status, players, palette, icons)}{_gear(events, icons)}"
         "<div class='toolbar'><label><input type='checkbox' id='t-mech' checked> rzuty i mechanika</label>"
         "<label><input type='checkbox' id='t-status' checked> stan po turze</label>"
         f"<div class='turns'>{nav}</div></div>"

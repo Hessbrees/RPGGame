@@ -31,6 +31,10 @@ class RenderJob:
     event_id: int | None = None
     check: SceneCheck | None = None
     figures: list[Figure] | None = None
+    inpaint: tuple[str, str] | None = None   # kontekst (tło, styl) i negatyw przemalowania ramek wrogów
+    # Prompt doszlifowania: pełny opis jak przy zwykłym SD (karty postaci, akcja, światło, "concept art").
+    # Kompozycję i liczbę postaci daje GLIGEN, a ten prompt - wygląd, który dawał ładne obrazy bez ramek.
+    refine_prompt: tuple[str, str] | None = None
 
 
 class IllustrationPipeline:
@@ -57,6 +61,7 @@ class IllustrationPipeline:
         self._last_turn: int | None = None
         self._counter = len(self.gallery) if self.gallery else 0
         self._tokenizer_ready = False
+        self.items_seen: dict[str, None] = {}   # przedmioty z ekwipunku w sesji (do ikonek)
 
     # ------------------------------------------------------------------
     def on_event(self, message: dict, game_state, events: list[str], lore_context="") -> Path | None:
@@ -65,7 +70,12 @@ class IllustrationPipeline:
         `lore_context` może być tekstem albo funkcją bez argumentów, wywoływaną dopiero po tanich filtrach
         (limit obrazów, odstęp tur), żeby nie wykonywać zbędnych zapytań RAG.
         """
-        if not self.config.enabled or message.get("type") not in ILLUSTRATABLE_TYPES:
+        if not self.config.enabled:
+            return None
+        for player in getattr(game_state, "players", []) or []:
+            self.items_seen.update(dict.fromkeys(i.strip().lower() for i in getattr(player, "inventory", []) or []
+                                                 if i and i.strip()))
+        if message.get("type") not in ILLUSTRATABLE_TYPES:
             return None
 
         turn = message.get("turn", 0)
@@ -111,16 +121,23 @@ class IllustrationPipeline:
             scene.characters_present = names
 
         self._ensure_tokenizer()
-        figures = plan_layout(scene, game_state.players) if self.config.layout == "gligen" else []
+        figures = plan_layout(scene, game_state.players, self.config.width / self.config.height) if self.config.layout == "gligen" else []
+        inpaint = refine_prompt = None
         if figures:
-            # Postacie opisują ramki GLIGEN, a prompt - całą scenę z tłem.
-            prompt, negative = self.builder.build_layout(scene)
+            # Postacie opisują ramki GLIGEN, a prompt - całą scenę z tłem. Przy przemalowaniu wrogów pierwszy
+            # przebieg nie opisuje ich wyglądu (przechodził na bohaterów), dodaje go dopiero drugi.
+            split = (self.config.enemy_inpaint and scene.characters_present
+                     and any(kind in self.config.inpaint_kinds for kind, _ in scene.enemy_groups))
+            prompt, negative = self.builder.build_layout(scene, describe_enemies=not split)
+            if split:
+                inpaint = self.builder.build_enemy_inpaint(scene)
+            refine_prompt = self.builder.build(scene, game_state.players)
         else:
             prompt, negative = self.builder.build(scene, game_state.players)
         return RenderJob(message.get("turn", 0), scene, prompt, negative,
                          self.config.base_seed + self._counter + len(self.queue),
                          event_id=message.get("event_id"), check=scene_check(scene, game_state.players),
-                         figures=figures or None)
+                         figures=figures or None, inpaint=inpaint, refine_prompt=refine_prompt)
 
     def _on_pace(self, turn: int, used: int) -> bool:
         """Obrazy rozłożone równomiernie na planowaną długość sesji (bez planu - bez ograniczenia)."""
@@ -202,8 +219,23 @@ class IllustrationPipeline:
             return None
         self.flush()
         self.generator.unload()
+        self.make_item_icons()
         self.picker.free()
         return self.gallery.build_html()
+
+    def make_item_icons(self) -> list[Path]:
+        """Dorabia ikonki przedmiotów, które pojawiły się w sesji, a nie ma ich jeszcze w bibliotece."""
+        if not self.config.item_icons or not self.items_seen:
+            return []
+        from .item_icons import ItemIconLibrary
+
+        try:
+            evaluator = getattr(self.picker, "evaluator", None)
+            return ItemIconLibrary(self.config.item_icon_dir).generate(
+                list(self.items_seen), self.config.icon_model_id, picker=evaluator)
+        except Exception as exc:   # brak modelu albo pamięci nie może zatrzymać końca sesji
+            logger.warning("Nie udało się wygenerować ikon przedmiotów: %s", exc)
+            return []
 
     # ------------------------------------------------------------------
     def _render(self, job: RenderJob) -> Path:
@@ -213,15 +245,37 @@ class IllustrationPipeline:
 
         seeds = [job.seed + k * CANDIDATE_SEED_STEP for k in range(self.config.candidates)]
         extra = {"figures": job.figures} if job.figures else {}
-        images = [self.generator.generate(job.prompt, job.negative_prompt, seed=s, **extra) for s in seeds]
+        if job.inpaint:
+            extra["inpaint"] = job.inpaint
+
+        def render(seed):
+            return self.generator.generate(job.prompt, job.negative_prompt, seed=seed, **extra)
+
+        images = [render(s) for s in seeds]
         best, selection = 0, {}
         if len(images) > 1 and job.check is not None:
             try:
                 best, scores = self.picker.pick(images, job.check)
+                # Gdy żaden wariant nie ma właściwej liczby postaci (np. bohaterowie narysowani jako szkielety),
+                # dokładamy kolejne, aż detektor znajdzie zgodny albo skończy się limit wariantów.
+                while (scores[best].get("penalty", scores[best].get("missing_or_extra", 0)) > 0
+                       and len(images) < self.config.max_candidates):
+                    seeds.append(job.seed + len(images) * CANDIDATE_SEED_STEP)
+                    images.append(render(seeds[-1]))
+                    best, scores = self.picker.pick(images, job.check)
                 selection = {"seeds": seeds, "chosen": best, "scores": scores}
-            except Exception as exc:   # brak CLIP nie może zatrzymać zapisu ilustracji
+            except Exception as exc:   # brak modelu oceny nie może zatrzymać zapisu ilustracji
                 logger.warning("Nie udało się ocenić wariantów obrazu: %s", exc)
         image = images[best]
+        refine = {}
+        if self.config.refine:
+            try:
+                prompt, negative = job.refine_prompt or (job.prompt, job.negative_prompt)
+                image = self.generator.refine(image, prompt, negative, job.figures, seed=seeds[best])
+                refine = {"model": self.config.refiner_model, "prompt": prompt, "scale": self.config.refine_scale,
+                          "strength": self.config.refine_strength, "detail_strength": self.config.detail_strength}
+            except Exception as exc:   # brak modelu albo pamięci - zapisujemy obraz bez doszlifowania
+                logger.warning("Nie udało się doszlifować obrazu: %s", exc)
         record = ImageRecord(
             index=self._counter,
             turn=job.turn,
@@ -229,7 +283,9 @@ class IllustrationPipeline:
             negative_prompt=job.negative_prompt,
             seed=seeds[best],
             selection=selection,
-            layout=[{"phrase": f.phrase, "box": [round(v, 3) for v in f.box]} for f in job.figures or []],
+            layout=[{"phrase": f.phrase, "box": [round(v, 3) for v in f.box], "kind": f.kind}
+                    for f in job.figures or []],
+            refine=refine,
             model_id=self.config.model_id,
             loras=list(self.config.lora_paths),
             scene=job.scene.to_dict(),

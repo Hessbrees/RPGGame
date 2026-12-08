@@ -186,3 +186,44 @@ def test_pdf_export_without_browser_raises_clear_error(tmp_path, monkeypatch):
     monkeypatch.setattr(pdf, "find_browser", lambda: None)
     with pytest.raises(RuntimeError, match="Edge ani Chrome"):
         pdf.html_to_pdf(tmp_path / "session.html")
+
+
+def test_item_uses_are_read_from_mechanics_and_shown_with_icons(tmp_path, monkeypatch):
+    import json as _json
+
+    from PIL import Image
+
+    from src.session import recorder as recorder_module
+    from src.session.items import item_uses, parse_line, session_items, summarize
+
+    assert parse_line("Lyra atakuje: Goblin 1 (łuk): k20=15+3=18 vs AC 12 - trafienie, 6 obrażeń").item == "łuk"
+    assert parse_line("Goblin 1 atakuje: Lyra: k20=4+2=6 vs AC 13 - pudło.") is None        # atak wroga
+    use = parse_line("Brom używa: mikstura leczenia na Lyra (HP 78 -> 95).")
+    assert (use.item, use.kind, use.target) == ("mikstura leczenia", "use", "Lyra")
+    give = parse_line("Lyra przekazuje: pochodnia -> Theron.")
+    assert (give.item, give.kind, give.target) == ("pochodnia", "give", "Theron")
+
+    events = [
+        {"id": 1, "turn": 1, "type": "status", "players": [
+            {"name": "Lyra", "hp": 90, "max_hp": 100, "active": True, "inventory": ["łuk", "mikstura leczenia"]}]},
+        {"id": 2, "turn": 2, "type": "mechanics", "lines": [
+            "Lyra atakuje: Goblin 1 (łuk): k20=15+3=18 vs AC 12 - trafienie, 6 obrażeń (Goblin 1: HP 7 -> 1).",
+            "Lyra atakuje: Goblin 1 (łuk): k20=2+3=5 vs AC 12 - pudło.",
+            "Lyra używa: mikstura leczenia (HP 60 -> 80)."]},
+    ]
+    bow, potion = summarize(item_uses(events))
+    assert (bow.attacks, bow.hits, potion.uses) == (2, 1, 1)
+    assert session_items(events) == ["łuk", "mikstura leczenia"]
+
+    icons = tmp_path / "items"
+    icons.mkdir()
+    Image.new("RGB", (16, 16), "red").save(icons / "luk.png")
+    (icons / "index.json").write_text(_json.dumps({"łuk": {"file": "luk.png"}}), encoding="utf-8")
+    monkeypatch.setattr(recorder_module, "ITEM_ICON_DIR", str(icons))
+    rec = SessionRecorder(tmp_path / "sessions", name="test", meta={"players": [{"name": "Lyra"}]})
+    for e in events:
+        rec.record(e)
+    html = rec.build_report().read_text(encoding="utf-8")
+    assert "Przedmioty w użyciu" in html and "ataki: 2 (trafienia 1)" in html
+    assert html.count("alt='łuk'") >= 3      # karta drużyny, moduł przedmiotów, dwie linie ataku
+    assert "🎒" in html                       # mikstura bez ikony w bibliotece - zastępczy znak

@@ -22,6 +22,7 @@ class ImageRecord:
     event_id: int | None = None   # zdarzenie sesji (narracja GM), które ilustruje obraz - do raportu sesji
     selection: dict = field(default_factory=dict)   # warianty (seedy) i ich oceny, gdy było ich kilka
     layout: list = field(default_factory=list)      # ramki postaci (GLIGEN): opis i położenie
+    refine: dict = field(default_factory=dict)      # parametry doszlifowania (model, powiększenie, siły)
     created: str = field(default_factory=lambda: datetime.now().isoformat(timespec="seconds"))
 
 
