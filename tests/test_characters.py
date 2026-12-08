@@ -211,3 +211,31 @@ def test_gm_does_not_put_words_in_the_heroes_mouths():
     gm.set_party("Arin (złodziej, mężczyzna), Theron (wojownik, mężczyzna)")
     reply, _ = gm.respond_to_table(turns="- Arin: „Czego chcesz?”", history="", npc="Szeptucha Maru – Zielarka")
     assert reply == "Maru mruży oczy. Gdzieś pęka gałąź."
+
+
+def test_party_can_be_random_named_or_default():
+    import pytest
+    from src.game_state.party import select_party
+
+    names = lambda party: [p["persona"]["name"] for p in party]   # noqa: E731
+    assert names(select_party(2)) == ["Arin", "Theron"]
+    assert names(select_party(3, names=["brom", "Lyra"])) == ["Brom", "Lyra"]
+    drawn = {tuple(names(select_party(3, rng=random.Random(seed)))) for seed in range(30)}
+    assert len(drawn) > 1 and all(len(set(d)) == 3 for d in drawn)
+    order = ["Arin", "Theron", "Lyra", "Brom"]
+    assert all(list(d) == sorted(d, key=order.index) for d in drawn)   # kolejność tur jak na liście
+    assert names(select_party(3, rng=random.Random(5))) == names(select_party(3, rng=random.Random(5)))
+    with pytest.raises(ValueError):
+        select_party(1, names=["Gandalf"])
+
+
+def test_orchestrator_uses_the_chosen_party():
+    from src.game_state.party import select_party
+    from src.orchestrator.game_orchestrator import GameOrchestrator
+
+    party = select_party(3, names=["Theron", "Lyra", "Brom"])
+    game = GameOrchestrator.__new__(GameOrchestrator)
+    game.players, game.game_state, game._seed = [], type("S", (), {"players": []})(), 1
+    game._initialize_players(LongWindedLLM(), 3, party=party)
+    assert [p.persona["name"] for p in game.players] == ["Theron", "Lyra", "Brom"]
+    assert game.players[0].companions == ["Lyra", "Brom"]

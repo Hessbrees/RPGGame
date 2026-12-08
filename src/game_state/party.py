@@ -71,3 +71,22 @@ PLAYER_PRESETS = [
 # Domyślnie gra toczy się w dwójkę; kolejne postacie z listy dochodzą przy --players 3/4
 # (każda postać to pełny cykl akcji w rundzie, więc sesja wydłuża się mniej więcej proporcjonalnie).
 DEFAULT_PLAYERS = 2
+
+
+def select_party(num_players: int, names: list[str] | None = None, rng=None) -> list[dict]:
+    """
+    Postacie do gry: podane z imienia (`names`), losowe (`rng` - np. random.Random(seed)) albo pierwsze
+    `num_players` z listy. Losowa drużyna zachowuje kolejność z listy (kolejność tur), zmienia się tylko skład.
+    """
+    if names:
+        by_name = {p["persona"]["name"].lower(): p for p in PLAYER_PRESETS}
+        unknown = [n for n in names if n.lower() not in by_name]
+        if unknown:
+            available = ", ".join(p["persona"]["name"] for p in PLAYER_PRESETS)
+            raise ValueError(f"Nieznane postacie: {', '.join(unknown)}. Dostępne: {available}")
+        return [by_name[n.lower()] for n in dict.fromkeys(names)]
+    count = max(0, min(num_players, len(PLAYER_PRESETS)))
+    if rng is None:
+        return PLAYER_PRESETS[:count]
+    chosen = set(rng.sample(range(len(PLAYER_PRESETS)), count))
+    return [p for i, p in enumerate(PLAYER_PRESETS) if i in chosen]

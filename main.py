@@ -1,6 +1,7 @@
 import argparse
 import faulthandler
 import os
+import random
 import sys
 import traceback
 import webbrowser
@@ -9,7 +10,7 @@ from llama_index.llms.ollama import Ollama
 from llama_index.embeddings.ollama import OllamaEmbedding
 from src.orchestrator import GameOrchestrator
 from src.game_state.game_state import GameVibe
-from src.game_state.party import DEFAULT_PLAYERS, PLAYER_PRESETS
+from src.game_state.party import DEFAULT_PLAYERS, PLAYER_PRESETS, select_party
 from src.game_state.scenario import DEFAULT_SCENARIO, list_scenarios
 from src.image_gen import ImageGenConfig
 from src.session import GameConsole, SessionLog, SessionRecorder
@@ -53,6 +54,11 @@ def parse_args():
     parser.add_argument("--list-scenarios", action="store_true", help="Wypisz dostępne scenariusze i zakończ")
     parser.add_argument("--players", type=int, default=DEFAULT_PLAYERS, choices=range(1, MAX_PLAYERS + 1),
                         metavar=f"1-{MAX_PLAYERS}", help="Liczba graczy AI")
+    parser.add_argument("--random-party", action="store_true",
+                        help="Losowy skład drużyny (--players postaci spośród wszystkich; powtarzalny z --seed)")
+    parser.add_argument("--party", nargs="+", default=None, metavar="IMIĘ",
+                        help=f"Wybrane postacie, np. --party Lyra Brom "
+                             f"(dostępne: {', '.join(p['persona']['name'] for p in PLAYER_PRESETS)})")
     parser.add_argument("--seed", type=int, default=None, help="Ziarno rzutów kośćmi (powtarzalna mechanika)")
     parser.add_argument("--debug-hang", type=int, default=0, metavar="SEKUNDY",
                         help="Po zakończeniu gry zrzuć stosy wątków, jeśli proces nie zakończy się w tym czasie")
@@ -78,11 +84,19 @@ def main():
                       context_window=OLLAMA_CONTEXT_WINDOW,
                       additional_kwargs={"num_predict": OLLAMA_MAX_TOKENS})
 
+    try:
+        # Losowanie składu ma własny generator, żeby nie przesuwać rzutów kośćmi z tym samym --seed.
+        party_rng = random.Random(f"party-{args.seed}" if args.seed is not None else None) if args.random_party else None
+        party = select_party(args.players, names=args.party, rng=party_rng)
+    except ValueError as exc:
+        sys.exit(str(exc))
+    num_players = len(party)
+
     llm = make_llm(OLLAMA_MODEL)
     gm_llm = make_llm(args.gm_model) if args.gm_model else None
     player_llms = None
     if args.player_model:
-        models = args.player_model * args.players if len(args.player_model) == 1 else args.player_model
+        models = args.player_model * num_players if len(args.player_model) == 1 else args.player_model
         player_llms = [make_llm(m) for m in models]
     embed_model = OllamaEmbedding(
         model_name=OLLAMA_EMBEDDING_MODEL, 
@@ -111,7 +125,8 @@ def main():
         embed_model=embed_model, 
         vibe=args.vibe,
         scenario=args.scenario,
-        num_players=args.players,
+        num_players=num_players,
+        party=party,
         image_config=image_config,
         gm_llm=gm_llm,
         player_llms=player_llms,

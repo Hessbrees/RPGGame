@@ -19,7 +19,7 @@ from src.game_state.combat import (
 from src.game_state.game_state import GameState, GameVibe, ConversationMode, NpcState, PlayerState
 from src.game_state.mechanics import ENEMY_ATTACKS, ENEMY_TEMPLATES, create_enemies
 from src.game_state.npcs import NpcProfile, find_profile, load_npc_profiles
-from src.game_state.party import PLAYER_PRESETS
+from src.game_state.party import select_party
 from src.game_state.scenario import VIBE_SETTINGS, Scenario, load_scenario, load_vibe_profile
 from src.game_state.state_updater import apply_state_update
 from src.image_gen import ImageGenConfig, IllustrationPipeline
@@ -60,6 +60,7 @@ class GameOrchestrator:
     def __init__(self, llm, embed_model, vibe: str = "zrównoważona", scenario: "str | Scenario | None" = None,
                  num_players: int = 2, image_config: ImageGenConfig | None = None, gm_llm=None,
                  player_llms: list | None = None, new_session: bool = True, seed: int | None = None,
+                 party: list[dict] | None = None,
                  log: SessionLog | None = None):
         self.llm = llm
         # Wszystko, co widać w terminalu i w raporcie sesji, przechodzi przez SessionLog.
@@ -99,7 +100,7 @@ class GameOrchestrator:
 
         # MODUŁ 1: Gracze AI
         self.players: list[PlayerAgent] = []
-        self._initialize_players(llm, num_players, player_llms)
+        self._initialize_players(llm, num_players, player_llms, party)
         self.game_master.set_party(self._party_description())
         self.log.update_meta(
             scenario=self.scenario.name,
@@ -138,9 +139,10 @@ class GameOrchestrator:
     # MODUŁ 1: Inicjalizacja graczy AI
     # ------------------------------------------------------------------
 
-    def _initialize_players(self, llm, num_players: int, player_llms: list | None = None):
+    def _initialize_players(self, llm, num_players: int, player_llms: list | None = None,
+                            party: list[dict] | None = None):
         """Tworzy graczy AI z predefiniowanymi personami (opcjonalnie z osobnym modelem dla każdego)."""
-        presets = PLAYER_PRESETS[:max(0, num_players)]
+        presets = party if party is not None else select_party(num_players)
         names = [p["persona"]["name"] for p in presets]
         for i, preset in enumerate(presets):
             persona = preset["persona"]

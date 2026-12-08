@@ -141,7 +141,9 @@ python main.py --illustrate deferred --lora outputs/lora/style_r16/best --turns 
 | `--keep-journal` | nie archiwizuj dziennika poprzedniej sesji, dopisuj do niego |
 | `--vibe STYL` | `chaotyczna`, `trudna`, `spokojna`, `zrównoważona` (domyślnie) |
 | `--scenario NAZWA` | scenariusz z `data/scenarios/` (domyślnie `las_szeptow`); lista: `--list-scenarios` |
-| `--players 1-2` | liczba graczy AI (Arin, Theron) |
+| `--players 1-4` | liczba graczy AI (Arin, Theron, Lyra, Brom – w tej kolejności) |
+| `--random-party` | losowy skład drużyny: `--players` postaci spośród czterech (z `--seed` powtarzalny) |
+| `--party IMIĘ...` | wybrane postacie, np. `--party Lyra Brom` |
 | `--seed N` | ziarno rzutów kośćmi (powtarzalna mechanika; modele LLM nie są ziarnowane) |
 | `--debug-hang S` | po zakończeniu gry zrzuca stosy wątków, jeśli proces nie wyjdzie w S sekund |
 | `--no-open` | nie otwieraj raportu sesji w przeglądarce po grze (domyślnie raport się otwiera) |
@@ -208,7 +210,7 @@ pip install pytest
 pytest tests
 ```
 
-Testy jednostkowe (180) używają atrapy LLM i fałszywych embeddingów, więc nie wymagają Ollamy ani GPU: indeksowanie RAG i reranker, parser i stosowanie zmian stanu, mechanika walki (kości, ataki, PvP, przedmioty, tura wrogów, trudność), scenariusze i vibe, orkiestrator (cała sesja do zwycięstwa lub porażki, kompresja dziennika, kontekst graczy, osobne modele), `image_gen` (parser sceny, prompt, galeria, pipeline z atrapą generatora, nagłówek kompozycji, wybór wariantu) oraz skrypty (metryki transkryptu, podsumowanie eksperymentu, ocena ludzka, wykresy).
+Testy jednostkowe (182) używają atrapy LLM i fałszywych embeddingów, więc nie wymagają Ollamy ani GPU: indeksowanie RAG i reranker, parser i stosowanie zmian stanu, mechanika walki (kości, ataki, PvP, przedmioty, tura wrogów, trudność), scenariusze i vibe, orkiestrator (cała sesja do zwycięstwa lub porażki, kompresja dziennika, kontekst graczy, osobne modele), `image_gen` (parser sceny, prompt, galeria, pipeline z atrapą generatora, nagłówek kompozycji, wybór wariantu) oraz skrypty (metryki transkryptu, podsumowanie eksperymentu, ocena ludzka, wykresy).
 
 Testy na żywo (`tests/live`, 5 przypadków: RAG-i, polska narracja GM, decyzje gracza, klasyfikator akcji, krótka sesja) są domyślnie pomijane. Uruchomienie przy działającej Ollamie: `$env:RPG_LIVE_TESTS=1; pytest tests/live -q`.
 
