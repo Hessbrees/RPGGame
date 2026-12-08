@@ -1,0 +1,38 @@
+{
+  "started": "2026-12-07T08:50:22",
+  "status": "limit",
+  "models": {
+    "gm": "qwen2.5:7b",
+    "players": [
+      "qwen2.5:7b"
+    ]
+  },
+  "scenario": "Las Szeptów",
+  "vibe": "zrównoważona",
+  "seed": 7,
+  "players": [
+    {
+      "name": "Arin",
+      "class": "złodziej",
+      "traits": "przebiegły, skryty, nie ufa obcym"
+    },
+    {
+      "name": "Theron",
+      "class": "wojownik",
+      "traits": "odważny, honorowy, lojalny"
+    },
+    {
+      "name": "Lyra",
+      "class": "łowczyni",
+      "traits": "spostrzegawcza, cierpliwa, małomówna"
+    },
+    {
+      "name": "Brom",
+      "class": "kapłan",
+      "traits": "spokojny, uparty, opiekuńczy"
+    }
+  ],
+  "images": 0,
+  "turns": 10,
+  "finished": "2026-12-07T09:07:02"
+}
