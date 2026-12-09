@@ -251,3 +251,23 @@ def test_state_description_names_the_condition_in_words():
     state.active_npcs = []
     assert "wrogów w pobliżu: brak" in state.describe_state()
     assert "kły i pazury" in create_enemies("wilk", 1)[0].description
+
+
+def test_potion_for_a_healthy_ally_goes_to_the_most_wounded_member_of_the_party():
+    state = make_state("troll", 1)
+    arin, theron = state.players
+    arin.hp = 18                                           # Arin krwawi, a podaje miksturę zdrowemu Theronowi
+    result = resolve_player_action(arin, ActionIntent("give", target="Theron", item="mikstura"), state, ConstRng(3),
+                                   action_text="Podaj miksturę do Therona")
+    assert arin.hp > 18 and theron.hp == 100 and "mikstura leczenia" not in arin.inventory
+    assert "Theron ma pełne zdrowie, więc przedmiot trafia do najbardziej rannego" in result.lines[0]
+
+
+def test_gm_notes_reveal_enemies_only_after_the_party_meets_them():
+    from src.game_state.scenario import visible_gm_notes
+
+    notes = load_scenario("las_szeptow").gm_notes
+    early = visible_gm_notes(notes, ["szkielet", "widmo", "troll"])
+    assert "Goblini są sługami" in early and "kamienia ukrytego" in early
+    assert "Troll" not in early and "Widmo" not in early and "Szkielety" not in early
+    assert "Troll Leśny" in visible_gm_notes(notes, [])

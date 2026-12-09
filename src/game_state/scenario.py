@@ -127,6 +127,28 @@ def load_scenario(name: str | None = None, directory: str = SCENARIO_DIR) -> Sce
     return parse_scenario(slug, path.read_text(encoding="utf-8"))
 
 
+def _stem(key: str) -> str:
+    """Rdzeń nazwy wroga odporny na odmianę ("widmo" -> "widm": Widma, Widmem; "goblin" -> "gobli": goblini)."""
+    key = key.lower()
+    if len(key) <= 4:
+        return key
+    return key[:4] if len(key) == 5 else key[:5]
+
+
+def visible_gm_notes(notes: str, unmet: list[str]) -> str:
+    """
+    Wskazówki dla GM bez zdań o wrogach, których drużyna jeszcze nie spotkała (`unmet` - klucze starć).
+    Mały model zdradzał graczom cały plan scenariusza naraz, więc GM poznaje go po kawałku, razem z drużyną.
+    Notatki piszemy jednym faktem na zdanie, żeby dało się je tak filtrować.
+    """
+    stems = [_stem(key) for key in unmet if key]
+    if not stems:
+        return notes
+    hidden = re.compile(rf"\b(?:{'|'.join(map(re.escape, stems))})", re.IGNORECASE)
+    sentences = re.split(r"(?<=[.!?])\s+", notes.strip())
+    return " ".join(s for s in sentences if s and not hidden.search(s))
+
+
 def load_vibe_profile(vibe: GameVibe | str, path: str = VIBE_PROFILE_FILE) -> str:
     """Opis stylu rozgrywki (lista cech) z data/player_preferences; pusty, gdy brak pliku lub sekcji."""
     file = Path(path)

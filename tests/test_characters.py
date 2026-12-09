@@ -239,3 +239,73 @@ def test_orchestrator_uses_the_chosen_party():
     game._initialize_players(LongWindedLLM(), 3, party=party)
     assert [p.persona["name"] for p in game.players] == ["Theron", "Lyra", "Brom"]
     assert game.players[0].companions == ["Lyra", "Brom"]
+
+
+def test_gm_label_lines_and_dangling_speech_tags_are_removed():
+    from src.agents.text_utils import drop_dangling_tags, drop_lines_for
+
+    text = ("Maru: „Znam wasze myśli.” Theron: Przygotowuję się do obrony, mierząc ją wzrokiem. "
+            "Arin: Obserwuję bransoletkę. Las cichnie.")
+    assert drop_lines_for(text, ["Arin", "Theron", "Maru"]) == "Las cichnie."
+    shouted = 'ARIN: "Tak, widzę to. Co z tobą?" THERON: "Spójrz tam!" Lyra opuszcza łuk.'
+    assert drop_lines_for(shouted, ["Arin", "Theron", "Lyra"]) == "Lyra opuszcza łuk."
+    assert drop_lines_for("Ślad prowadzi dalej: w stronę drzewa.", ["Arin"]) == "Ślad prowadzi dalej: w stronę drzewa."
+
+    left = ("Lyra przysunęła się bliżej. zauważyła Lyra. Arin skupił się na śladzie. dodał, przeszukując okolicę. "
+            "Theron zacisnął pięści. powtórzyła, starając się utrzymać spokój.")
+    assert drop_dangling_tags(left) == "Lyra przysunęła się bliżej. Arin skupił się na śladzie. Theron zacisnął pięści."
+    assert drop_dangling_tags("Wilk pyta o drogę. Mówi, że las cichnie.") == "Wilk pyta o drogę. Mówi, że las cichnie."
+
+
+class QueueLLM:
+    def __init__(self, answers):
+        self.answers = iter(answers)
+        self.prompts = []
+
+    def complete(self, prompt):
+        self.prompts.append(prompt)
+        return next(self.answers)
+
+
+def test_combat_line_copied_from_a_companion_or_with_own_name_gets_another_try():
+    theron = PLAYER_PRESETS[1]["persona"]
+    llm = QueueLLM(["Theron, twoja chwila głupstwa. Złap to, jak rybak rybę.\nAKCJA: Atakuję Trolla",
+                    "Rąbię go przez kolano!\nAKCJA: Atakuję Trolla"])
+    agent = PlayerAgent(llm, theron, rng=random.Random(0))
+    action = agent.decide_action("walka", recent=["Theron, twoja chwila głupstwa. Złap to, jak rybak chwyta rybę."])
+    assert action.startswith("Rąbię go przez kolano!") and agent.repeat_retries == 1
+    assert "Ostatnio przy stole padło" in llm.prompts[0]
+    assert "nie wymieniaj swojego imienia" in llm.prompts[1] and "Twoją albo towarzysza" in llm.prompts[1]
+
+
+def test_same_opening_as_recent_lines_gets_another_try_and_self_address_is_cut():
+    brom = PLAYER_PRESETS[3]["persona"]
+    llm = QueueLLM(["Znowu krwawi? Mówiłem, żebyś uważał.\nAKCJA: Atakuję Widmo",
+                    "Bromie, giń, zjawo!\nAKCJA: Atakuję Widmo"])
+    agent = PlayerAgent(llm, brom, rng=random.Random(0))
+    action = agent.decide_action("walka", recent=["Znowu krwawi, Arinie? Trzymaj się z dala."])
+    assert 'zaczynała się tak samo jak niedawne kwestie drużyny ("znowu krwawi' in llm.prompts[1]
+    assert action.startswith("Giń, zjawo!")        # po drugiej próbie zwrot do siebie po prostu znika
+
+
+def test_free_turn_does_not_address_npcs_who_left():
+    lyra = PLAYER_PRESETS[2]["persona"]
+    llm = QueueLLM(["MÓWIĘ: Więc teraz co, Hasku?\nROBIĘ: -\nPYTAM MG: -",
+                    "MÓWIĘ: Ślady. Świeże.\nROBIĘ: Klękam przy tropie.\nPYTAM MG: -"])
+    agent = PlayerAgent(llm, lyra, rng=random.Random(0))
+    turn = agent.take_free_turn("GM: Hask odszedł.", absent=["Hask"])
+    assert turn.speech == "Ślady. Świeże." and "Hask już odeszli" in llm.prompts[1]
+
+
+def test_npc_tells_what_it_knows_only_when_the_party_pays_or_passes_a_test():
+    from src.agents.game_master_agent import GameMasterAgent
+
+    maru = find_profile("Szeptucha Maru", load_npc_profiles())
+    assert maru.knows and maru.knows in maru.card() and maru.knows not in maru.card(reveal=False)
+    assert "nic nie zdradzasz" in maru.card(reveal=False)
+
+    llm = QueueLLM(["Czego tu?", "Za srebro powiem więcej."])
+    gm = GameMasterAgent(llm)
+    gm.play_npc(maru, opening=True, reveal=True)          # zaczepka nigdy nie zdradza wiedzy
+    gm.play_npc(maru, table="- Arin: „Masz tu złoto.”", reveal=True)
+    assert maru.knows not in llm.prompts[0] and maru.knows in llm.prompts[1]

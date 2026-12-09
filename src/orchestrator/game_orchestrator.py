@@ -1,4 +1,5 @@
 import random
+import re
 
 from src.rags.lore_rag import LoreRAG
 from src.rags.npc_rag import NpcRAG
@@ -6,7 +7,7 @@ from src.rags.judge_rag import JudgeRAG
 from src.rags.combat_rag import CombatRAG
 from src.rags.chronicle_rag import ChronicleRAG
 from src.agents.game_master_agent import GameMasterAgent
-from src.agents.player_agent import PlayerAgent
+from src.agents.player_agent import PlayerAgent, action_body as extract_spoken
 from src.game_state.combat import (
     ActionIntent,
     Resolution,
@@ -20,15 +21,16 @@ from src.game_state.game_state import GameState, GameVibe, ConversationMode, Npc
 from src.game_state.mechanics import ENEMY_ATTACKS, ENEMY_TEMPLATES, create_enemies
 from src.game_state.npcs import NpcProfile, find_profile, load_npc_profiles
 from src.game_state.party import select_party
-from src.game_state.scenario import VIBE_SETTINGS, Scenario, load_scenario, load_vibe_profile
-from src.game_state.state_updater import apply_state_update
+from src.game_state.scenario import VIBE_SETTINGS, Scenario, load_scenario, load_vibe_profile, visible_gm_notes
+from src.game_state.state_updater import MAX_HP as MAX_PLAYER_HP, apply_state_update
 from src.image_gen import ImageGenConfig, IllustrationPipeline
 from src.session import SessionLog
 from .metrics import SessionMetrics
 
 # Po tylu rundach turowych bez wrogów GM wraca do rozmowy swobodnej (inaczej tryb turowy trwałby do końca sesji).
 TURN_ROUNDS_BEFORE_FREE = 3
-# Starcie trwa, dopóki są wrogowie, ale nie dłużej niż tyle rund (potem wrogowie się wycofują).
+# Po tylu rundach starcia wrogowie, którzy przegrywają, wycofują się. Ci, którzy wygrywają, walczą dalej:
+# wcześniej troll z 34/78 HP "uciekał" od jednej rannej łuczniczki i gra liczyła to jako zwycięstwo.
 MAX_ENCOUNTER_ROUNDS = 8
 # Powyżej tylu wpisów dziennik jest kompresowany przez Kronikarza.
 JOURNAL_COMPRESS_THRESHOLD = 40
@@ -46,6 +48,11 @@ TURNS_PER_ENCOUNTER = 10
 NPC_MAX_REPLIES = 2
 # Tyle znaków historii widzi model grający NPC.
 NPC_CONTEXT_CHARS = 800
+# Oferta za informację od NPC (zapłata, przysługa) - wtedy postać może zdradzić, co wie.
+NPC_OFFER = re.compile(r"\b(złot\w*|monet\w*|zapłac\w*|płac\w*|nagrod\w*|przysług\w*|sakiewk\w*|dam ci|dostaniesz|"
+                       r"chleb\w*|jedzeni\w*|prowiant\w*)", re.IGNORECASE)
+# Tyle ostatnich kwestii drużyny gracz ma nie powtarzać (także cudzych).
+PARTY_LINES_KEPT = 6
 
 class GameOrchestrator:
     """
@@ -96,6 +103,8 @@ class GameOrchestrator:
         ]
         self.present_npc: NpcProfile | None = None
         self._npc_replies = 0
+        self._gone_npcs: list[str] = []   # NPC, którzy już odeszli (gracze i GM przywracali ich do sceny)
+        self._party_lines: list[str] = []   # ostatnie kwestie całej drużyny (gracze kopiowali się nawzajem)
         self._seed = seed
 
         # MODUŁ 1: Gracze AI
@@ -167,7 +176,15 @@ class GameOrchestrator:
     # ------------------------------------------------------------------
 
     def _secret_notes(self) -> str:
-        return "; ".join(str(v) for v in self.game_state.hidden_info.values())
+        """
+        Tajne notatki dla GM. Zdania o wrogach, których drużyna jeszcze nie spotkała, są ukryte - model
+        wykładał cały plan scenariusza (troll przy kamieniu w pierwszej scenie, Widmo przed szkieletami).
+        """
+        unmet = [key for key, _ in self._pending_encounters]
+        notes = []
+        for key, value in self.game_state.hidden_info.items():
+            notes.append(visible_gm_notes(str(value), unmet) if key == "wskazówki GM" else str(value))
+        return "; ".join(n for n in notes if n)
 
     def process_player_action(self, action: str, player_name: str) -> str:
         """
@@ -538,8 +555,11 @@ class GameOrchestrator:
                     continue
                 situation = self._situation_for(player_name, "Rozpoczynacie przygodę...") + self._npc_hint()
                 with self.log.waiting(f"{player_name} się zastanawia…"):
-                    # Wypowiedzi towarzyszy z tej rundy - gracz ma ich nie powtarzać.
-                    free_turn = player_agent.take_free_turn(situation, others=[line[2:] for line in table])
+                    # Wypowiedzi towarzyszy z tej rundy - gracz ma ich nie powtarzać (ani kwestii z poprzednich
+                    # rund) i nie zwracać się do NPC, którzy już odeszli.
+                    free_turn = player_agent.take_free_turn(situation, others=[line[2:] for line in table],
+                                                            recent=self._party_lines, absent=self._gone_npcs)
+                self._remember_line(free_turn.speech)
 
                 message = free_turn.as_message()
                 event_id = self.log.emit("dialog", message, speaker=player_name, turn=turn,
@@ -567,7 +587,9 @@ class GameOrchestrator:
             if self.present_npc is not None:
                 # NPC odpowiada drużynie własnym głosem, zanim odezwie się GM (GM widzi jego kwestię).
                 npc_label = self.present_npc.label()
-                npc_line = self._npc_says(table="\n".join(table), mechanics="\n".join(mechanics))
+                # Wiedzę NPC zdradza dopiero za zapłatę lub przysługę albo po udanym teście drużyny.
+                reveal = any("sukces" in line for line in mechanics) or bool(NPC_OFFER.search("\n".join(table)))
+                npc_line = self._npc_says(table="\n".join(table), mechanics="\n".join(mechanics), reveal=reveal)
                 table.append(f"- {self.present_npc.short_name} (postać niezależna): „{npc_line}”")
                 self._npc_replies += 1
             self._free_beats += 1
@@ -584,6 +606,7 @@ class GameOrchestrator:
                     final_beat=final_beat,
                     aftermath=self._aftermath,
                     npc=npc_label,
+                    gone=self._gone_npcs,
                 )
             self._say("narration", "GM", reply)
             self.chronicle_rag.add_entry(f"[GM]: {reply}")
@@ -622,7 +645,7 @@ class GameOrchestrator:
         self.chronicle_rag.add_entry(f"[Tura {self.game_state.current_turn}] Drużyna spotyka: {npc.label()}")
         self._npc_says(opening=True)
 
-    def _npc_says(self, table: str = "", mechanics: str = "", opening: bool = False) -> str:
+    def _npc_says(self, table: str = "", mechanics: str = "", opening: bool = False, reveal: bool = False) -> str:
         """NPC mówi własnym głosem (osobna wiadomość na szynie, tak jak wypowiedź gracza)."""
         npc = self.present_npc
         turn = self.game_state.current_turn
@@ -634,6 +657,7 @@ class GameOrchestrator:
                 location=self.scenario.location or self.scenario.name,
                 mechanics=mechanics,
                 opening=opening,
+                reveal=reveal,
             ) or "…"
         message = f"„{text}”"
         event_id = self.log.emit("dialog", message, speaker=npc.short_name, turn=turn, speech=text, npc=True)
@@ -648,16 +672,30 @@ class GameOrchestrator:
         self.game_state.remove_npc(self.present_npc.name)
         self._say("system", "System", text)
         self.chronicle_rag.add_entry(f"[Tura {self.game_state.current_turn}] {text}")
+        if self.present_npc.short_name not in self._gone_npcs:
+            self._gone_npcs.append(self.present_npc.short_name)
         self.present_npc = None
         self._npc_replies = 0
 
     def _npc_hint(self) -> str:
-        """Dla gracza: kto spoza drużyny stoi obok (żeby mógł się do niego zwrócić, targować albo grozić)."""
+        """
+        Dla gracza: kto spoza drużyny stoi obok (żeby mógł się do niego zwrócić, targować albo grozić)
+        i kto już odszedł (gracze dalej rozmawiali z Maru kilka tur po jej odejściu).
+        """
+        hint = ""
+        if self._gone_npcs:
+            hint += (f"\n\nNie ma już z wami: {', '.join(self._gone_npcs)} - odeszli. "
+                     "Nie zwracaj się do nich, nie usłyszą.")
         npc = self.present_npc
-        if npc is None:
-            return ""
-        return (f"\n\nObok was stoi {npc.label()} - postać spoza drużyny ({npc.disposition} wobec was). "
-                f"Możesz z nią rozmawiać, targować się, kpić albo grozić; nie ufaj jej na słowo.")
+        if npc is not None:
+            hint += (f"\n\nObok was stoi {npc.label()} - postać spoza drużyny ({npc.disposition} wobec was). "
+                     f"Możesz z nią rozmawiać, targować się, kpić albo grozić; nie ufaj jej na słowo.")
+        return hint
+
+    def _remember_line(self, line: str) -> None:
+        """Ostatnie kwestie całej drużyny - gracze mają nie kopiować ani cudzych, ani swoich zwrotów."""
+        if line:
+            self._party_lines = (self._party_lines + [line])[-PARTY_LINES_KEPT:]
 
     @staticmethod
     def _short(text: str, limit: int = 40) -> str:
@@ -732,8 +770,11 @@ class GameOrchestrator:
                     available_actions=[self._attack_option(), "Obrona",
                                        "Użyj przedmiotu ze swojego ekwipunku (nazwij go)",
                                        "Podaj przedmiot ze swojego ekwipunku towarzyszowi (nazwij przedmiot i komu; mikstura go leczy)",
-                                       "Uciekaj"]
+                                       "Uciekaj"],
+                    recent=self._party_lines,
+                    absent=self._gone_npcs,
                 )
+            self._remember_line(extract_spoken(action))
             turn = self.game_state.current_turn
 
             # Akcja gracza trafia na szynę dopiero po rozstrzygnięciu (GM widzi ją w prompcie osobno),
@@ -776,6 +817,19 @@ class GameOrchestrator:
     def _encounter_started(self) -> bool:
         return any(n.hostile for n in self.game_state.active_npcs)
 
+    def _enemies_losing(self) -> bool:
+        """
+        Czy wrogowie przegrywają: mają mniejszą część zdrowia niż drużyna (polegli liczą się jako 0 HP).
+        Tylko wtedy wycofują się po limicie rund - wygrywający potwór nie ucieka od pokonanej drużyny.
+        """
+        enemies = [n for n in self.game_state.active_npcs if n.hostile]
+        players = self.game_state.players
+        if not enemies or not players:
+            return True
+        enemy_share = sum(max(e.hp, 0) for e in enemies) / max(1, sum(e.max_hp for e in enemies))
+        party_share = sum(max(p.hp, 0) for p in players) / (MAX_PLAYER_HP * len(players))
+        return enemy_share <= party_share
+
     def _maybe_leave_turn_based(self) -> None:
         """Koniec starcia (wrogowie pokonani albo wycofani) lub, bez wrogów, powrót do rozmowy po kilku rundach."""
         if self.is_game_over():
@@ -783,7 +837,7 @@ class GameOrchestrator:
         if self._encounter_started():
             if not self.game_state.alive_enemies():
                 self._end_encounter(won=True)
-            elif self._encounter_rounds >= MAX_ENCOUNTER_ROUNDS:
+            elif self._encounter_rounds >= MAX_ENCOUNTER_ROUNDS and self._enemies_losing():
                 self._end_encounter(won=False)
         elif self._turn_rounds >= TURN_ROUNDS_BEFORE_FREE:
             self.log.emit("system", "Mistrz Gry kończy scenę – wracacie do swobodnej rozmowy",

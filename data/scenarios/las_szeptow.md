@@ -29,4 +29,4 @@ Odnaleźć źródło szeptów i uwolnić las od zagrożenia, nie tracąc przy ty
 - Tragiczne: obie postacie tracą przytomność w lesie.
 
 ## Wskazówki dla Mistrza Gry
-Szepty pochodzą z kamienia ukrytego w korzeniach najstarszego drzewa; goblini są jego sługami, szkielety to ciała zaginionych wieśniaków, ożywione mocą kamienia, a Widmo to duch zaginionego strażnika. Przy najstarszym drzewie kamienia pilnuje Troll Leśny. Nie zdradzaj tego graczom wprost - pozwól im wnioskować z tropów. Wrogów w starciach wprowadza system walki, nie wymyślaj własnych potworów.
+Szepty pochodzą z kamienia ukrytego w korzeniach najstarszego drzewa. Goblini są sługami kamienia. Szkielety to ciała zaginionych wieśniaków, ożywione mocą kamienia. Widmo to duch zaginionego strażnika lasu. Przy najstarszym drzewie kamienia pilnuje Troll Leśny. Nie zdradzaj tego graczom wprost - pozwól im wnioskować z tropów. Wrogów w starciach wprowadza system walki, nie wymyślaj własnych potworów.

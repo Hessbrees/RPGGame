@@ -156,13 +156,38 @@ def drop_lines_for(text: str, names: list[str]) -> str:
     names = [re.escape(n) for n in names if n]
     if not names:
         return text
-    who = rf"\b(?:{'|'.join(names)})\b"
+    # Imię także wersalikami ("ARIN: „…”") - tak model zapisywał całe dialogi drużyny.
+    who = rf"\b(?i:{'|'.join(names)})\b"
     quote = r"(?:„[^”]*”|\"[^\"\n]*\"|“[^”]*”)"
     plain = r"[^.!?\n„\"“]*"
     pattern = re.compile(
         # "Arin, z surową miną, pyta: „…”(, dodaje.)" albo "„…”, powiedział Theron."
         rf"{plain}{who}{plain}{quote}(?:\s*,{plain})?[.!?…]?|{quote}\s*,{plain}{who}{plain}[.!?…]?"
     )
-    result = re.sub(r"[ \t]{2,}", " ", pattern.sub(" ", text))
+    # Kwestia z etykietą, ale bez cudzysłowu: "Theron: Przygotowuję się do obrony." (jedno zdanie).
+    # Najpierw etykiety (cytaty z etykietą zostają dla drugiego wzorca, który zna ich granice).
+    label = re.compile(rf"(?:^|(?<=\n)|(?<=[.!?…”\"]\s))[*_]*{who}[*_]*\s*:[ \t]*(?![\s„\"“])[^.!?\n]*[.!?…]?")
+    result = pattern.sub(" ", label.sub(" ", text))
+    result = re.sub(r"[ \t]{2,}", " ", result)
+    result = re.sub(r"\n{3,}", "\n\n", "\n".join(line.strip() for line in result.split("\n"))).strip()
+    return result or text
+
+
+# Wtrącenie, które zostaje po usuniętym cytacie: "…niespodzianki. zauważyła Lyra. Arin…" albo
+# "dodał, przeszukując okoliczność." Prawdziwe zdanie nie zaczyna się małą literą od czasownika mówienia.
+SPEECH_TAG = re.compile(
+    r"(?:^|(?<=\n)|(?<=[.!?…]\s))(?:"
+    r"(?:dodał|powiedział|rzekł|odparł|odpowiedział|zauważył|powtórzył|zapytał|spytał|stwierdził|wtrącił|"
+    r"rzucił|zawołał|przyznał|ostrzegł|zażądał)a?|"
+    r"(?:mrukn|szepn|krzykn|warkn|sykn|burkn|westchn)(?:ął|ęła)|"
+    r"mówi|dodaje|pyta|odpowiada|powtarza|szepcze|mruczy|krzyczy|warczy|syczy"
+    r")\b[^.!?\n]*[.!?…]?[ \t]*"
+)
+
+
+def drop_dangling_tags(text: str) -> str:
+    """Usuwa osierocone wtrącenia po wyciętych kwestiach ("zauważyła Lyra.", "powtórzyła, starając się…")."""
+    result = SPEECH_TAG.sub("", text)
+    result = re.sub(r"[ \t]{2,}", " ", result)
     result = re.sub(r"\n{3,}", "\n\n", "\n".join(line.strip() for line in result.split("\n"))).strip()
     return result or text

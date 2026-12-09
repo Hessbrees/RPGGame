@@ -19,4 +19,5 @@ Krótki opis głównego celu, który gracze powinni osiągnąć.
 Lista możliwych zakończeń z warunkami ich wywołania.
 
 ### Wskazówki dla Mistrza Gry
-Dodatkowe notatki i podpowiedzi dotyczące prowadzenia scenariusza.
+Dodatkowe notatki i podpowiedzi dotyczące prowadzenia scenariusza. Pisz jeden fakt w jednym zdaniu:
+zdanie, które wspomina wroga ze "Spotkań", Mistrz Gry dostaje dopiero wtedy, gdy drużyna tego wroga spotka.

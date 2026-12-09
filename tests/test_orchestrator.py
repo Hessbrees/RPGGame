@@ -644,3 +644,41 @@ def test_npc_steps_away_when_combat_starts(make_game):
     system = [m["content"] for m in game.message_history if m["type"] == "system"]
     assert "Ilsa cofa się i znika, zanim dojdzie do walki." in system
     assert [e.name for e in game.game_state.alive_enemies()] == ["Szkielet 1", "Szkielet 2"]
+
+
+def test_npc_who_left_is_marked_absent_for_players_and_gm(make_game):
+    llm = NpcLLM(hp_changes={})
+    game = make_game(llm=llm, scenario="las_szeptow")
+    game._encounters_resolved = 1
+    game.run_free_conversation(max_exchanges=2)            # Maru przychodzi, odpowiada dwa razy i odchodzi
+    assert game._gone_npcs == ["Maru"]
+    game.run_free_conversation(max_exchanges=1)
+    player_prompt = [p for p in llm.prompts if "MÓWIĘ:" in p][-1]
+    assert "Nie ma już z wami: Maru" in player_prompt
+    table_prompt = [p for p in llm.prompts if "W tej rundzie gracze:" in p][-1]
+    assert "już odeszły i nie ma ich w scenie: Maru" in table_prompt
+
+
+def test_gm_secret_notes_follow_the_encounters_already_met(make_game):
+    game = make_game(scenario="las_szeptow")
+    start = game._secret_notes()
+    assert "kamienia ukrytego" in start and "Goblini" not in start and "Troll" not in start
+    game._pending_encounters.pop(0)                        # gobliny już na scenie
+    assert "Goblini są sługami" in game._secret_notes() and "Troll" not in game._secret_notes()
+    game._pending_encounters = []
+    assert "Troll Leśny" in game._secret_notes()
+
+
+def test_winning_enemy_does_not_retreat_after_the_round_limit(make_game):
+    game = make_game(llm=ScriptedLLM(hp_changes={}))
+    game.rng = ConstRng(1)
+    spawn(game, "troll")
+    for player in game.game_state.players:
+        player.hp = 10                                     # drużyna ledwo stoi, troll jest cały
+    for _ in range(9):
+        game.run_turn_based_round()
+    assert game.game_state.alive_enemies() and game._encounters_resolved == 0
+    troll = game.game_state.alive_enemies()[0]
+    troll.hp = 1                                           # teraz przegrywa - wycofuje się
+    game.run_turn_based_round()
+    assert not game.game_state.active_npcs and game._encounters_resolved == 1

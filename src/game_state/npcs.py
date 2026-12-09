@@ -46,15 +46,21 @@ class NpcProfile:
     def label(self) -> str:
         return f"{self.name} – {self.role}" if self.role else self.name
 
-    def card(self) -> str:
-        """Opis dla modelu grającego tę postać (bez nagłówka)."""
+    def card(self, reveal: bool = True) -> str:
+        """
+        Opis dla modelu grającego tę postać (bez nagłówka). Bez `reveal` karta nie zawiera tego, co postać wie:
+        model i tak zdradzał wiedzę za darmo, mimo zakazu w prompcie (Maru wskazała kamień w pierwszej kwestii).
+        """
+        knows = self.knows if reveal else (
+            "nic nie zdradzasz - drużyna niczego nie zaoferowała ani nie przeszła testu; zbywasz ich, "
+            "żądasz zapłaty albo kpisz" if self.knows else "")
         lines = [
             ("Kim jest", self.description),
             ("Nastawienie do drużyny", self.disposition),
             ("Charakter", self.character),
             ("Sposób mówienia", self.voice),
             ("Czego chce", self.wants),
-            ("Co wie (zdradza tylko za coś w zamian, pod presją albo po udanym teście drużyny)", self.knows),
+            ("Co wie (zdradza tylko za coś w zamian, pod presją albo po udanym teście drużyny)", knows),
             ("Sekret (nigdy nie zdradzaj go wprost)", self.secret),
             ("Tak mówi, np.", self.sample),
         ]

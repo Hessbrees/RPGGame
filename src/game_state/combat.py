@@ -285,16 +285,25 @@ def _resolve_item(player: PlayerState, intent: ActionIntent, rng: random.Random,
             _give_item(player, ally, owned, result)
         return  # przedmiot bez efektu mechanicznego (np. pochodnia) - opisuje go GM
     patient = ally or player
+    redirected = ""
     if patient.hp >= MAX_HP:
-        result.lines.append(f"{patient.name} ma pełne zdrowie - {player.name} nie zużywa przedmiotu: {owned}.")
-        return
+        # "Podaj miksturę do Lyry" przy zdrowej Lyrze i Theronie z 18 HP: gracze w walce chcą leczyć rannego,
+        # a zdanie wskazuje kogoś innego (trzy zmarnowane tury w jednej rundzie). Mikstura trafia do najbardziej
+        # rannego członka drużyny, także nieprzytomnego.
+        wounded = [p for p in (state.players if state else [player]) if p.hp < MAX_HP]
+        if not wounded:
+            result.lines.append(f"{patient.name} ma pełne zdrowie - {player.name} nie zużywa przedmiotu: {owned}.")
+            return
+        redirected = f"{patient.name} ma pełne zdrowie, więc "
+        patient = min(wounded, key=lambda p: p.hp)
     apply_state_update(player, StateUpdate(items_lost=[owned]))
     changes = apply_state_update(patient, StateUpdate(hp_change=roll_dice(heal_dice, rng)))
     if not patient.active and patient.hp > 0:
         patient.active = True   # mikstura stawia na nogi nieprzytomnego towarzysza
         changes.append("odzyskuje przytomność")
     target = "" if patient is player else f" na {patient.name}"
-    result.lines.append(f"{player.name} używa: {owned}{target} ({', '.join(changes) or 'bez efektu'}).")
+    note = f" ({redirected}przedmiot trafia do najbardziej rannego)" if redirected else ""
+    result.lines.append(f"{player.name} używa: {owned}{target} ({', '.join(changes) or 'bez efektu'}){note}.")
 
 
 def _give_item(giver: PlayerState, receiver: PlayerState, item: str, result: Resolution) -> None:

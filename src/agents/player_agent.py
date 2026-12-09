@@ -62,8 +62,15 @@ LANGUAGE_NOTE = "\nUWAGA: poprzednia wersja nie była po polsku. Odpowiedz WYŁ�
 MESSAGE_PARTS = re.compile(r"„([^”]+)”|\((?:robi|pyta MG): ([^)]+)\)")
 REPEAT_NOTE = ("\nUWAGA: Twoja poprzednia wersja powtarzała to, co już padło przy stole. "
                "Powiedz i zrób coś NOWEGO - inny pomysł, inne pytanie.")
-COMBAT_REPEAT_NOTE = ("\nUWAGA: poprzednia wersja powtarzała Twoją wcześniejszą kwestię z walki. "
-                      "Powiedz coś innego - nowy okrzyk, nową groźbę albo krótką uwagę o tym, co się właśnie stało.")
+COMBAT_REPEAT_NOTE = ("\nUWAGA: poprzednia wersja powtarzała kwestię, która już padła w tej walce (Twoją albo "
+                      "towarzysza). Powiedz coś innego - nowy okrzyk, nową groźbę albo krótką uwagę o tym, "
+                      "co się właśnie stało.")
+OPENING_NOTE = ("\nUWAGA: poprzednia wersja zaczynała się tak samo jak niedawne kwestie drużyny (\"{opening}…\"). "
+                "Zacznij inaczej, własnymi słowami.")
+SELF_NAME_NOTE = ("\nUWAGA: poprzednia wersja mówiła o Tobie po imieniu ({name}) albo w trzeciej osobie. "
+                  "Jesteś {name} - mów w pierwszej osobie (\"ja\", \"tnę\", \"idę\") i nie wymieniaj swojego imienia.")
+ABSENT_NOTE = ("\nUWAGA: {names} już odeszli i ich tu nie ma - nie zwracaj się do nich. "
+               "Mów do drużyny albo działaj.")
 EMPTY_VALUES = {"", "-", "—", "–", "nic", "brak", "nie", "nie pytam", "nic nie robię", "żadne", "brak pytania"}
 QUOTES = "\"'„”“«»*_ "
 
@@ -116,9 +123,24 @@ def parse_free_turn(text: str) -> FreeTurn:
     return turn
 
 
-def _action_body(action: str) -> str:
+def action_body(action: str) -> str:
     """Opis akcji bez linii deklaracji (do porównywania zaczepek)."""
     return DECLARATION_LINE.sub("", action).strip()
+
+
+_action_body = action_body
+
+
+def opening(text: str) -> str:
+    """Dwa pierwsze słowa kwestii ("znowu krwawi", "nie mam") - zwroty, którymi drużyna zaczynała co drugą kwestię."""
+    words = re.findall(r"[^\W\d_]+", text.lower())
+    return " ".join(words[:2]) if len(words) >= 3 else ""
+
+
+def name_pattern(name: str) -> re.Pattern:
+    """Imię w dowolnym przypadku: Theron, Therona, Theronie; Lyra, Lyry, Lyrze, Lyrą."""
+    stem = name[:-1] if name.lower().endswith("a") and len(name) > 3 else name
+    return re.compile(rf"\b{re.escape(stem)}\w{{0,3}}\b", re.IGNORECASE)
 
 
 def clip_action(text: str, max_words: int = MAX_COMBAT_WORDS) -> str:
@@ -185,8 +207,13 @@ class PlayerAgent:
             f"Ty JESTEŚ {name}: o sobie mówisz \"ja\", nigdy nie piszesz o {name} w trzeciej osobie."
         )
 
-    def decide_action(self, situation: str, available_actions: list[str] | None = None) -> str:
-        """Analizuje sytuację i podejmuje decyzję jako postać gracza (tryb turowy)."""
+    def decide_action(self, situation: str, available_actions: list[str] | None = None,
+                      recent: list[str] | None = None, absent: list[str] | None = None) -> str:
+        """
+        Analizuje sytuację i podejmuje decyzję jako postać gracza (tryb turowy). `recent` to ostatnie kwestie
+        całej drużyny (gracze kopiowali sobie zaczepki), `absent` - NPC, którzy już odeszli.
+        """
+        recent = [r for r in (recent or []) if r]
         actions_text = ""
         declaration = ""
         if available_actions:
@@ -206,15 +233,52 @@ class PlayerAgent:
             "wskaż cel po imieniu, jeśli walczysz (np. Goblin 1). "
             "Nie rzucaj kośćmi i nie podawaj wyników rzutów - rozstrzyga je system. "
             f"{declaration}\n"
+            f"{self._recent_block(recent)}"
             "ODPOWIEDZ PO POLSKU."
         )
         action = clip_action(self._without_own_name(self._polish(prompt)))
-        if is_repeat(_action_body(action), self.recent_actions, threshold=0.6):
-            # W walce gracze powtarzali tę samą zaczepkę ("Theron, twoja nowa babka") po 3 razy.
+        # W walce gracze powtarzali tę samą zaczepkę ("Theron, twoja nowa babka") po 3 razy, kopiowali
+        # kwestie towarzyszy słowo w słowo i zaczynali co drugą od "Znowu krwawi?".
+        notes = self._problems(action_body(action), self.recent_actions + recent, recent, absent,
+                               threshold=0.6, repeat_note=COMBAT_REPEAT_NOTE)
+        if notes:
             self.repeat_retries += 1
-            action = clip_action(self._without_own_name(self._polish(prompt + COMBAT_REPEAT_NOTE)))
-        self.recent_actions = (self.recent_actions + [_action_body(action)])[-3:]
+            action = clip_action(self._without_own_name(self._polish(prompt + "".join(notes))))
+        action = self._first_person(action)
+        self.recent_actions = (self.recent_actions + [action_body(action)])[-3:]
         return action
+
+    @staticmethod
+    def _recent_block(recent: list[str]) -> str:
+        if not recent:
+            return ""
+        return ("Ostatnio przy stole padło (nie powtarzaj tych słów i nie zaczynaj tak samo):\n"
+                + "\n".join(f"- {line}" for line in recent[-4:]) + "\n")
+
+    def _problems(self, text: str, similar_to: list[str], recent: list[str], absent: list[str] | None,
+                  threshold: float, repeat_note: str) -> list[str]:
+        """Uwagi do ponownej próby: powtórka, ten sam początek co niedawne kwestie, własne imię, nieobecni NPC."""
+        notes = []
+        if is_repeat(text, similar_to, threshold=threshold):
+            notes.append(repeat_note)
+        start = opening(text)
+        if start and start in {opening(line) for line in recent + self.recent_actions[-2:]}:
+            notes.append(OPENING_NOTE.format(opening=start))
+        name = self.persona.get("name", "")
+        if name and name_pattern(name).search(text):
+            notes.append(SELF_NAME_NOTE.format(name=name))
+        gone = [n for n in (absent or []) if n and name_pattern(n).search(text)]
+        if gone:
+            notes.append(ABSENT_NOTE.format(names=", ".join(gone)))
+        return notes
+
+    def _first_person(self, text: str) -> str:
+        """Ostatnia deska ratunku: zwrot do samego siebie na początku ("Theron, podnoszę miecz") znika."""
+        name = self.persona.get("name", "")
+        if not name:
+            return text
+        fixed = re.sub(rf"^\s*{name_pattern(name).pattern}\s*,\s*", "", text, flags=re.IGNORECASE)
+        return fixed[:1].upper() + fixed[1:] if fixed != text and fixed else text
 
     def _without_own_name(self, text: str) -> str:
         """Usuwa etykietę własnego imienia na początku ("Theron: Idź do diabła") - gracz mówi sam za siebie."""
@@ -231,13 +295,17 @@ class PlayerAgent:
                 text = strip_foreign(text)
         return strip_artifacts(text)
 
-    def take_free_turn(self, situation: str, others: list[str] | None = None) -> FreeTurn:
+    def take_free_turn(self, situation: str, others: list[str] | None = None, recent: list[str] | None = None,
+                       absent: list[str] | None = None) -> FreeTurn:
         """
         Rozmowa swobodna: gracz mówi do drużyny, może coś zrobić i zapytać Mistrza Gry.
-        `others` to wypowiedzi towarzyszy z tej rundy. Gdy odpowiedź powtarza własne wcześniejsze słowa
-        albo pytanie towarzysza, model dostaje jedną ponowną próbę.
+        `others` to wypowiedzi towarzyszy z tej rundy, `recent` - ostatnie kwestie całej drużyny, `absent` - NPC,
+        którzy już odeszli. Gdy odpowiedź powtarza wcześniejsze słowa (swoje albo cudze), zaczyna się tak samo
+        jak niedawne kwestie, mówi o sobie po imieniu albo zwraca się do nieobecnych, model dostaje jedną
+        ponowną próbę.
         """
         others = list(others or [])
+        recent = [r for r in (recent or []) if r]
         previous = (f"\nTwoje poprzednie słowa (nie powtarzaj ich): „{self.last_speech}”"
                     if self.last_speech else "")
         if self.last_deed:
@@ -257,12 +325,13 @@ class PlayerAgent:
             "ODPOWIEDZ PO POLSKU."
         )
         turn = parse_free_turn(self._polish(prompt))
-        if self._repeats(turn, others):
+        notes = self._turn_problems(turn, others, recent, absent)
+        if notes:
             self.repeat_retries += 1
-            turn = parse_free_turn(self._polish(prompt + REPEAT_NOTE))
+            turn = parse_free_turn(self._polish(prompt + "".join(notes)))
         # Pytanie dopisane mimo zakazu odrzucamy - model i tak wypełniał każdą linię szablonu.
         question = clip_words(turn.question, MAX_QUESTION_WORDS) if may_ask else ""
-        turn = FreeTurn(clip_words(self._without_own_name(turn.speech), max_words),
+        turn = FreeTurn(clip_words(self._first_person(self._without_own_name(turn.speech)), max_words),
                         clip_words(turn.deed, MAX_DEED_WORDS), question)
         self.last_speech = turn.speech or self.last_speech
         self.last_deed = turn.deed
@@ -274,15 +343,32 @@ class PlayerAgent:
         weights = VERBOSITY_WEIGHTS.get(self.persona.get("verbosity", ""), VERBOSITY_WEIGHTS["zwięzły"])
         return self.rng.choices(LENGTH_HINTS, weights=weights)[0]
 
-    def _repeats(self, turn: FreeTurn, others: list[str]) -> bool:
+    def _repeats(self, turn: FreeTurn, others: list[str], recent: list[str] | None = None) -> bool:
         own = self.recent_turns
         # Wiadomości towarzyszy mają postać „mowa” (robi: ...) (pyta MG: ...) - porównujemy części osobno.
         others = [g for o in others for groups in MESSAGE_PARTS.findall(o) for g in groups if g] + others
         return (
-            is_repeat(turn.speech, [t.speech for t in own] + others, threshold=0.7)
+            is_repeat(turn.speech, [t.speech for t in own] + others + list(recent or []), threshold=0.7)
             or is_repeat(turn.deed, [t.deed for t in own], threshold=0.8)
             or is_repeat(turn.question, [t.question for t in own] + others, threshold=0.7)
         )
+
+    def _turn_problems(self, turn: FreeTurn, others: list[str], recent: list[str],
+                       absent: list[str] | None) -> list[str]:
+        notes = [REPEAT_NOTE] if self._repeats(turn, others, recent) else []
+        spoken_now = [g for o in others for groups in MESSAGE_PARTS.findall(o) for g in groups[:1] if g]
+        own = [t.speech for t in self.recent_turns[-2:]]
+        start = opening(turn.speech)
+        if start and start in {opening(line) for line in recent + spoken_now + own}:
+            notes.append(OPENING_NOTE.format(opening=start))
+        name = self.persona.get("name", "")
+        if name and name_pattern(name).search(f"{turn.speech} {turn.deed}"):
+            notes.append(SELF_NAME_NOTE.format(name=name))
+        everything = f"{turn.speech} {turn.deed} {turn.question}"
+        gone = [n for n in (absent or []) if n and name_pattern(n).search(everything)]
+        if gone:
+            notes.append(ABSENT_NOTE.format(names=", ".join(gone)))
+        return notes
 
     def speak(self, situation: str, interlocutor: str) -> str:
         """Generuje dialog postaci gracza."""

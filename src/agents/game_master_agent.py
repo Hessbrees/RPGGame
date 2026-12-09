@@ -8,7 +8,7 @@ from src.game_state.state_updater import StateUpdate, _load_json_object, parse_s
 
 from .text_utils import (
     TABLE_PARTS,
-    clip_words, drop_lines_for, drop_repeated_sentences, drop_table_echo, is_repeat, repeated_share, strip_artifacts, strip_foreign, wrong_language,
+    clip_words, drop_dangling_tags, drop_lines_for, drop_repeated_sentences, drop_table_echo, is_repeat, repeated_share, strip_artifacts, strip_foreign, wrong_language,
 )
 
 GAME_MASTER_SYSTEM_PROMPT = """Jesteś bezlitosnym Mistrzem Gry. Twoim celem nie jest pomaganie graczowi, \
@@ -295,10 +295,12 @@ class GameMasterAgent:
         deduped = drop_repeated_sentences(narration, self.recent_replies)
         if deduped != narration:
             self.stats["repeated_sentences_dropped"] += 1
-        if table:
+        if table or speakers:
             # GM przepisywał całą rundę ("Arin: „…” (robi: …)") zamiast opisać skutki i dopisywał bohaterom
             # nowe kwestie ("Arin, z surową miną, pyta: „…”") - gracze i NPC mówią sami, więc te zdania usuwamy.
-            echo_free = drop_lines_for(drop_table_echo(deduped, table), speakers or [])
+            # Po wyciętym cytacie zostawały same wtrącenia ("zauważyła Lyra.") - też znikają.
+            echo_free = drop_lines_for(drop_table_echo(deduped, table) if table else deduped, speakers or [])
+            echo_free = drop_dangling_tags(echo_free)
             if echo_free != deduped:
                 self.stats["table_echo_stripped"] += 1
                 deduped = echo_free
@@ -323,7 +325,9 @@ class GameMasterAgent:
     def _secret_block(secret_notes: str) -> str:
         if not secret_notes:
             return ""
-        return f"Tajne notatki Mistrza Gry (nie zdradzaj ich graczom wprost): {secret_notes}\n\n"
+        return (f"Tajne notatki Mistrza Gry (nie zdradzaj ich graczom wprost): {secret_notes}\n"
+                "Zdradzaj najwyżej jeden drobny trop naraz (ślad, dźwięk, zapach) - nigdy całego planu i nigdy "
+                "istot ani miejsc, których drużyna jeszcze nie spotkała.\n\n")
 
     def narrate(self, situation: str, context: str = "", secret_notes: str = "", party: str = "") -> str:
         """Opisuje sytuację i prowadzi fabułę. `party` to drużyna (qwen bez niej wymyślał bohaterom imiona)."""
@@ -391,7 +395,11 @@ class GameMasterAgent:
             "Bohaterowie opisani jako przytomni stoją i walczą - nie opisuj ich jako leżących ani nieprzytomnych.\n"
             "ODPOWIEDZ PO POLSKU."
         )
-        return self._fresh(prompt, max_words=MAX_COMBAT_NARRATION_WORDS)[0]
+        return self._fresh(prompt, max_words=MAX_COMBAT_NARRATION_WORDS, speakers=self._party_names())[0]
+
+    def _party_names(self) -> list[str]:
+        """Imiona bohaterów z opisu drużyny ("Arin (złodziej), Theron (wojownik)")."""
+        return re.findall(r"([^\W\d_]+) \(", self.party)
 
     def narrate_enemy_phase(self, mechanics: str, game_state: str, enemies: list[str] | None = None) -> str:
         """Opisuje kontratak wrogów (wynik rzutów jest wiążący, a każde pudło i trafienie dostaje werdykt słowny)."""
@@ -408,7 +416,7 @@ class GameMasterAgent:
             "Nie dodawaj innych wrogów. Nie wypisuj stanu gry ani liczby punktów zdrowia.\n"
             "OPISZ PO POLSKU."
         )
-        return self._fresh(prompt, max_words=MAX_COMBAT_NARRATION_WORDS)[0]
+        return self._fresh(prompt, max_words=MAX_COMBAT_NARRATION_WORDS, speakers=self._party_names())[0]
 
     def interpret_action(self, action: str, player, state) -> ActionIntent:
         """Klasyfikuje akcję gracza (typ, cel, przedmiot); przy nieczytelnej odpowiedzi LLM używa heurystyki."""
@@ -441,10 +449,11 @@ class GameMasterAgent:
         return parse_state_updates(raw, [p.name for p in players])
 
     def play_npc(self, npc, table: str = "", history: str = "", location: str = "",
-                 mechanics: str = "", opening: bool = False) -> str:
+                 mechanics: str = "", opening: bool = False, reveal: bool = False) -> str:
         """
         Odgrywa postać niezależną (`npc` to NpcProfile): wejście na scenę (`opening`) albo odpowiedź na to,
         co właśnie powiedziała i zrobiła drużyna. Wyniki testów graczy (np. zastraszenia) są wiążące.
+        Wiedzę postaci model dostaje tylko z `reveal` (drużyna zapłaciła, coś obiecała albo przeszła test).
         NPC nie trafia do filtra powtórzeń narracji GM - to osobny głos przy stole.
         """
         if opening:
@@ -457,7 +466,7 @@ class GameMasterAgent:
         prompt = NPC_PROMPT.format(
             name=npc.name,
             role=f" ({npc.role})" if npc.role else "",
-            card=npc.card(),
+            card=npc.card(reveal=reveal and not opening),
             location=location or "nieznane miejsce",
             party=self.party or "poszukiwacze przygód",
             history=history or "(początek spotkania)",
@@ -499,12 +508,14 @@ class GameMasterAgent:
         final_beat: bool = False,
         aftermath: str = "",
         npc: str = "",
+        gone: list[str] | None = None,
     ) -> tuple[str, bool]:
         """
         Odpowiedź Mistrza Gry w rozmowie swobodnej: odpowiada na pytania, opisuje skutki czynności
         i wprowadza nowy szczegół. `aftermath` mówi, jak skończyło się poprzednie starcie
         (np. że wilk uciekł - inaczej rozmowa toczy się tak, jakby nadal stał obok).
         `npc` to postać niezależna obecna w scenie - mówi sama za siebie, GM nie wkłada jej słów w usta.
+        `gone` to postacie niezależne, które już odeszły (GM przywracał je do sceny i dawał im nowe kwestie).
         Zwraca (narracja, czy_GM_proponuje_starcie).
         """
         pacing = ("\nTo ostatnia chwila spokoju: zakończ opis wyraźną zapowiedzią zbliżającego się zagrożenia."
@@ -512,6 +523,9 @@ class GameMasterAgent:
         if npc:
             pacing += (f"\nW scenie jest postać niezależna: {npc}. Ona już odpowiedziała drużynie sama - "
                        "nie powtarzaj jej słów i nie mów za nią; najwyżej opisz jej gest albo reakcję otoczenia.")
+        if gone:
+            pacing += (f"\nTe postacie już odeszły i nie ma ich w scenie: {', '.join(gone)}. Nie opisuj ich, "
+                       "nie dawaj im głosu; gdy gracze się do nich zwracają, nikt nie odpowiada.")
         prompt = TABLE_PROMPT.format(
             system=self.system_prompt,
             secret=self._secret_block(secret_notes),
@@ -526,7 +540,7 @@ class GameMasterAgent:
             mechanics=f"\nWyniki rzutów (wiążące):\n{mechanics}\n" if mechanics else "",
             pacing=pacing,
         )
-        speakers = re.findall(r"([^\W\d_]+) \(", self.party) + npc.split("–")[0].split()
+        speakers = self._party_names() + npc.split("–")[0].split() + list(gone or [])
         return self._fresh(prompt, split=True, max_words=MAX_TABLE_NARRATION_WORDS, table=turns, speakers=speakers)
 
     def narrate_encounter(self, enemies: list[str], game_state: str, secret_notes: str = "",
