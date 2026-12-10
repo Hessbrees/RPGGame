@@ -1,11 +1,13 @@
 import json
+import random
+from collections import Counter
 
 import pytest
 from helpers import ConstRng
 from llama_index.core.embeddings import MockEmbedding
 
 from src.game_state.game_state import ConversationMode
-from src.orchestrator.game_orchestrator import MAX_FREE_BEATS, TURN_ROUNDS_BEFORE_FREE, GameOrchestrator
+from src.orchestrator.game_orchestrator import TURN_ROUNDS_BEFORE_FREE, GameOrchestrator, TableRound
 from src.rags.base_rag import BaseRAG
 from src.rags.chronicle_rag import ChronicleRAG
 
@@ -47,6 +49,30 @@ class ScriptedLLM:
         return "Rozglądam się po okolicy."
 
 
+class StableTable(random.Random):
+    """Deterministyczny generator stołu: losowanie wybiera opcję o największej wadze, liczby - dolną granicę."""
+
+    def __init__(self, chance=0.999):
+        super().__init__(0)
+        self.chance = chance
+
+    def random(self):
+        return self.chance
+
+    def gauss(self, mu, sigma=1.0):
+        return mu
+
+    def randint(self, a, b):
+        return a
+
+    def choice(self, seq):
+        return seq[0]
+
+    def choices(self, population, weights=None, k=1):
+        best = max(range(len(population)), key=lambda i: weights[i]) if weights else 0
+        return [population[best]] * k
+
+
 @pytest.fixture
 def make_game(tmp_path, monkeypatch):
     monkeypatch.setenv("CHROMA_DB_PATH", str(tmp_path / "chroma"))
@@ -57,9 +83,15 @@ def make_game(tmp_path, monkeypatch):
     monkeypatch.setattr(ChronicleRAG, "DATA_DIR", str(chronicle_dir))
     monkeypatch.setattr(BaseRAG, "query", lambda self, question: "Zasada: akcje bojowe rozstrzyga rzut k20.")
 
-    def build(**kwargs):
+    def build(spontaneous=False, **kwargs):
         kwargs.setdefault("llm", ScriptedLLM())
-        return GameOrchestrator(embed_model=MockEmbedding(embed_dim=8), **kwargs)
+        game = GameOrchestrator(embed_model=MockEmbedding(embed_dim=8), **kwargs)
+        if not spontaneous:
+            # Przewidywalny stół: najkrótsze sceny, mówi ten, kto ma największą wagę, żadna szansa się nie spełnia.
+            game.table_rng = StableTable()
+            if game.scenes:
+                game._set_scene(0)
+        return game
 
     return build
 
@@ -124,6 +156,7 @@ def test_free_conversation_ignores_history_from_before_it_started(make_game):
     game = make_game(llm=ScriptedLLM(hp_changes={}))
     game.message_history = [{"speaker": "GM", "type": "narration", "content": "atak", "visible_to": ["all"]}] * 15
     game._free_conv_start = len(game.message_history)
+    game._scene_max = 5                                  # scena jeszcze trwa - walkę mogłoby wywołać tylko „atak”
     game.run_free_conversation(max_exchanges=2)
     assert game.game_state.conversation_mode == ConversationMode.FREE
     assert game.game_state.current_turn == 1
@@ -172,8 +205,16 @@ def test_journal_is_compressed_when_too_long(make_game, tmp_path):
 # Mechanika walki, scenariusze, kontekst graczy
 # ---------------------------------------------------------------------------
 
+class NeverRng(random.Random):
+    """Generator stołu, w którym żadna szansa się nie spełnia (np. MG nie pyta „jak go wykańczasz?”)."""
+
+    def random(self):
+        return 0.999
+
+
 def spawn(game, key="goblin", count=1):
     game._pending_encounters = [(key, count)]
+    game._scene_pending = [(key, count)]
     game.game_state.conversation_mode = ConversationMode.TURN_BASED
     game._start_encounter()
 
@@ -215,16 +256,34 @@ def test_encounter_ends_with_retreat_after_too_many_rounds_without_a_winner(make
     assert all(p.hp == 100 for p in game.game_state.players)
 
 
+GOAL_TURN = 'MÓWIĘ: "Dość gadania."\nROBIĘ: rozbijam kamień szeptów\nPYTAM MG: -'
+
+
 def test_session_is_won_when_all_encounters_are_cleared_and_long_journal_is_compressed(make_game):
-    game = make_game(llm=ScriptedLLM(hp_changes={}, intent={"type": "attack", "target": ""}))
+    game = make_game(llm=ScriptedLLM(hp_changes={}, intent={"type": "attack", "target": ""}, player_turn=GOAL_TURN))
     game.rng = ConstRng(20)
     assert game.run_session(max_turns=40) == "victory"
-    encounters = game.scenario.encounters
-    assert game.metrics.encounters_won == len(encounters) == 5
-    assert game.metrics.enemies_defeated == sum(count for _, count in encounters) == 7
-    assert game.get_ending().endswith("sukcesem!")
+    # Widmo w kamiennym kręgu (scena „spotkanie”) przepuszcza drużynę, która go nie prowokuje.
+    assert game._encounters_resolved == len(game.scenario.encounters) == 5
+    assert game.metrics.encounters_won == 4 and game.metrics.enemies_defeated == 6
+    assert "Drużyna odchodzi bez walki: Widmo nie atakuje." in [
+        m["content"] for m in game.message_history if m["type"] == "system"]
+    assert game._goal_done and game.get_ending().endswith("sukcesem!")
+    system = [m["content"] for m in game.message_history if m["type"] == "system"]
+    assert "Cel osiągnięty: zniszczyć kamień szeptów." in system
     assert game.game_state.difficulty > 1.0  # gracze byli bez szwanku, więc trudność rośnie
     assert game.chronicle_rag.latest_summary() == "Streszczenie sesji."
+
+
+def test_party_that_leaves_without_the_goal_ends_with_a_partial_success(make_game):
+    game = make_game(llm=ScriptedLLM(hp_changes={}, intent={"type": "attack", "target": ""}))
+    game.rng = ConstRng(20)
+    assert game.run_session(max_turns=60) == "partial"     # wszyscy wrogowie pokonani, ale kamień ocalał
+    assert game.metrics.encounters_won == 4 and not game._goal_done
+    assert "Połowiczny sukces" in game.get_ending()
+    epilogue = [p for p in game.game_master.llm.prompts if "Opowiedz epilog" in p] if hasattr(
+        game.game_master, "llm") else []
+    assert all("nie osiągnęła celu" in p for p in epilogue)
 
 
 def test_session_ends_in_defeat_when_enemies_overpower_the_players(make_game):
@@ -287,7 +346,7 @@ def test_session_is_recorded_as_events_and_html_report(make_game, tmp_path):
     from src.session import GameConsole, SessionLog, SessionRecorder
 
     recorder = SessionRecorder(tmp_path / "sessions", name="las_szeptow")
-    game = make_game(llm=ScriptedLLM(hp_changes={}, intent={"type": "attack", "target": ""}),
+    game = make_game(llm=ScriptedLLM(hp_changes={}, intent={"type": "attack", "target": ""}, player_turn=GOAL_TURN),
                      log=SessionLog(GameConsole(fancy=False), recorder))
     game.rng = ConstRng(20)
     game.start_adventure()
@@ -298,7 +357,7 @@ def test_session_is_recorded_as_events_and_html_report(make_game, tmp_path):
     assert {"header", "narration", "dialog", "action", "mechanics", "phase", "status", "system"} <= kinds
     assert recorder.meta["players"][0] == {"name": "Arin", "class": "złodziej",
                                            "traits": "cyniczny, chciwy, kąśliwy, nie ufa obcym"}
-    # Spotkani NPC mówią w raporcie własnym głosem (Maru po 1. starciu, Hask po 3.).
+    # Spotkani NPC mówią w raporcie własnym głosem (Maru w chacie, Hask w wykrocie).
     assert {"Maru", "Hask"} <= {e.get("speaker") for e in recorder.events if e.get("npc")}
     html = report.read_text(encoding="utf-8")
     assert "Szeptucha Maru" in html
@@ -336,6 +395,7 @@ def test_gm_answers_the_table_after_each_round_with_questions_and_check_results(
 def test_gm_starts_combat_only_after_the_party_had_time_to_talk(make_game):
     llm = ScriptedLLM(hp_changes={}, table_reply="Słychać kroki.\nDALEJ: STARCIE")
     game = make_game(llm=llm, scenario="las_szeptow")
+    game._scene_min, game._scene_max = 2, 4                # scena trwa co najmniej dwie odpowiedzi MG
     game.run_free_conversation(max_exchanges=1)
     assert game.game_state.conversation_mode == ConversationMode.FREE   # pierwsza odpowiedź GM to za wcześnie
     game.run_free_conversation(max_exchanges=1)
@@ -349,7 +409,7 @@ def test_gm_starts_combat_only_after_the_party_had_time_to_talk(make_game):
 def test_threat_arrives_after_max_gm_beats_even_if_gm_keeps_talking(make_game):
     llm = ScriptedLLM(hp_changes={})
     game = make_game(llm=llm, scenario="las_szeptow")
-    game.run_free_conversation(max_exchanges=MAX_FREE_BEATS)
+    game.run_free_conversation(max_exchanges=3)
     assert game.game_state.conversation_mode == ConversationMode.TURN_BASED
     last_gm = [p for p in llm.prompts if "W tej rundzie gracze:" in p][-1]
     assert "zapowiedzią zbliżającego się zagrożenia" in last_gm
@@ -392,6 +452,7 @@ def test_gm_gets_a_plain_verdict_next_to_the_dice(make_game):
     llm = ScriptedLLM(hp_changes={}, intent={"type": "attack", "target": "Goblin"})
     game = make_game(llm=llm)
     game.rng = ConstRng(20)
+    game.table_rng = NeverRng()
     spawn(game)
     game.process_player_action("Atakuję goblina", "Arin")
     assert "W skrócie: AKCJA UDANA" in next(p for p in llm.prompts if "Akcja gracza:" in p)
@@ -607,38 +668,44 @@ class NpcLLM(ScriptedLLM):
         return super().complete(prompt)
 
 
-def test_npc_appears_after_first_encounter_speaks_in_character_and_leaves(make_game):
-    llm = NpcLLM(hp_changes={})
+def test_npc_waits_in_her_scene_speaks_in_character_and_leaves_when_patience_runs_out(make_game):
+    llm = NpcLLM(hp_changes={}, player_turn='MÓWIĘ: "Maru, gadaj, co wiesz."\nROBIĘ: -\nPYTAM MG: -')
     game = make_game(llm=llm, scenario="las_szeptow")
     game.run_free_conversation(max_exchanges=1)
-    assert game.present_npc is None                      # przed pierwszym starciem nikt nie przychodzi
-    game._encounters_resolved = 1
-    game.run_free_conversation(max_exchanges=1)
+    assert game.present_npc is None                      # na skraju lasu nikogo nie ma
+    game._scene_pending = []                             # gobliny ominięte - drużyna idzie do chaty
+    game._advance_scene()
 
+    assert game.scene.title == "Chata zielarki"
     assert game.present_npc.name == "Szeptucha Maru" and game.metrics.npcs_met == 1
+    assert any("Drużyna dociera do nowego miejsca: Chata zielarki" in p for p in llm.prompts)
+    game._npc_patience = 1
+    game.run_free_conversation(max_exchanges=1)          # zagadnięta Maru odpowiada w środku rundy
+
     npc_lines = [m for m in game.message_history if m.get("npc")]
-    assert [m["speaker"] for m in npc_lines] == ["Maru", "Maru"]       # zaczepka i odpowiedź drużynie
+    assert [m["speaker"] for m in npc_lines][:2] == ["Maru", "Maru"]   # zaczepka i odpowiedź drużynie
     assert npc_lines[0]["content"] == "„Czego tu, żelazne głupki? Las was słyszy.”"
     npc_prompt = next(p for p in llm.prompts if "Grasz postać niezależną" in p)
     assert "zgryźliwa" in npc_prompt and "Sekret (nigdy nie zdradzaj" in npc_prompt
     player_prompt = next(p for p in llm.prompts if "MÓWIĘ:" in p and "Obok was stoi" in p)
-    assert "Szeptucha Maru" in player_prompt
+    assert "Szeptucha Maru" in player_prompt and "zwróć się wprost do postaci obok (Maru)" in player_prompt
     table_prompt = [p for p in llm.prompts if "W tej rundzie gracze:" in p][-1]
     assert "Maru (postać niezależna)" in table_prompt and "nie mów za nią" in table_prompt
-    assert any(n.name == "Szeptucha Maru" and not n.hostile for n in game.game_state.active_npcs)
     assert not game.game_state.alive_enemies()
 
-    game.run_free_conversation(max_exchanges=1)            # druga odpowiedź - potem odchodzi
-    assert game.present_npc is None
+    # Cierpliwość się skończyła - Maru odchodzi sama, a w scenie zostaje tylko drużyna.
+    assert game.present_npc is None and game._gone_npcs == ["Maru"]
     assert all(n.name != "Szeptucha Maru" for n in game.game_state.active_npcs)
     system = [m["content"] for m in game.message_history if m["type"] == "system"]
-    assert "Maru odchodzi swoją drogą." in system   # potem nadchodzi zagrożenie (3. odpowiedź GM)
+    assert any(line.startswith("Maru ") for line in system)
 
 
 def test_npc_steps_away_when_combat_starts(make_game):
     game = make_game(llm=NpcLLM(hp_changes={}), scenario="ruiny_elderath")
-    game.run_free_conversation(max_exchanges=1)            # Ilsa jest od początku przygody
+    game.run_free_conversation(max_exchanges=1)            # Ilsa czeka przy bramie, od początku przygody
     assert game.present_npc.short_name == "Ilsa"
+    game._pending_encounters = game._pending_encounters[:]
+    game._scene_pending = [("szkielet", 2)]
     game._start_encounter()
     assert game.metrics.npcs_met == 1 and game.present_npc is None
     system = [m["content"] for m in game.message_history if m["type"] == "system"]
@@ -648,15 +715,15 @@ def test_npc_steps_away_when_combat_starts(make_game):
 
 def test_npc_who_left_is_marked_absent_for_players_and_gm(make_game):
     llm = NpcLLM(hp_changes={})
-    game = make_game(llm=llm, scenario="las_szeptow")
-    game._encounters_resolved = 1
-    game.run_free_conversation(max_exchanges=2)            # Maru przychodzi, odpowiada dwa razy i odchodzi
-    assert game._gone_npcs == ["Maru"]
+    game = make_game(llm=llm, scenario="ruiny_elderath")
+    game.run_free_conversation(max_exchanges=1)
+    game._npc_leaves("Ilsa odchodzi swoją drogą.")
+    assert game._gone_npcs == ["Ilsa"]
     game.run_free_conversation(max_exchanges=1)
     player_prompt = [p for p in llm.prompts if "MÓWIĘ:" in p][-1]
-    assert "Nie ma już z wami: Maru" in player_prompt
+    assert "Nie ma już z wami: Ilsa" in player_prompt
     table_prompt = [p for p in llm.prompts if "W tej rundzie gracze:" in p][-1]
-    assert "już odeszły i nie ma ich w scenie: Maru" in table_prompt
+    assert "już odeszły i nie ma ich w scenie: Ilsa" in table_prompt
 
 
 def test_gm_secret_notes_follow_the_encounters_already_met(make_game):
@@ -682,3 +749,302 @@ def test_winning_enemy_does_not_retreat_after_the_round_limit(make_game):
     troll.hp = 1                                           # teraz przegrywa - wycofuje się
     game.run_turn_based_round()
     assert not game.game_state.active_npcs and game._encounters_resolved == 1
+
+
+# ---------------------------------------------------------------------------
+# Spontaniczny stół, sceny i finał (wnioski z analizy naturalności sesji)
+# ---------------------------------------------------------------------------
+
+def test_scenario_scenes_are_parsed_with_clues_avoidance_npcs_and_final_goal():
+    from src.game_state.scenario import load_scenario, matches_avoid, matches_goal
+    forest = load_scenario("las_szeptow")
+    assert [s.kind for s in forest.scenes][:2] == ["eksploracja", "spotkanie"]
+    assert forest.encounters == [("goblin", 2), ("wilk", 1), ("szkielet", 2), ("widmo", 1), ("troll", 1)]
+    assert forest.npcs == [(1, "Szeptucha Maru"), (3, "Hask")]
+    edge, finale = forest.scenes[0], forest.goal_scene
+    assert edge.clues and matches_avoid(edge, "skradam się bokiem") and not matches_avoid(edge, "idę prosto")
+    assert finale.kind == "finał" and finale.goal_dc == 14
+    assert matches_goal(finale, "Rozbijam kamień toporem") and not matches_goal(finale, "Rozbijam trolla")
+
+
+def test_table_rounds_vary_in_size_and_speaking_order(make_game):
+    sizes, orders = set(), set()
+    for seed in range(8):
+        game = make_game(llm=ScriptedLLM(hp_changes={}), spontaneous=True, seed=seed)
+        game._scene_pending = []                            # bez zagrożenia - sama rozmowa
+        game._scene_max = 10
+        game.run_free_conversation(max_exchanges=1)
+        speakers = [m["speaker"] for m in game.message_history if m["type"] == "dialog"]
+        sizes.add(len(speakers))
+        orders.add(tuple(speakers))
+    assert len(sizes) >= 2 and len(orders) >= 3              # raz jedna kwestia, raz kilka; różni mówcy
+
+
+def test_sneaking_past_the_threat_avoids_the_fight(make_game):
+    llm = ScriptedLLM(hp_changes={}, player_turn='MÓWIĘ: "Cicho."\nROBIĘ: skradam się bokiem między drzewami\nPYTAM MG: -')
+    game = make_game(llm=llm, scenario="las_szeptow")
+    game.rng = ConstRng(20)
+    game.run_free_conversation(max_exchanges=1)
+    assert game.game_state.conversation_mode == ConversationMode.FREE and not game.game_state.alive_enemies()
+    assert game._avoided == ["Goblin"] and game._encounters_resolved == 1
+    assert ("goblin", 2) not in game._pending_encounters
+    system = [m["content"] for m in game.message_history if m["type"] == "system"]
+    assert "Drużyna omija zagrożenie: Goblin. Do walki nie dochodzi." in system
+
+
+def test_botched_sneaking_or_an_attack_provokes_the_fight_at_once(make_game):
+    for deed in ("skradam się bokiem", "atakuję goblina z zaskoczenia"):
+        llm = ScriptedLLM(hp_changes={}, player_turn=f'MÓWIĘ: "Teraz."\nROBIĘ: {deed}\nPYTAM MG: -')
+        game = make_game(llm=llm, scenario="las_szeptow")
+        game.rng = ConstRng(1)
+        game._scene_min, game._scene_max = 3, 5              # MG nie zamierzał jeszcze zaczynać walki
+        game.run_free_conversation(max_exchanges=1)
+        assert game.game_state.conversation_mode == ConversationMode.TURN_BASED, deed
+        assert [e.name for e in game.game_state.alive_enemies()] == ["Goblin 1", "Goblin 2"]
+
+
+def test_gm_asks_how_the_killing_blow_lands_and_the_player_describes_it(make_game):
+    llm = ScriptedLLM(hp_changes={}, intent={"type": "attack", "target": "Goblin"})
+    game = make_game(llm=llm)
+    game.rng = ConstRng(20)
+    game.table_rng = StableTable(chance=0.0)                  # każda szansa się spełnia
+    spawn(game)
+    game.run_turn_based_round()
+    finisher = [m for m in game.log.recorder.events if m.get("finisher")] if getattr(game.log, "recorder", None) \
+        else [m for m in game.message_history if m["type"] == "action"]
+    assert any(q in m["content"].lower() for q in ("wykańczasz", "jak to robisz", "jak kończysz")
+               for m in game.message_history if m["type"] == "narration")
+    assert finisher and any("Twój cios właśnie powala Goblin" in p for p in llm.prompts)
+    assert not any("Akcja gracza:" in p for p in llm.prompts)  # opis należy do gracza, nie do MG
+
+
+def test_combat_order_follows_initiative_and_a_fallen_ally_gets_a_reaction(make_game):
+    llm = ScriptedLLM(hp_changes={}, intent={"type": "defend"})
+    game = make_game(llm=llm)
+    game.rng = ConstRng(20)
+    spawn(game, "troll")
+    assert sorted(game._initiative) == ["Arin", "Theron"]
+    theron = player(game, "Theron")
+    theron.hp = 1
+    arin = player(game, "Arin")
+    arin.hp = 100
+    game.run_turn_based_round()
+    if not theron.active:
+        reaction = [m for m in game.message_history if m["type"] == "dialog"]
+        assert reaction and any("pada nieprzytomny" in p for p in llm.prompts)
+        assert game._recently_downed == ["Theron"]
+        assert game._combat_focus(game.players[0]).startswith("Theron leży nieprzytomny")
+
+
+def test_heavy_fight_is_followed_by_a_rest_that_revives_the_fallen(make_game):
+    game = make_game(llm=ScriptedLLM(hp_changes={}), scenario="las_szeptow")
+    game.rng = ConstRng(5)
+    spawn(game, count=2)
+    player(game, "Theron").hp, player(game, "Theron").active = 0, False
+    for goblin in game.game_state.alive_enemies():
+        goblin.hp, goblin.active = 0, False
+    game._maybe_leave_turn_based()
+    assert game.scenes[1].kind == "odpoczynek"
+    game._scene_beats = game._scene_max
+    game._advance_scene()
+    assert game.scene.title == "Postój" and player(game, "Theron").active and player(game, "Theron").hp == 15
+    assert "Postój: chwila oddechu i opatrunki - Theron odzyskuje przytomność." in [
+        m["content"] for m in game.message_history if m["type"] == "system"]
+
+
+def test_gm_answers_some_questions_at_once_and_gives_the_spotlight_to_the_quiet_one(make_game):
+    llm = ScriptedLLM(hp_changes={}, player_turn=PLAYER_TURN)
+    game = make_game(llm=llm, scenario="las_szeptow")
+    game.table_rng = StableTable(chance=0.0)
+    game._scene_pending, game._scene_max = [], 5
+    game.run_free_conversation(max_exchanges=1)
+    assert any("pyta Cię właśnie: „Czyje to ślady?”" in p for p in llm.prompts)
+    table_prompt = next(p for p in llm.prompts if "W tej rundzie gracze:" in p)
+    assert "Mistrz Gry (odpowiada" in table_prompt and "oddaj tej postaci głos" in table_prompt
+
+
+def test_naturalness_metrics_count_rounds_reactions_and_table_talk():
+    from src.orchestrator.naturalness import naturalness_metrics
+    events = [
+        {"type": "header", "players": [{"name": "Arin"}, {"name": "Theron"}]},
+        {"type": "phase", "phase": "free"},
+        {"type": "dialog", "speaker": "Arin", "speech": "Co to?", "question": "Co to za ślady?"},
+        {"type": "dialog", "speaker": "Arin", "speech": "Theron, chodź."},
+        {"type": "dialog", "speaker": "Theron", "speech": "Gram dalej", "ooc": True},
+        {"type": "narration", "speaker": "GM", "text": "Ślady prowadzą do chaty."},
+        {"type": "phase", "phase": "combat"},
+        {"type": "system", "text": "Theron jest nieprzytomny"},
+        {"type": "dialog", "speaker": "Arin", "text": "„Theron!”", "speech": "Theron!", "reaction": True},
+    ]
+    m = naturalness_metrics(events)
+    assert m["rounds_total"] == 2 and m["combat_round_share"] == 0.5
+    assert m["table_talk_lines"] == 1 and m["downed_events"] == 1 and m["downed_reaction_share"] == 1.0
+
+
+def test_sneaky_characters_sometimes_try_to_avoid_the_threat_and_fighters_rarely(make_game):
+    game = make_game(llm=ScriptedLLM(hp_changes={}), scenario="las_szeptow")
+    arin, theron = game.players
+    key, text = game._pick_intent(arin, slot=1, replying_to="")
+    assert key == "ominięcie"                                 # złodziej: największa waga, gdy czai się zagrożenie
+    assert "czai się Goblin" in text and "skradanie" in text and "„" in text
+    assert game._pick_intent(theron, slot=1, replying_to="")[0] != "ominięcie"
+    game._scene_pending = []                                  # bez zagrożenia nie ma czego omijać
+    assert game._pick_intent(arin, slot=1, replying_to="")[0] != "ominięcie"
+
+    counts = Counter()
+    for seed in range(40):
+        game = make_game(llm=ScriptedLLM(hp_changes={}), scenario="las_szeptow", spontaneous=True, seed=seed)
+        for agent in game.players:
+            counts[agent.persona["name"]] += game._pick_intent(agent, slot=1, replying_to="")[0] == "ominięcie"
+    assert counts["Arin"] > counts["Theron"] and 0 < counts["Arin"] < 40
+
+
+def test_ambush_is_not_mistaken_for_sneaking_past_and_bribes_are_recognised():
+    from src.game_state.scenario import load_scenario, matches_avoid
+    from src.game_state.combat import heuristic_intent
+    forest = load_scenario("las_szeptow")
+    jar = next(s for s in forest.scenes if s.title == "Wilczy jar")
+    assert heuristic_intent("zakradam się i atakuję wilka").kind == "attack"
+    assert matches_avoid(jar, "rzucam mu kawał suszonego mięsa") and matches_avoid(jar, "przemykam po cichu dnem jaru")
+    assert not matches_avoid(jar, "rzucam się na wilka")
+
+
+def test_enemy_hp_follows_party_size():
+    from src.game_state.mechanics import create_enemies, party_hp_factor
+    assert party_hp_factor(4) == 1.0 and party_hp_factor(2) == 0.6
+    assert create_enemies("troll", 1, party_size=2)[0].max_hp == 36
+    assert create_enemies("troll", 1)[0].max_hp == 60
+
+
+def test_bloodied_goblin_may_surrender_and_mindless_enemies_never_break(make_game):
+    from src.game_state.combat import morale_check
+    game = make_game(llm=ScriptedLLM(hp_changes={}))
+    spawn(game, "goblin", 2)
+    spawn_more = game.game_state.alive_enemies()
+    spawn_more[0].hp = 3                                       # stracił ponad połowę HP
+    checked = set()
+    lines = morale_check(game.game_state, ConstRng(2), checked, ally_fell=False)
+    assert lines == ["Morale: Goblin 1 k20=2 vs 12 - poddał się."] and spawn_more[0].status == "poddał się"
+    assert morale_check(game.game_state, ConstRng(2), checked, ally_fell=False) == []   # Goblin 2 jest cały
+    assert "Goblin 2 k20=8 vs 12 - uciekł" in morale_check(game.game_state, ConstRng(8), checked, ally_fell=True)[0]
+    assert morale_check(game.game_state, ConstRng(20), checked, ally_fell=True) == []
+
+    game = make_game(llm=ScriptedLLM(hp_changes={}))
+    spawn(game, "szkielet", 1)
+    game.game_state.alive_enemies()[0].hp = 1
+    assert morale_check(game.game_state, ConstRng(1), set(), ally_fell=True) == []
+
+
+def test_broken_enemies_end_the_fight_and_are_reported(make_game):
+    game = make_game(llm=ScriptedLLM(hp_changes={}, intent={"type": "defend"}))
+    game.rng = ConstRng(2)
+    spawn(game, "goblin", 1)
+    game.game_state.alive_enemies()[0].hp = 2
+    game.run_turn_based_round()
+    assert game.game_state.conversation_mode == ConversationMode.FREE and game.metrics.encounters_won == 1
+    system = [m["content"] for m in game.message_history if m["type"] == "system"]
+    assert "Goblin rzuca broń i pada na kolana - poddaje się." in system
+    assert any("Poddali się: Goblin" in line for line in system)
+
+
+def test_enemies_in_an_encounter_scene_let_a_polite_party_go(make_game):
+    game = make_game(llm=NpcLLM(hp_changes={}), scenario="ruiny_elderath")
+    camp = next(i for i, s in enumerate(game.scenes) if s.title == "Obóz Szarego Kruka")
+    game._set_scene(camp)
+    game.run_free_conversation(max_exchanges=game._scene_max)
+    assert game.game_state.conversation_mode == ConversationMode.FREE and not game.game_state.alive_enemies()
+    system = [m["content"] for m in game.message_history if m["type"] == "system"]
+    assert "Drużyna odchodzi bez walki: Bandyta nie atakuje." in system
+    table_prompt = next(p for p in game.game_master.llm.prompts if "W tej rundzie gracze:" in p)
+    assert "na razie nie atakuje" in table_prompt
+
+
+def test_table_talk_drops_broken_repeated_and_in_character_lines():
+    from src.agents.player_agent import bad_table_talk
+    party = ["Arin", "Theron"]
+    assert not bad_table_talk("Serio, znowu jedynka?", party, [])
+    assert not bad_table_talk("Theron, serio? Znowu ty?", party, [])
+    assert bad_table_talk("Proszę o chwilę, zanim() wyznaczimy.Niech.Wszyscy.pod}", party, [])
+    assert bad_table_talk("Arina wzdycha głęboko i wzrusza ramionami.", party, [])
+    assert bad_table_talk("Mówię mu: „Chodźmy”.", party, [])
+    assert bad_table_talk("Proszę o chwilę, aby omówiliśmy strategię.", party,
+                          ["Proszę o chwilę, aby omówić strategię."])
+
+
+def test_table_talk_topics_rotate_and_failed_lines_are_skipped(make_game):
+    llm = ScriptedLLM(hp_changes={})
+    game = make_game(llm=llm)
+    game.table_rng = StableTable(chance=0.0)
+    for _ in range(5):
+        game._maybe_table_talk(TableRound(), turn=1)
+    asked = [p for p in llm.prompts if "Rzuć JEDNĄ krótką kwestię poza grą" in p]
+    from src.agents.player_agent import TABLE_TALK_TRIGGERS
+    assert all(any(t in p for p in asked) for t in TABLE_TALK_TRIGGERS.values())   # każdy temat raz
+    lines = [m for m in game.message_history if m.get("ooc")]
+    assert len(lines) == 1          # „Rozglądam się po okolicy.” pada raz - powtórki odpadają
+
+
+def test_free_goal_gets_a_direct_question_and_the_first_speaker_goes_for_it(make_game):
+    llm = ScriptedLLM(hp_changes={})
+    game = make_game(llm=llm, scenario="las_szeptow")
+    finale = next(i for i, s in enumerate(game.scenes) if s.goal)
+    game._set_scene(finale)
+    game._scene_pending = []                                 # troll uciekł - kamień nikt nie broni
+    game._scene_max = 5
+    key, text = game._pick_intent(game.players[1], slot=0, replying_to="")
+    assert key == "cel_sceny" and "zrób to TERAZ" in text and "zniszczyć kamień szeptów" in text
+    game.run_free_conversation(max_exchanges=1)
+    gm = [m["content"] for m in game.message_history if m["type"] == "narration"][-1]
+    assert "zniszczyć kamień szeptów" in gm and gm.endswith("?")
+
+
+def test_epilogue_written_as_a_script_is_retried_and_cut_to_narration(make_game):
+    script = "Las ucichł na dobre, a szepty zgasły. Theron: Widzisz to? Arin: Daj spokój. GM: Co robicie?"
+
+    class EpilogueLLM(ScriptedLLM):
+        def complete(self, prompt):
+            if "Opowiedz epilog" in prompt:
+                self.prompts.append(prompt)
+                if "poprzednia wersja była scenką" in prompt:
+                    return ("Kamień szeptów pękł, a las ucichł na dobre. Theron i Arin wrócili do wioski, "
+                            "gdzie przez wiele lat opowiadano o ich wyprawie.")
+                return script
+            return super().complete(prompt)
+
+    llm = EpilogueLLM(hp_changes={})
+    game = make_game(llm=llm)
+    text = game.game_master.narrate_epilogue("Las", "zniszczyć kamień", "", "Cel osiągnięty.", "")
+    assert text.startswith("Kamień szeptów pękł") and len([p for p in llm.prompts if "Opowiedz epilog" in p]) == 2
+
+    class StubbornLLM(EpilogueLLM):
+        def complete(self, prompt):
+            return script if "Opowiedz epilog" in prompt else super().complete(prompt)
+
+    game = make_game(llm=StubbornLLM(hp_changes={}))
+    assert game.game_master.narrate_epilogue("Las", "cel", "", "fakty", "") == ""   # za krótka narracja - pomijamy
+
+
+def test_gm_is_warned_about_phrases_repeated_three_times(make_game):
+    game = make_game()
+    game.game_master.narrations = ["Wilk z trudem wstaje.", "Theron z trudem łapie oddech.", "Goblin z trudem stoi."]
+    assert "„z trudem”" in game.game_master.overused_note()
+
+
+def test_failed_goal_attempt_gives_the_party_another_try(make_game):
+    llm = ScriptedLLM(hp_changes={}, player_turn=GOAL_TURN)
+    game = make_game(llm=llm, scenario="las_szeptow")
+    finale = next(i for i, s in enumerate(game.scenes) if s.goal)
+    game._set_scene(finale)
+    game._scene_pending = []
+    game._scene_min = game._scene_max = 1                   # bez nowej zasady drużyna odeszłaby po tej rundzie
+    game.rng = ConstRng(2)                                   # pierwsza próba się nie udaje
+    game.run_free_conversation(max_exchanges=1)
+    assert game._goal_attempts >= 1 and not game._adventure_over and not game._goal_done
+    game.rng = ConstRng(20)
+    game.run_free_conversation(max_exchanges=1)
+    assert game._goal_done and game.outcome() == "victory"
+
+
+def test_table_talk_with_a_copied_opening_is_dropped():
+    from src.agents.player_agent import bad_table_talk
+    assert bad_table_talk("Serio, znowu taka wysoka liczba?", ["Arin"], ["Serio, znowu jedynka?"])

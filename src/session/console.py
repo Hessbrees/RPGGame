@@ -160,7 +160,10 @@ class GameConsole:
                 parts = [Text(body)]
                 if declared:
                     parts.append(Text.assemble(("➜ ", f"bold {style}"), (declared, "bold")))
-            label = "mówi" if kind == "dialog" else "działa"
+            label = ("przy stole" if e.get("ooc") else "odruchowo" if e.get("reaction") else
+                     "dobija" if e.get("finisher") else "mówi" if kind == "dialog" else "działa")
+            if e.get("ooc"):
+                parts = [Text(e.get("speech") or text, style="dim italic")]
             c.print(Panel(Group(*parts), title=f"[bold {style}]{speaker}[/] [dim]{label}[/]", title_align="left",
                           border_style=style, box=box.ROUNDED, padding=(0, 1)))
         elif kind == "mechanics":

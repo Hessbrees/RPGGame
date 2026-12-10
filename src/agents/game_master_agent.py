@@ -8,7 +8,7 @@ from src.game_state.state_updater import StateUpdate, _load_json_object, parse_s
 
 from .text_utils import (
     TABLE_PARTS,
-    clip_words, drop_dangling_tags, drop_lines_for, drop_repeated_sentences, drop_table_echo, is_repeat, repeated_share, strip_artifacts, strip_foreign, wrong_language,
+    clip_words, drop_dangling_tags, overused_phrases, safe_complete, drop_lines_for, drop_repeated_sentences, drop_table_echo, is_repeat, repeated_share, strip_artifacts, strip_foreign, wrong_language,
 )
 
 GAME_MASTER_SYSTEM_PROMPT = """Jesteś bezlitosnym Mistrzem Gry. Twoim celem nie jest pomaganie graczowi, \
@@ -18,6 +18,8 @@ NPC i potwory dbają tylko o siebie i są przeszkodami dla drużyny. Walczą int
 gdy przegrywają, i kłamią, jeśli to im pomoże.
 Bohaterowie graczy to zgrana drużyna, która sobie ufa - nie podważaj ich przyjaźni i nie oceniaj, \
 czy akcja pasuje do postaci; opisuj, co dzieje się w świecie.
+Prowadzisz stół jak dobry Mistrz Gry: mówisz zwięźle, reagujesz na to, co gracze naprawdę zrobili, \
+odpowiadasz na ich pytania i oddajesz im głos - decyzje należą do nich.
 
 ZAWSZE ODPOWIADAJ WYŁĄCZNIE PO POLSKU. Nie używaj języka angielskiego."""
 
@@ -100,24 +102,84 @@ JSON:"""
 
 TABLE_PROMPT = """{system}
 
-{secret}Scena: {location}. Cel drużyny: {goal}.
-{aftermath}{threat}
+{secret}{overused}Scena: {location}. Cel drużyny: {goal}.
+{scene}{aftermath}{threat}
 Dotychczasowy przebieg:
 {history}
 
 W tej rundzie gracze:
 {turns}
-{mechanics}
-Odpowiedz drużynie jako Mistrz Gry w 2-4 zdaniach:
-1. Odpowiedz na pytania graczy tym, co ich postacie widzą, słyszą lub wiedzą (tajne notatki zdradzaj tylko jako tropy).
-2. Opisz skutki ich czynności (wyniki rzutów są wiążące: sukces daje trop, porażka - kłopot albo nic).
-3. Dodaj jeden NOWY konkretny szczegół, który popycha historię naprzód (ślad, dźwięk, postać, zmiana w otoczeniu).
-   Postać, którą wprowadzasz, ma wyrazisty charakter i własny interes - nie jest życzliwym pomocnikiem drużyny.
+{mechanics}{questions}{clue}
+Odpowiedz drużynie jako Mistrz Gry, {length}:
+- opisz skutki ich czynności (wyniki rzutów są wiążące: sukces daje coś konkretnego, porażka - kłopot albo nic);
+- odpowiedz na pytania tym, co postacie widzą, słyszą lub wiedzą;
+- reaguj na to, co gracze naprawdę zrobili; nowy szczegół dodaj tylko wtedy, gdy popycha historię.
 Zwracaj się do postaci po imieniu. Nie powtarzaj słów graczy i nie pisz kwestii za nich ani za postacie niezależne -
 oni mówią sami. Nie wprowadzaj wrogów do walki - zrobi to system.
-Nie podawaj liczb ani wyników rzutów.{pacing}
-Na końcu dodaj osobną linię: DALEJ: ROZMOWA (drużyna jeszcze bada i się naradza) albo DALEJ: STARCIE (drużyna rusza naprzód lub prowokuje zagrożenie i zaraz dojdzie do walki).
+Nie podawaj liczb ani wyników rzutów.{pacing}{spotlight}
+Na końcu dodaj osobną linię: DALEJ: {options}
 ODPOWIEDZ PO POLSKU."""
+NEXT_OPTIONS_THREAT = ("ROZMOWA (drużyna jeszcze bada i się naradza) albo STARCIE (drużyna rusza naprzód "
+                       "lub prowokuje zagrożenie i zaraz dojdzie do walki)")
+NEXT_OPTIONS_MOVE = ("ROZMOWA (drużyna jeszcze tu coś robi) albo RUSZAMY (drużyna skończyła tutaj i idzie dalej)")
+# Długość odpowiedzi MG przy stole (opis dla modelu, limit słów) - zależy od tego, ile się działo w rundzie.
+TABLE_LENGTHS = {
+    "short": ("jednym-dwoma krótkimi zdaniami", 35),
+    "normal": ("w 2-3 zdaniach", 60),
+    "long": ("w 2-4 zdaniach", 90),
+}
+QUICK_ANSWER_PROMPT = """{system}
+
+{secret}Scena: {location}. {scene}
+Co się dzieje:
+{history}
+
+{asker} pyta Cię właśnie: „{question}”
+Odpowiedz od razu, jak Mistrz Gry przy stole: 1-2 krótkie zdania - tylko to, co postać może zobaczyć, usłyszeć \
+albo wiedzieć. Jeśli nie może tego wiedzieć, powiedz to wprost i podsuń, jak może to sprawdzić. \
+Nie zdradzaj tajemnic wprost. Nie podawaj liczb. ODPOWIEDZ PO POLSKU."""
+MAX_QUICK_ANSWER_WORDS = 35
+SCENE_PROMPT = """{system}
+
+{overused}Co działo się wcześniej: {previous}
+Drużyna dociera do nowego miejsca: {title}. Co tu jest (wiedza Mistrza Gry, nie przepisuj jej): {description}
+{npc}
+Opisz w 2-3 zdaniach, co bohaterowie widzą, słyszą i czują, wchodząc tutaj. Pokaż tylko to, co widać - bez \
+tajemnic; jeśli coś tu czyha, najwyżej daj to wyczuć, ale nie zaczynaj walki. Możesz skończyć krótkim pytaniem, \
+co robią. OPISZ PO POLSKU."""
+NPC_ARRIVAL_PROMPT = """{system}
+
+{overused}Miejsce: {location}.
+Na drodze drużyny pojawia się postać: {label}. {description}
+Opisz w 1-2 zdaniach, jak się pojawia, jak wygląda i co akurat robi. Nie mów za nią - ona odezwie się sama.
+OPISZ PO POLSKU."""
+EPILOGUE_PROMPT = """{system}
+
+Przygoda: {scenario}. Cel drużyny: {goal}.
+Możliwe zakończenia (wybierz to, które pasuje do faktów): {endings}
+Fakty (wiążące): {facts}
+Ostatnie wydarzenia:
+{history}
+
+Opowiedz epilog w 3-5 zdaniach: co stało się z miejscem i z ludźmi, których dotyczyła przygoda, i krótko \
+z każdym z bohaterów (po imieniu, zgodnie z faktami). Bez liczb, bez nowych walk.
+Pisz jako narrator, ciągłą prozą w czasie przeszłym - to zamknięcie opowieści, nie scena do zagrania: bez dialogów,
+bez kwestii postaci, bez etykiet typu „Theron:” czy „GM:” i bez pytań do graczy. OPISZ PO POLSKU."""
+EPILOGUE_RETRY_NOTE = ("\nUWAGA: poprzednia wersja była scenką z dialogami. Napisz SAMĄ narrację: kilka zdań prozy, "
+                       "żadnych kwestii postaci ani etykiet z imionami.")
+# "Theron: …", "GM: …" - epilog zapisany jak scenariusz z rolami (4. sesja: zamiast opowieści cała scenka).
+SCRIPT_LABEL = re.compile(r"(?:^|(?<=[\s.!?…”\"]))[*_]*(?P<who>[A-ZĄĆĘŁŃÓŚŹŻ][\wąćęłńóśźż]+(?: Gry)?)[*_]*\s*:\s")
+MIN_EPILOGUE_WORDS = 15
+MAX_EPILOGUE_WORDS = 120
+# Opisy w walce: pudło to jedno zdanie, trafienie - jedno-dwa, powalenie wroga - dwa.
+COMBAT_LENGTHS = {
+    "miss": ("Opisz to JEDNYM krótkim zdaniem.", 25),
+    "hit": ("Opisz to w 1-2 krótkich zdaniach.", 40),
+    "kill": ("Opisz to w 2 krótkich zdaniach - to ważny moment.", MAX_COMBAT_NARRATION_WORDS),
+}
+# Zwroty powtarzane w tylu opisach MG trafiają do listy "nie używaj".
+OVERUSED_PHRASE_MIN = 3
+OVERUSED_WINDOW = 30
 
 # "DALEJ: ..." w osobnej linii albo dopisane na końcu akapitu (llama3 robi jedno i drugie).
 NEXT_SCENE = re.compile(
@@ -191,14 +253,44 @@ def enemy_verdict(line: str) -> str:
     return f"{enemy} TRAFIA{crit} {target}{state}."
 
 
-def split_next_scene(text: str) -> tuple[str, bool]:
-    """Oddziela linię 'DALEJ: ROZMOWA|STARCIE' od narracji. Zwraca (narracja, czy_starcie)."""
+SCRIPT_ROLES = ("GM", "MG", "Mistrz Gry", "Narrator")
+
+
+def _role_labels(text: str, names: list[str]):
+    roles = {n.lower() for n in [*names, *SCRIPT_ROLES]}
+    return [m for m in SCRIPT_LABEL.finditer(text or "") if m.group("who").lower() in roles]
+
+
+def is_script(text: str, names: list[str]) -> bool:
+    """Czy tekst jest scenką z rolami ("Theron: … Arin: … GM: …") albo kończy się pytaniem do graczy."""
+    return len(_role_labels(text, names)) >= 2 or (text or "").rstrip().endswith("?")
+
+
+def strip_script(text: str, names: list[str]) -> str:
+    """Zostawia z tekstu tylko to, co stoi przed pierwszą etykietą roli (narracja przed scenką)."""
+    labels = _role_labels(text, names)
+    return (text[:labels[0].start()] if labels else text or "").strip()
+
+
+def split_next_scene_tag(text: str) -> tuple[str, str]:
+    """
+    Oddziela linię 'DALEJ: ROZMOWA|STARCIE|RUSZAMY' od narracji.
+    Zwraca (narracja, "STARCIE" | "RUSZAMY" | "ROZMOWA" | "").
+    """
     matches = list(NEXT_SCENE.finditer(text))
     if not matches:
-        return text.strip(), False
-    wants_combat = matches[-1].group("value").upper().startswith(("STARCI", "WALK"))
+        return text.strip(), ""
+    value = matches[-1].group("value").upper()
+    tag = ("STARCIE" if value.startswith(("STARCI", "WALK")) else
+           "RUSZAMY" if value.startswith(("RUSZ", "DALEJ", "IDZ", "IDŹ")) else "ROZMOWA")
     cleaned = "\n".join(line.rstrip() for line in NEXT_SCENE.sub("", text).splitlines())
-    return re.sub(r"\n{3,}", "\n\n", cleaned).strip(), wants_combat
+    return re.sub(r"\n{3,}", "\n\n", cleaned).strip(), tag
+
+
+def split_next_scene(text: str) -> tuple[str, bool]:
+    """Oddziela linię 'DALEJ: ...' od narracji. Zwraca (narracja, czy_starcie)."""
+    narration, tag = split_next_scene_tag(text)
+    return narration, tag == "STARCIE"
 
 
 class GameMasterAgent:
@@ -221,6 +313,7 @@ class GameMasterAgent:
         self.latencies: list[float] = []     # czasy odpowiedzi LLM w sekundach
         self.recent_replies: list[str] = []  # ostatnie narracje (filtr powtórzeń)
         self.npc_lines: dict[str, list[str]] = {}   # kwestie każdego NPC (filtr powtórzeń)
+        self.narrations: list[str] = []      # wszystkie opisy MG (wykrywanie natrętnych zwrotów)
 
     def _build_system_prompt(self, vibe: str, vibe_profile: str = "") -> str:
         vibe_instructions = {
@@ -246,13 +339,13 @@ class GameMasterAgent:
     def _complete(self, prompt: str) -> str:
         start = time.perf_counter()
         try:
-            text = str(self.llm.complete(prompt))
+            text = safe_complete(self.llm, prompt)
         except Exception as exc:
             # Pojedyncze zawieszenie modelu (przekroczony czas zapytania) nie przerywa całej sesji.
             if "timeout" not in type(exc).__name__.lower():
                 raise
             self.stats["llm_timeouts"] += 1
-            text = str(self.llm.complete(prompt))
+            text = safe_complete(self.llm, prompt)
         self.latencies.append(time.perf_counter() - start)
         return text
 
@@ -267,17 +360,35 @@ class GameMasterAgent:
         # GM czasem naśladuje format graczy ("AKCJA: Co dalej?") - w narracji etykieta jest zbędna.
         return re.sub(r"[*_]*AKCJA[*_]*\s*:\s*", "", cleaned, flags=re.IGNORECASE).strip()
 
+    def overused_note(self) -> str:
+        """Zwroty, które MG powtarza w wielu opisach („z trudem”, „gotów do”) - model ma ich unikać."""
+        phrases = overused_phrases(self.narrations[-OVERUSED_WINDOW:], min_count=OVERUSED_PHRASE_MIN, limit=6)
+        if not phrases:
+            return ""
+        return ("Zwroty, których ostatnio nadużywasz - NIE używaj ich: "
+                + ", ".join(f"„{p}”" for p, _ in phrases) + ".\n\n")
+
     def _fresh(self, prompt: str, split: bool = False, max_words: int = 0, table: str = "",
                speakers: list[str] | None = None) -> tuple[str, bool]:
+        narration, tag = self._fresh_tagged(prompt, split, max_words, table, speakers)
+        return narration, tag == "STARCIE"
+
+    def _fresh_tagged(self, prompt: str, split: bool = False, max_words: int = 0, table: str = "",
+                      speakers: list[str] | None = None) -> tuple[str, str]:
         """
         Narracja bez powtórek: gdy odpowiedź jest prawie kopią którejś z ostatnich, model dostaje jedną
         ponowną próbę; zdania powtórzone słowo w słowo są usuwane. Z `max_words` narracja jest skracana
         do pełnych zdań (modele ignorowały "2-3 zdania" i pisały po 200 słów, wkładając kwestie w usta graczom).
-        Zwraca (narracja, czy_GM_chce_starcia).
+        Zwraca (narracja, znacznik DALEJ: "STARCIE" | "RUSZAMY" | "ROZMOWA" | "").
         """
-        def ask(text: str) -> tuple[str, bool]:
+        if "Zwroty, których ostatnio nadużywasz" not in prompt:
+            note = self.overused_note()
+            prompt = prompt.replace("\n\nODPOWIEDZ PO POLSKU.", f"\n\n{note}ODPOWIEDZ PO POLSKU.") if note and \
+                "\n\nODPOWIEDZ PO POLSKU." in prompt else (prompt + "\n" + note.strip() if note else prompt)
+
+        def ask(text: str) -> tuple[str, str]:
             cleaned = self._clean(self._complete(text))
-            return split_next_scene(cleaned) if split else (cleaned, False)
+            return split_next_scene_tag(cleaned) if split else (cleaned, "")
 
         narration, combat = ask(prompt)
         if wrong_language(narration):
@@ -308,6 +419,7 @@ class GameMasterAgent:
             self.stats["narration_clipped"] += 1
             deduped = clip_words(deduped, max_words)
         self.recent_replies = (self.recent_replies + [deduped])[-RECENT_REPLIES:]
+        self.narrations.append(deduped)
         return deduped, combat
 
     @staticmethod
@@ -378,6 +490,10 @@ class GameMasterAgent:
         )
         if verdict:
             mechanics_block += f"W skrócie: {verdict} Twoja narracja musi to oddać.\n\n"
+        size = ("kill" if "pokonany" in verdict else
+                "miss" if any(w in verdict for w in ("NIEUDANA", "BEZ SKUTKU", "ODRZUCONA", "NIEUDANY")) or not mechanics
+                else "hit")
+        length, max_words = COMBAT_LENGTHS[size]
         prompt = (
             f"{self.system_prompt}\n\n"
             f"{self._secret_block(secret_notes)}"
@@ -387,7 +503,7 @@ class GameMasterAgent:
             f"{who}"
             f"Akcja gracza: {action}\n\n"
             f"{mechanics_block}"
-            "Zareaguj na tę akcję jako Mistrz Gry. Opisz konsekwencje w 2-3 krótkich zdaniach - w walce liczy się tempo. "
+            f"Zareaguj na tę akcję jako Mistrz Gry. {length} W walce liczy się tempo. "
             "Nie powtarzaj słów gracza - opisz, co dzieje się w świecie. "
             "Nie rzucaj kośćmi i nie podawaj żadnych wyników rzutów ani liczb - robi to system. "
             "Nie opisuj ataków wrogów ani ich skutków, bo wrogowie działają osobno po turach graczy. "
@@ -395,7 +511,7 @@ class GameMasterAgent:
             "Bohaterowie opisani jako przytomni stoją i walczą - nie opisuj ich jako leżących ani nieprzytomnych.\n"
             "ODPOWIEDZ PO POLSKU."
         )
-        return self._fresh(prompt, max_words=MAX_COMBAT_NARRATION_WORDS, speakers=self._party_names())[0]
+        return self._fresh(prompt, max_words=max_words, speakers=self._party_names())[0]
 
     def _party_names(self) -> list[str]:
         """Imiona bohaterów z opisu drużyny ("Arin (złodziej), Theron (wojownik)")."""
@@ -403,20 +519,24 @@ class GameMasterAgent:
 
     def narrate_enemy_phase(self, mechanics: str, game_state: str, enemies: list[str] | None = None) -> str:
         """Opisuje kontratak wrogów (wynik rzutów jest wiążący, a każde pudło i trafienie dostaje werdykt słowny)."""
-        verdicts = "\n".join(f"- {enemy_verdict(line)}" for line in mechanics.splitlines() if line.strip())
+        lines = [enemy_verdict(line) for line in mechanics.splitlines() if line.strip()]
+        verdicts = "\n".join(f"- {line}" for line in lines)
         who = f"Wrogowie i ich sposób walki: {'; '.join(enemies)}.\n" if enemies else ""
+        all_missed = lines and all("CHYBIA" in line or "nie może dosięgnąć" in line for line in lines)
+        length, max_words = (("JEDNYM krótkim zdaniem", 30) if all_missed else
+                             ("krótko (1-2 zdania)", MAX_COMBAT_NARRATION_WORDS))
         prompt = (
             f"{self.system_prompt}\n\n"
             f"Stan gry (prowadzony przez system, jest wiążący): {game_state}\n\n"
             f"{who}"
             f"Wrogowie kontratakują. Wynik rozstrzygnięty przez system (wiążący):\n{mechanics}\n\n"
             f"Co się stało (opisz dokładnie to):\n{verdicts}\n\n"
-            "Opisz krótko (2-3 zdania) przebieg tego kontrataku. Gdy wróg CHYBIA, jego cios nie dosięga celu; "
+            f"Opisz {length} przebieg tego kontrataku. Gdy wróg CHYBIA, jego cios nie dosięga celu; "
             "gdy TRAFIA, bohater jest ranny, ale przytomny, jeśli tak podano. Wrogowie walczą tylko tak, jak podano wyżej. "
             "Nie dodawaj innych wrogów. Nie wypisuj stanu gry ani liczby punktów zdrowia.\n"
             "OPISZ PO POLSKU."
         )
-        return self._fresh(prompt, max_words=MAX_COMBAT_NARRATION_WORDS, speakers=self._party_names())[0]
+        return self._fresh(prompt, max_words=max_words, speakers=self._party_names())[0]
 
     def interpret_action(self, action: str, player, state) -> ActionIntent:
         """Klasyfikuje akcję gracza (typ, cel, przedmiot); przy nieczytelnej odpowiedzi LLM używa heurystyki."""
@@ -509,28 +629,41 @@ class GameMasterAgent:
         aftermath: str = "",
         npc: str = "",
         gone: list[str] | None = None,
-    ) -> tuple[str, bool]:
+        scene: str = "",
+        questions: list[str] | None = None,
+        clue: str = "",
+        spotlight: str = "",
+        length: str = "normal",
+        can_move_on: bool = False,
+    ) -> tuple[str, str]:
         """
         Odpowiedź Mistrza Gry w rozmowie swobodnej: odpowiada na pytania, opisuje skutki czynności
-        i wprowadza nowy szczegół. `aftermath` mówi, jak skończyło się poprzednie starcie
+        i (czasem) wnosi nowy szczegół. `aftermath` mówi, jak skończyło się poprzednie starcie
         (np. że wilk uciekł - inaczej rozmowa toczy się tak, jakby nadal stał obok).
         `npc` to postać niezależna obecna w scenie - mówi sama za siebie, GM nie wkłada jej słów w usta.
         `gone` to postacie niezależne, które już odeszły (GM przywracał je do sceny i dawał im nowe kwestie).
-        Zwraca (narracja, czy_GM_proponuje_starcie).
+        `questions` - pytania graczy, na które nikt jeszcze nie odpowiedział; `clue` - jedyny trop, który MG może
+        teraz zdradzić; `spotlight` - postać, do której MG kieruje na końcu pytanie (oddaje jej głos).
+        Zwraca (narracja, znacznik DALEJ: "STARCIE" | "RUSZAMY" | "ROZMOWA" | "").
         """
         pacing = ("\nTo ostatnia chwila spokoju: zakończ opis wyraźną zapowiedzią zbliżającego się zagrożenia."
                   if final_beat else "")
         if npc:
-            pacing += (f"\nW scenie jest postać niezależna: {npc}. Ona już odpowiedziała drużynie sama - "
+            pacing += (f"\nW scenie jest postać niezależna: {npc}. Ona mówi sama za siebie - "
                        "nie powtarzaj jej słów i nie mów za nią; najwyżej opisz jej gest albo reakcję otoczenia.")
         if gone:
             pacing += (f"\nTe postacie już odeszły i nie ma ich w scenie: {', '.join(gone)}. Nie opisuj ich, "
                        "nie dawaj im głosu; gdy gracze się do nich zwracają, nikt nie odpowiada.")
+        spot = (f"\nZakończ krótkim pytaniem skierowanym do {spotlight} (np. „{spotlight}, co robisz?”) - "
+                "oddaj tej postaci głos." if spotlight else "")
+        text_length, max_words = TABLE_LENGTHS.get(length, TABLE_LENGTHS["normal"])
         prompt = TABLE_PROMPT.format(
             system=self.system_prompt,
             secret=self._secret_block(secret_notes),
+            overused=self.overused_note(),
             location=location or "nieznane miejsce",
             goal=goal or "przetrwać",
+            scene=f"Co jest w tej scenie (wiedza Mistrza Gry, nie przepisuj jej): {scene}\n" if scene else "",
             aftermath=f"Jak skończyło się ostatnie starcie (wiążące): {aftermath}\n" if aftermath else "",
             threat=(f"Nadchodzące zagrożenie (jedyne, jakie możesz zapowiadać; jeszcze nie atakuje): {threat}. "
                     "Nie wymyślaj innych potworów, a błędnych domysłów graczy o tym, co ich czeka, nie potwierdzaj.\n"
@@ -538,10 +671,63 @@ class GameMasterAgent:
             history=history or "(początek sesji)",
             turns=turns,
             mechanics=f"\nWyniki rzutów (wiążące):\n{mechanics}\n" if mechanics else "",
+            questions=("\nPytania graczy do Ciebie (odpowiedz na każde, krótko i konkretnie):\n"
+                       + "\n".join(f"{i}. {q}" for i, q in enumerate(questions, 1)) + "\n" if questions else ""),
+            clue=(f"\nTrop, który możesz teraz pokazać (jeden, jako coś, co postacie zauważają): {clue}\n"
+                  if clue else "\nNie zdradzaj teraz żadnych nowych tropów ani tajemnic.\n"),
+            length=text_length,
             pacing=pacing,
+            spotlight=spot,
+            options=NEXT_OPTIONS_THREAT if threat else NEXT_OPTIONS_MOVE if can_move_on else
+            "ROZMOWA (drużyna jeszcze bada i się naradza)",
         )
         speakers = self._party_names() + npc.split("–")[0].split() + list(gone or [])
-        return self._fresh(prompt, split=True, max_words=MAX_TABLE_NARRATION_WORDS, table=turns, speakers=speakers)
+        return self._fresh_tagged(prompt, split=True, max_words=max_words, table=turns, speakers=speakers)
+
+    def answer_question(self, question: str, asker: str, history: str, location: str = "", scene: str = "",
+                        secret_notes: str = "") -> str:
+        """Szybka odpowiedź MG na pytanie gracza w trakcie rozmowy (przy stole nikt nie czeka do końca rundy)."""
+        prompt = QUICK_ANSWER_PROMPT.format(
+            system=self.system_prompt, secret=self._secret_block(secret_notes), location=location or "nieznane miejsce",
+            scene=f"Co tu jest (wiedza MG): {scene}" if scene else "", history=history or "(początek sesji)",
+            asker=asker, question=question,
+        )
+        return self._fresh(prompt, max_words=MAX_QUICK_ANSWER_WORDS, speakers=self._party_names())[0]
+
+    def narrate_scene(self, title: str, description: str, previous: str = "", npc: str = "") -> str:
+        """Wejście drużyny w nową scenę (miejsce, nastrój, ewentualnie postać, która tu jest)."""
+        prompt = SCENE_PROMPT.format(
+            system=self.system_prompt, overused=self.overused_note(), previous=previous or "(początek przygody)",
+            title=title, description=description,
+            npc=(f"Jest tu postać: {npc}. Opisz krótko, jak wygląda i co robi, ale nie mów za nią - odezwie się sama."
+                 if npc else ""),
+        )
+        return self._fresh(prompt, max_words=MAX_TABLE_NARRATION_WORDS, speakers=self._party_names())[0]
+
+    def narrate_npc_arrival(self, npc, location: str = "") -> str:
+        """Pojawienie się postaci niezależnej opisane przez MG (zamiast suchego komunikatu systemu)."""
+        prompt = NPC_ARRIVAL_PROMPT.format(
+            system=self.system_prompt, overused=self.overused_note(), location=location or "nieznane miejsce",
+            label=npc.label(), description=npc.description,
+        )
+        return self._fresh(prompt, max_words=50, speakers=self._party_names() + [npc.short_name])[0]
+
+    def narrate_epilogue(self, scenario: str, goal: str, endings: str, facts: str, history: str) -> str:
+        """Epilog przygody: co stało się z miejscem, ludźmi i bohaterami (zgodnie z faktami z gry)."""
+        prompt = EPILOGUE_PROMPT.format(
+            system=self.system_prompt, scenario=scenario, goal=goal or "przetrwać",
+            endings=" ".join((endings or "").split()) or "dowolne", facts=facts, history=history or "",
+        )
+        speakers = self._party_names() + ["GM", "MG", "Mistrz Gry"]
+        text = ""
+        for attempt in range(2):
+            text = self._fresh(prompt if attempt == 0 else prompt + EPILOGUE_RETRY_NOTE,
+                               max_words=MAX_EPILOGUE_WORDS, speakers=speakers)[0]
+            # Kwestie z etykietami wycina już _fresh - ze scenki zostaje wtedy jedno zdanie, za mało na epilog.
+            if not is_script(text, speakers) and len(text.split()) >= MIN_EPILOGUE_WORDS:
+                return text
+        text = strip_script(text, speakers)
+        return text if len(text.split()) >= MIN_EPILOGUE_WORDS else ""
 
     def narrate_encounter(self, enemies: list[str], game_state: str, secret_notes: str = "",
                           details: list[str] | None = None) -> str:

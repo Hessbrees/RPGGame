@@ -10,6 +10,7 @@ from .items import item_uses, parse_line, summarize
 
 OUTCOME_LABELS = {
     "victory": "Zwycięstwo",
+    "partial": "Połowiczny sukces",
     "defeat": "Porażka",
     "limit": "Limit tur",
     "running": "Sesja w toku",
@@ -34,9 +35,10 @@ a{color:inherit}
 h1{font:600 34px/1.2 Georgia,"Times New Roman",serif;margin:6px 0 8px}
 .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 16px}
 .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--chip)}
-.badge.victory{background:#d9f0da;color:#1d5e22}.badge.defeat{background:#f6d8d8;color:#7d1f1f}
+.badge.victory{background:#d9f0da;color:#1d5e22}.badge.partial{background:#f3ead0;color:#6b5512}
+.msg.ooc .bubble{background:transparent;box-shadow:none;border:1px dashed var(--line);font-style:italic;color:var(--muted)}.badge.defeat{background:#f6d8d8;color:#7d1f1f}
 .badge.running{background:#fff0c7;color:#7a5600}
-@media (prefers-color-scheme:dark){.badge.victory{background:#1f3a22;color:#9fdca4}.badge.defeat{background:#3d1f1f;color:#f0a8a8}
+@media (prefers-color-scheme:dark){.badge.victory{background:#1f3a22;color:#9fdca4}.badge.partial{background:#3a3218;color:#e8d08a}.badge.defeat{background:#3d1f1f;color:#f0a8a8}
 .badge.running{background:#3a2f12;color:#f0cf7a}}
 .live{margin:14px 0;padding:10px 14px;border-radius:10px;background:var(--gm-bg);border:1px solid var(--line);font-size:14px}
 .party{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0 8px}
@@ -275,8 +277,11 @@ def _event_html(e: dict, palette: _Palette, icons: dict | None = None) -> str:
         else:
             body, declared = split_declared_action(text)
             decl = f"<div class='decl'><b>Deklaracja:</b>{_esc(declared)}</div>" if declared else ""
-        label = "mówi" if kind == "dialog" else "działa"
-        return (f"<div class='msg'><div class='av' style='background:{color}'>{_esc((speaker or '?')[:1])}</div>"
+        label = ("przy stole" if e.get("ooc") else "odruchowo" if e.get("reaction") else
+                 "dobija" if e.get("finisher") else "mówi" if kind == "dialog" else "działa")
+        if e.get("ooc"):
+            body = e.get("speech") or text
+        return (f"<div class='msg{' ooc' if e.get('ooc') else ''}'><div class='av' style='background:{color}'>{_esc((speaker or '?')[:1])}</div>"
                 f"<div class='bubble'><div class='who'><b style='color:{color}'>{_esc(speaker)}</b> <span>{label}</span></div>"
                 f"{_rich_text(body)}{decl}</div></div>")
     if kind == "mechanics":

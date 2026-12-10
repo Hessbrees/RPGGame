@@ -70,6 +70,7 @@ class NpcState:
     hostile: bool = True
     active: bool = True
     kind: str = ""               # klucz szablonu (goblin, wilk...) - m.in. do opisu na ilustracjach
+    status: str = ""             # "uciekł" albo "poddał się" (złamane morale); "" = walczy albo padł
 
 
 @dataclass

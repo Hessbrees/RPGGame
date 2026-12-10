@@ -132,10 +132,26 @@ def skill_check(bonus: int, dc: int, rng: random.Random) -> CheckResult:
     return CheckResult(roll, roll + bonus, dc, roll + bonus >= dc)
 
 
-def create_enemies(key: str, count: int, difficulty: float = 1.0) -> list[NpcState]:
-    """Tworzy wrogów z szablonu; trudność skaluje HP, bonus do ataku i obrażenia."""
+# Morale (jak w klasycznych zasadach: wróg, który dostał mocno albo widzi, jak pada towarzysz, sprawdza, czy walczy
+# dalej). Wróg łamie się, gdy k20 < próg: gobliny tchórzą często, troll rzadko, a nieumarli i konstrukty nie mają
+# morale wcale. Rozumne istoty zamiast uciekać czasem się poddają (niski rzut). Bez morale walki ciągnęły się po
+# 8-10 rund i kończyły dopiero wymuszonym odwrotem po limicie.
+MORALE: dict[str, int] = {"goblin": 12, "bandyta": 10, "wilk": 11, "troll": 7}
+SURRENDERS = frozenset({"goblin", "bandyta"})
+# Życie wrogów zależy od wielkości drużyny (szablony są dla czterech bohaterów): dwóch graczy zadaje o połowę mniej
+# obrażeń na rundę, więc z pełnym HP wrogów każda walka trwała dwa razy dłużej.
+FULL_PARTY = 4
+
+
+def party_hp_factor(party_size: int) -> float:
+    """Mnożnik HP wrogów: 1 gracz 0,4; 2 - 0,6; 3 - 0,8; 4 - 1,0 (więcej graczy - do 1,2)."""
+    return max(0.4, min(1.2, (party_size + 1) / (FULL_PARTY + 1)))
+
+
+def create_enemies(key: str, count: int, difficulty: float = 1.0, party_size: int = FULL_PARTY) -> list[NpcState]:
+    """Tworzy wrogów z szablonu; trudność skaluje HP, bonus do ataku i obrażenia, wielkość drużyny - HP."""
     name, hp, ac, bonus, damage = ENEMY_TEMPLATES[key]
-    scaled_hp = max(1, round(hp * difficulty))
+    scaled_hp = max(1, round(hp * difficulty * party_hp_factor(party_size)))
     scaled_bonus = bonus + round((difficulty - 1.0) * 2)
     enemies = []
     for i in range(count):

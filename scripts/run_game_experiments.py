@@ -52,6 +52,7 @@ DEFAULT_CONDITIONS = [
 METRICS = {
     "completed": ("ukończone gry", True),
     "victory": ("zwycięstwo", True),
+    "partial": ("połowiczny sukces", True),
     "defeat": ("porażka", False),
     "turns": ("liczba tur", True),
     "encounters_started": ("rozpoczęte starcia", True),
@@ -134,6 +135,7 @@ def game_record(orchestrator, outcome: str, elapsed: float, gm_llm: TimedLLM, pl
     return {
         "completed": 1.0,
         "victory": float(outcome == "victory"),
+        "partial": float(outcome == "partial"),
         "defeat": float(outcome == "defeat"),
         "outcome": outcome,
         "turns": orchestrator.game_state.current_turn,

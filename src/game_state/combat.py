@@ -9,6 +9,8 @@ from .game_state import GameState, NpcState, PlayerState
 from .mechanics import (
     DEFENDING_AC_BONUS,
     HEAL_ITEMS,
+    MORALE,
+    SURRENDERS,
     pick_weapon,
     resolve_attack,
     roll_dice,
@@ -315,6 +317,30 @@ def _give_item(giver: PlayerState, receiver: PlayerState, item: str, result: Res
     receiver.inventory.append(item)
     result.kind = "give"
     result.lines.append(f"{giver.name} przekazuje: {item} -> {receiver.name}.")
+
+
+def morale_check(state: GameState, rng: random.Random, checked: set[str], ally_fell: bool) -> list[str]:
+    """
+    Sprawdzenie morale wrogów (po akcjach drużyny, przed turą wrogów). Rzuca wróg, który właśnie stracił połowę
+    HP (raz) albo widział, jak pada towarzysz. Złamany wróg ucieka albo się poddaje - schodzi z pola walki.
+    Zwraca linie mechaniki (k20 vs próg).
+    """
+    lines = []
+    for enemy in state.alive_enemies():
+        threshold = MORALE.get(enemy.kind, 0)
+        bloodied = enemy.hp * 2 <= enemy.max_hp and enemy.name not in checked
+        if not threshold or not (bloodied or ally_fell):
+            continue
+        if bloodied:
+            checked.add(enemy.name)
+        roll = rng.randint(1, 20)
+        if roll >= threshold:
+            lines.append(f"Morale: {enemy.name} k20={roll} vs {threshold} - walczy dalej.")
+            continue
+        enemy.active = False
+        enemy.status = "poddał się" if enemy.kind in SURRENDERS and roll * 2 < threshold else "uciekł"
+        lines.append(f"Morale: {enemy.name} k20={roll} vs {threshold} - {enemy.status}.")
+    return lines
 
 
 def resolve_enemy_turn(state: GameState, rng: random.Random) -> Resolution:

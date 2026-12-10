@@ -2,29 +2,75 @@ import random
 import re
 from dataclasses import dataclass
 
-from .text_utils import clip_words, is_repeat, strip_artifacts, strip_foreign, wrong_language
+from .text_utils import clip_words, is_repeat, safe_complete, strip_artifacts, strip_foreign, wrong_language
 
-PLAYER_SYSTEM_PROMPT = """Wcielasz się w postać gracza w sesji RPG i grasz nią jak doświadczony gracz przy stole: \
-krótko, z temperamentem i zawsze w charakterze postaci. Twoja postać nie jest grzeczna ani ugodowa na siłę - \
-ma ostry charakter, wady i własne zdanie: kpi, klnie pod nosem, sprzecza się z towarzyszami, grozi wrogom \
-i nie okazuje im litości. Nie przytakujesz odruchowo, nie dziękujesz za każde słowo i nie powtarzasz \
-"musimy być ostrożni". Spory w drużynie są tylko słowne - towarzyszy nigdy nie atakujesz ani im nie szkodzisz. \
-Używasz tylko przedmiotów, które masz w ekwipunku.
+PLAYER_SYSTEM_PROMPT = """Wcielasz się w postać gracza w sesji RPG i grasz nią jak doświadczony gracz przy stole: krótko, z temperamentem i zawsze w charakterze postaci. Twoja postać ma ostry charakter, wady i własne zdanie - nie jest grzeczna ani ugodowa na siłę i nie przytakuje odruchowo. Ale jak prawdziwa drużyna: raz kpicie, raz się kłócicie, raz planujecie, a gdy komuś dzieje się krzywda - ratujecie go. Prawdziwym przeciwnikiem jest świat i jego potwory, nie towarzysze. Nie dziękujesz za każde słowo i nie powtarzasz "musimy być ostrożni". Towarzyszy nigdy nie atakujesz ani im nie szkodzisz. Używasz tylko przedmiotów, które masz w ekwipunku.
 
 ZAWSZE ODPOWIADAJ WYŁĄCZNIE PO POLSKU. Nie używaj języka angielskiego."""
 
 FREE_TURN_INSTRUCTIONS = """Teraz Twoja kolej przy stole. Zachowuj się jak gracz na prawdziwej sesji RPG:
-- zareaguj na to, co właśnie padło (słowa towarzysza, Mistrza Gry albo napotkanej postaci) - po swojemu,
-  zgodnie z charakterem: zgódź się, wyśmiej, zaprotestuj, ponaglij albo rzuć uwagę;
+- {intent};
 - nie zaczynaj od imienia towarzysza i nie streszczaj sytuacji - przy stole wszyscy ją znają;
-- wnieś coś nowego: decyzję, pomysł albo sprzeciw; nie powtarzaj swoich poprzednich słów;
-- czynność opisz tylko, gdy naprawdę coś robisz - kilka słów, bez opisywania uczuć i przygotowań;
+- nie powtarzaj swoich poprzednich słów; czynność opisz tylko, gdy naprawdę coś robisz - kilka słów,
+  bez opisywania uczuć i przygotowań;
 {question_rule}
 
 Odpowiedz DOKŁADNIE w {line_count}:
-MÓWIĘ: <{length}>
+MÓWIĘ: <{length}{silence}>
 ROBIĘ: <kilka słów: co robisz, albo ->{question_line}"""
-QUESTION_ALLOWED = ("- Mistrza Gry pytaj tylko wtedy, gdy naprawdę czegoś nie wiesz; inaczej wpisz -.",
+# Co gracz robi w tej wypowiedzi - losuje to orkiestrator (wagi z persony i sytuacji), a model tylko wykonuje.
+# Wcześniej prompt kazał zawsze "kpić i sprzeczać się z towarzyszami" i prawie każda kwestia była przytykiem.
+INTENTS = {
+    "zaczepka": "zaczep kogoś po swojemu - kpina, przytyk albo prowokacja (towarzysza, postaci obok albo losu)",
+    "plan": "przejmij inicjatywę: zaproponuj konkretnie, co drużyna robi teraz i dlaczego",
+    "wsparcie": "pokaż, że zależy Ci na drużynie - szorstko, po swojemu, ale szczerze (osłona, ostrzeżenie, pomoc)",
+    "obserwacja": "zbadaj albo zrób coś konkretnego w otoczeniu i powiedz, co Cię zaciekawiło",
+    "pytanie": "zapytaj Mistrza Gry o coś, czego Twoja postać nie wie, a co pomoże podjąć decyzję",
+    "żart": "rzuć żart albo cierpką uwagę, która rozładuje napięcie",
+    "cel": "nawiąż do tego, na czym Ci osobiście zależy: {goal}",
+    "npc": "zwróć się wprost do postaci obok ({npc}): wypytaj, targuj się, zagroź albo zakpij",
+    "odpowiedź": "odpowiedz wprost {who} na to, co przed chwilą do Ciebie powiedział(a): zgódź się, odszczekaj albo zripostuj",
+    "rana": "{who} jest w złym stanie - zareaguj po swojemu: opatrz, podaj coś, poderwij albo zaklnij nad nim",
+    "ominięcie": ("w pobliżu czai się {threat} - spróbuj to ominąć bez walki ({methods}): powiedz drużynie, "
+                  "co robicie, i w ROBIĘ napisz konkretnie, co Ty robisz (np. „{example}”)"),
+    "odpoczynek": "jest chwila spokoju: powiedz coś o sobie albo o tym, co przeszliście, albo zrób coś przy postoju",
+}
+SILENCE_OPTION = ", albo - jeśli tylko coś robisz w milczeniu"
+# Rozmowa przy stole poza postacią (prawdziwi gracze żartują, cieszą się z rzutów, pytają o zasady).
+TABLE_TALK_PROMPT = """Jesteś graczem siedzącym przy stole na sesji RPG. Teraz mówisz jako TY - człowiek przy stole,
+NIE jako Twoja postać ({name}, {char_class}). Co ostatnio działo się w grze:
+{situation}
+
+Rzuć JEDNĄ krótką kwestię poza grą (najwyżej 12 słów): {trigger}.
+Mów o kościach, zasadach, przekąskach, o tym, jak grają inni przy stole, albo żartuj z sytuacji -
+własnymi słowami, nawiązując do tego, co się właśnie stało. Nie opisuj, co robi postać, nie pisz w trzeciej osobie i nie cytuj postaci. Bez cudzysłowu.
+ODPOWIEDZ PO POLSKU."""
+# Tematy rozmowy poza grą - orkiestrator wybiera najrzadziej używany (wcześniej co trzecia kwestia była prośbą o naradę).
+TABLE_TALK_TRIGGERS = {
+    "żart": "żart albo komentarz o tym, co się właśnie stało w grze",
+    "zasady": "pytanie do Mistrza Gry o zasady, o kości albo o to, ile jeszcze wytrzyma Twoja postać",
+    "gracz": "komentarz do innego gracza o tym, jak gra (z przymrużeniem oka)",
+    "narada": "prośba o chwilę narady, zanim drużyna coś zdecyduje",
+    "przerwa": "coś spoza gry: przekąski, herbata, krótka przerwa, która godzina",
+}
+# Znaki, które w kwestii przy stole zdradzają zepsutą odpowiedź modelu ("zanim() wyznaczimy.Niech.Wszyscy.pod}").
+BROKEN_TALK = re.compile(r"[(){}\[\]<>_|\\]|\.[A-ZĄĆĘŁŃÓŚŹŻa-ząćęłńóśźż]")
+MAX_TABLE_TALK_WORDS = 14
+FINISHER_PROMPT = """{system}
+
+Co się dzieje: {situation}
+
+Twój cios właśnie powala {target}. Mistrz Gry pyta: „Jak go wykańczasz?”
+Opisz to JEDNYM krótkim, obrazowym zdaniem w pierwszej osobie, Twoją bronią ({weapon}). Bez liczb i bez rzutów.
+ODPOWIEDZ PO POLSKU."""
+REACTION_PROMPT = """{system}
+
+Właśnie stało się: {event}
+Wykrzyknij JEDNĄ krótką reakcję (2-8 słów), w charakterze Twojej postaci - bez opisu i bez cudzysłowu.
+ODPOWIEDZ PO POLSKU."""
+MAX_REACTION_WORDS = 10
+MAX_FINISHER_WORDS = 25
+QUESTION_ALLOWED = ("- jeśli naprawdę czegoś nie wiesz, zapytaj Mistrza Gry; inaczej wpisz -.",
                     "trzech liniach", "\nPYTAM MG: <krótkie pytanie do Mistrza Gry o świat, albo ->")
 QUESTION_SKIPPED = ("- w tej turze nie pytasz Mistrza Gry - mówisz do drużyny i działasz.", "dwóch liniach", "")
 # Szansa, że gracz może w danej turze zapytać MG. Z formatem MÓWIĘ / ROBIĘ / PYTAM MG modele wypełniały
@@ -73,6 +119,25 @@ ABSENT_NOTE = ("\nUWAGA: {names} już odeszli i ich tu nie ma - nie zwracaj się
                "Mów do drużyny albo działaj.")
 EMPTY_VALUES = {"", "-", "—", "–", "nic", "brak", "nie", "nie pytam", "nic nie robię", "żadne", "brak pytania"}
 QUOTES = "\"'„”“«»*_ "
+
+
+def _opening(text: str) -> str:
+    return " ".join(w.strip(",.!?:;…").lower() for w in text.split()[:2])
+
+
+def bad_table_talk(text: str, names: list[str], previous: list[str]) -> bool:
+    """Czy kwestia „przy stole” jest zepsuta, powtórzona albo grana postacią zamiast mówiona przez gracza."""
+    if not text or BROKEN_TALK.search(text) or any(q in text for q in '„”"'):
+        return True
+    # "Serio, znowu jedynka?" trzy razy w sesji - ten sam początek to ta sama kwestia w innym przebraniu.
+    if any(_opening(text) == _opening(p) for p in previous if p):
+        return True
+    first = text.split()[0].strip(",.!?:;").lower()
+    stems = [n.lower()[:5] for n in names if n]
+    # "Arin zwraca się ostro…" (opis w trzeciej osobie); zwrot "Arin, serio?" jest w porządku.
+    if any(first.startswith(stem) for stem in stems) and not text.split()[0].endswith(","):
+        return True
+    return is_repeat(text, previous, threshold=0.6)
 
 
 @dataclass
@@ -194,7 +259,8 @@ class PlayerAgent:
                      "działacie razem przeciw zagrożeniom świata - co nie znaczy, że zawsze się zgadzacie.")
         details = "".join(
             f"\n{label}: {persona[key]}"
-            for key, label in (("voice", "Sposób mówienia"), ("flaw", "Wada"), ("sample", "Tak mówisz, np.")) if persona.get(key)
+            for key, label in (("voice", "Sposób mówienia"), ("flaw", "Wada"), ("soft_spot", "Druga strona charakteru"),
+                               ("goal", "Twój osobisty cel"), ("sample", "Tak mówisz, np.")) if persona.get(key)
         )
 
         return (
@@ -208,10 +274,13 @@ class PlayerAgent:
         )
 
     def decide_action(self, situation: str, available_actions: list[str] | None = None,
-                      recent: list[str] | None = None, absent: list[str] | None = None) -> str:
+                      recent: list[str] | None = None, absent: list[str] | None = None,
+                      speak: bool = True, focus: str = "") -> str:
         """
         Analizuje sytuację i podejmuje decyzję jako postać gracza (tryb turowy). `recent` to ostatnie kwestie
         całej drużyny (gracze kopiowali sobie zaczepki), `absent` - NPC, którzy już odeszli.
+        `speak=False`: gracz w tej turze nic nie mówi, tylko działa (przy stole nikt nie rzuca okrzyku co turę).
+        `focus` to najważniejsza rzecz w tej chwili (padł towarzysz, wróg, którego postać nienawidzi).
         """
         recent = [r for r in (recent or []) if r]
         actions_text = ""
@@ -223,11 +292,16 @@ class PlayerAgent:
                 "np. Atakuję Goblina 1>. "
             )
 
+        voice = ("Powiedz to jak gracz przy stole: najwyżej jedno krótkie zdanie w pierwszej osobie, z charakterem "
+                 "Twojej postaci (okrzyk, groźba, przekleństwo, zimna uwaga, rozkaz dla drużyny). "
+                 if speak else
+                 "Tym razem nic nie mówisz - napisz tylko w kilku słowach, co robisz (np. \"Tnę go przez łeb.\"). ")
+        focus_block = f"NAJWAŻNIEJSZE TERAZ: {focus}\n\n" if focus else ""
         prompt = (
             f"{self.system_prompt}\n\n"
             f"Sytuacja: {situation}{actions_text}\n\n"
-            "Trwa Twoja tura. Co robisz? Powiedz to jak gracz przy stole: najwyżej jedno krótkie zdanie "
-            "w pierwszej osobie, z charakterem Twojej postaci (okrzyk, groźba, przekleństwo, zimna uwaga). "
+            f"{focus_block}"
+            f"Trwa Twoja tura. Co robisz? {voice}"
             "Nie opisuj swoich uczuć, oddechu ani przygotowań - tylko to, co robisz. "
             "Mów i działaj wyłącznie jako Twoja postać (nie opisuj działań innych postaci), "
             "wskaż cel po imieniu, jeśli walczysz (np. Goblin 1). "
@@ -287,22 +361,24 @@ class PlayerAgent:
 
     def _polish(self, prompt: str) -> str:
         """Odpowiedź modelu z jedną ponowną próbą, gdy nie jest po polsku (angielski, chińskie wtrącenia)."""
-        text = str(self.llm.complete(prompt))
+        text = safe_complete(self.llm, prompt)
         if wrong_language(text):
             self.language_retries += 1
-            text = str(self.llm.complete(prompt + LANGUAGE_NOTE))
+            text = safe_complete(self.llm, prompt + LANGUAGE_NOTE)
             if wrong_language(text):
                 text = strip_foreign(text)
         return strip_artifacts(text)
 
     def take_free_turn(self, situation: str, others: list[str] | None = None, recent: list[str] | None = None,
-                       absent: list[str] | None = None) -> FreeTurn:
+                       absent: list[str] | None = None, intent: str = "", may_ask: bool | None = None,
+                       allow_silence: bool = False) -> FreeTurn:
         """
         Rozmowa swobodna: gracz mówi do drużyny, może coś zrobić i zapytać Mistrza Gry.
         `others` to wypowiedzi towarzyszy z tej rundy, `recent` - ostatnie kwestie całej drużyny, `absent` - NPC,
         którzy już odeszli. Gdy odpowiedź powtarza wcześniejsze słowa (swoje albo cudze), zaczyna się tak samo
         jak niedawne kwestie, mówi o sobie po imieniu albo zwraca się do nieobecnych, model dostaje jedną
-        ponowną próbę.
+        ponowną próbę. `intent` mówi, co gracz robi w tej wypowiedzi (losuje orkiestrator), `may_ask` - czy wolno
+        mu zapytać MG (domyślnie losowo), `allow_silence` - czy może tylko coś zrobić, nic nie mówiąc.
         """
         others = list(others or [])
         recent = [r for r in (recent or []) if r]
@@ -314,10 +390,14 @@ class PlayerAgent:
             previous += "\nTowarzysze powiedzieli już w tej rundzie (nie powtarzaj ich słów ani pytań):\n" + \
                         "\n".join(f"- {o}" for o in others)
         length, max_words = self._pick_length()
-        may_ask = not self.recent_turns or self.rng.random() < QUESTION_CHANCE
+        if may_ask is None:
+            may_ask = not self.recent_turns or self.rng.random() < QUESTION_CHANCE
         rule, line_count, question_line = QUESTION_ALLOWED if may_ask else QUESTION_SKIPPED
-        instructions = FREE_TURN_INSTRUCTIONS.format(length=length, question_rule=rule, line_count=line_count,
-                                                     question_line=question_line)
+        intent = intent or ("zareaguj na to, co właśnie padło (słowa towarzysza, Mistrza Gry albo napotkanej postaci) "
+                            "- po swojemu: zgódź się, wyśmiej, zaprotestuj, ponaglij albo wnieś pomysł")
+        instructions = FREE_TURN_INSTRUCTIONS.format(intent=intent, length=length, question_rule=rule,
+                                                     line_count=line_count, question_line=question_line,
+                                                     silence=SILENCE_OPTION if allow_silence else "")
         prompt = (
             f"{self.system_prompt}\n\n"
             f"Przebieg sesji:\n{situation}\n{previous}\n\n"
@@ -370,6 +450,39 @@ class PlayerAgent:
             notes.append(ABSENT_NOTE.format(names=", ".join(gone)))
         return notes
 
+    def table_talk(self, situation: str, trigger: str = "", previous: list[str] | None = None,
+                   party: list[str] | None = None) -> str:
+        """
+        Kwestia gracza poza postacią (żart przy stole, reakcja na rzut, pytanie o zasady). Kwestia zepsuta,
+        powtórzona albo grana postacią (opis w trzeciej osobie, cytat) dostaje jedną ponowną próbę, potem
+        zwracamy "" - lepiej nic nie powiedzieć niż udawać rozmowę przy stole.
+        """
+        trigger = trigger or self.rng.choice(list(TABLE_TALK_TRIGGERS.values()))
+        prompt = TABLE_TALK_PROMPT.format(name=self.persona.get("name", ""),
+                                          char_class=self.persona.get("class", "przygodnik"),
+                                          situation=situation[-600:] or "(początek sesji)", trigger=trigger)
+        names = list(party or []) + [self.persona.get("name", "")]
+        for attempt in range(2):
+            raw = self._polish(prompt if attempt == 0 else prompt + "\nUWAGA: mów jako człowiek przy stole, "
+                               "krótko i inaczej niż wcześniej - nie opisuj postaci.")
+            text = clip_words(" ".join(raw.split()).strip().strip('"„”'), MAX_TABLE_TALK_WORDS)
+            if not bad_table_talk(text, names, previous or []):
+                return text
+        return ""
+
+    def finishing_move(self, situation: str, target: str, weapon: str) -> str:
+        """Gracz sam opisuje, jak dobija wroga (prawdziwy MG pyta wtedy: „Jak go wykańczasz?”)."""
+        prompt = FINISHER_PROMPT.format(system=self.system_prompt, situation=situation[-600:], target=target,
+                                        weapon=weapon or "to, co masz w ręku")
+        text = self._first_person(self._without_own_name(self._polish(prompt))).strip().strip('"„”')
+        return clip_words(" ".join(text.split()), MAX_FINISHER_WORDS)
+
+    def react(self, event: str) -> str:
+        """Krótka, odruchowa reakcja na ważne zdarzenie (upadek towarzysza) - poza kolejnością tur."""
+        prompt = REACTION_PROMPT.format(system=self.system_prompt, event=event)
+        text = self._first_person(self._without_own_name(self._polish(prompt))).strip().strip('"„”')
+        return clip_words(" ".join(text.split()), MAX_REACTION_WORDS)
+
     def speak(self, situation: str, interlocutor: str) -> str:
         """Generuje dialog postaci gracza."""
         prompt = (
@@ -379,4 +492,4 @@ class PlayerAgent:
             "Co mówisz?\n"
             "ODPOWIEDZ PO POLSKU."
         )
-        return str(self.llm.complete(prompt))
+        return safe_complete(self.llm, prompt)

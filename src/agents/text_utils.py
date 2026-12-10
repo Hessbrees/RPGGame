@@ -1,6 +1,7 @@
 """Narzędzia tekstowe dla agentów: wykrywanie powtórzeń (małe modele lubią kopiować całe zdania)."""
 import difflib
 import re
+from collections import Counter
 
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?…])\s+")
 # Zdania krótsze niż tyle znaków ("Co robisz?") wolno powtarzać - to formuły, nie treść.
@@ -191,3 +192,86 @@ def drop_dangling_tags(text: str) -> str:
     result = re.sub(r"[ \t]{2,}", " ", result)
     result = re.sub(r"\n{3,}", "\n\n", "\n".join(line.strip() for line in result.split("\n"))).strip()
     return result or text
+
+
+# Natrętne zwroty (MG pisał „z trudem” 25 razy na sesję) - liczone na całych opisach.
+WORD = re.compile(r"[^\W\d_]+")
+# Słowa bez treści (nie liczą się do natrętnych zwrotów ani do dopasowania pytania z odpowiedzią).
+STOPWORDS = frozenset(
+    "i w z na do się nie to że a o od po za jak ale co jest jego jej ich ten ta te tym tej go mu już "
+    "czy przez przy dla tak jeszcze tylko jakby który która które gdy kiedy oraz lub też by był była było "
+    "są jest mnie mi ci cię was wam nas nam ty ja on ona oni my wy sobie swoje swoją swój swoim swojej".split()
+)
+
+
+def _words(text: str) -> list[str]:
+    return [w.lower() for w in WORD.findall(text or "")]
+
+
+def proper_nouns(texts: list[str]) -> set[str]:
+    """Słowa pisane wielką literą w środku zdania (imiona, nazwy wrogów) - to nie są natrętne zwroty."""
+    names = set()
+    for text in texts:
+        for match in re.finditer(r"(?<![.!?…:\n„\"])\s+([A-ZĄĆĘŁŃÓŚŹŻ][^\W\d_]+)", text):
+            names.add(match.group(1).lower())
+    return names
+
+
+def phrase_counts(texts: list[str], sizes: tuple[int, ...] = (2, 3), exclude: set[str] | None = None) -> Counter:
+    """W ilu tekstach pojawia się dany zwrot (2-3 słowa, co najmniej jedno z treścią, bez imion z `exclude`)."""
+    counts: Counter = Counter()
+    exclude = exclude or set()
+    for text in texts:
+        words = _words(text)
+        seen = set()
+        for n in sizes:
+            for i in range(len(words) - n + 1):
+                gram = words[i:i + n]
+                if any(w in exclude for w in gram):
+                    continue
+                if all(w in STOPWORDS for w in gram) or not any(len(w) >= 4 and w not in STOPWORDS for w in gram):
+                    continue
+                if gram[0] in STOPWORDS and gram[-1] in STOPWORDS:
+                    continue
+                seen.add(" ".join(gram))
+        counts.update(seen)
+    return counts
+
+
+# Formułki prowadzenia stołu ("co robisz?", "twój ruch") wolno powtarzać - to nie jest natrętny styl.
+TABLE_FORMULAS = ("co robisz", "a ty", "twój ruch", "co robicie")
+
+
+def overused_phrases(texts: list[str], min_count: int = 5, limit: int = 8) -> list[tuple[str, int]]:
+    """Zwroty powtarzane w wielu opisach (bez krótszych zwrotów zawartych w dłuższych o tej samej liczbie)."""
+    counts = phrase_counts(texts, exclude=proper_nouns(texts))
+    frequent = [(p, c) for p, c in counts.most_common()
+                if c >= min_count and not any(f in p for f in TABLE_FORMULAS)]
+    kept: list[tuple[str, int]] = []
+    for phrase, count in frequent:
+        if any(phrase in other and count <= other_count for other, other_count in kept):
+            continue
+        kept.append((phrase, count))
+    return kept[:limit]
+
+
+# Ollama przerywa generowanie, gdy model wpadnie w pętlę ("token repeat limit reached", HTTP 500) - wtedy
+# pytamy jeszcze raz z prośbą o krótką odpowiedź, a gdy i to się nie uda, zwracamy pusty tekst, zamiast
+# przerywać całą sesję. Brak połączenia z Ollamą nadal przerywa grę (to nie jest chwilowy błąd modelu).
+LOOP_RETRY_NOTE = "\n\n(Odpowiedz krótko, własnymi słowami, bez powtarzania tych samych słów.)"
+
+
+def _is_model_abort(exc: Exception) -> bool:
+    status = getattr(exc, "status_code", None)
+    return type(exc).__name__ == "ResponseError" and (status is None or status >= 500)
+
+
+def safe_complete(llm, prompt: str) -> str:
+    """`llm.complete` odporne na przerwane generowanie (pętla powtórzeń modelu)."""
+    for attempt in range(2):
+        try:
+            return str(llm.complete(prompt if attempt == 0 else prompt + LOOP_RETRY_NOTE))
+        except Exception as exc:
+            if not _is_model_abort(exc):
+                raise
+    return ""

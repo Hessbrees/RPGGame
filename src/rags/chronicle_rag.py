@@ -2,6 +2,8 @@ import json
 import re
 from datetime import datetime
 from pathlib import Path
+from src.agents.text_utils import safe_complete
+
 from .base_rag import BaseRAG
 
 SUMMARY_PROMPT = (
@@ -113,10 +115,10 @@ class ChronicleRAG(BaseRAG):
         recent_entries = entries[-5:]
 
         summary_prompt = SUMMARY_PROMPT + "\n".join(old_entries)
-        summary = clean_summary(str(self.llm.complete(summary_prompt)))
+        summary = clean_summary(safe_complete(self.llm, summary_prompt))
         if not is_polish(summary):
             # Streszczenie trafia do kontekstu graczy, więc angielski tekst psułby język całej rozgrywki.
-            summary = clean_summary(str(self.llm.complete(RETRY_NOTE + summary_prompt)))
+            summary = clean_summary(safe_complete(self.llm, RETRY_NOTE + summary_prompt))
 
         compressed = [f"[PODSUMOWANIE] {summary}"] + recent_entries
         with open(journal_path, "w", encoding="utf-8") as f:

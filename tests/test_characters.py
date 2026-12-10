@@ -50,7 +50,7 @@ def test_free_turn_length_follows_the_drawn_hint_and_persona_voice():
         assert len(turn.deed.split()) <= 12 and turn.question == ""
     prompt = llm.prompts[0]
     assert "klnie pod nosem" in prompt and "Wada:" in prompt          # charakter z persony
-    assert "nie zaczynaj od imienia towarzysza" in prompt and "gdy naprawdę czegoś nie wiesz" in prompt
+    assert "nie zaczynaj od imienia towarzysza" in prompt and "zareaguj na to, co właśnie padło" in prompt
     assert "ufacie sobie" in agent.system_prompt and "że zawsze się zgadzacie" in agent.system_prompt
 
 
@@ -309,3 +309,34 @@ def test_npc_tells_what_it_knows_only_when_the_party_pays_or_passes_a_test():
     gm.play_npc(maru, opening=True, reveal=True)          # zaczepka nigdy nie zdradza wiedzy
     gm.play_npc(maru, table="- Arin: „Masz tu złoto.”", reveal=True)
     assert maru.knows not in llm.prompts[0] and maru.knows in llm.prompts[1]
+
+
+def test_model_loop_abort_is_retried_and_then_skipped_instead_of_crashing():
+    from src.agents.text_utils import safe_complete
+
+    class ResponseError(Exception):
+        status_code = 500
+
+    class Looping:
+        def __init__(self, fail_times):
+            self.fail_times, self.prompts = fail_times, []
+
+        def complete(self, prompt):
+            self.prompts.append(prompt)
+            if len(self.prompts) <= self.fail_times:
+                raise ResponseError("prediction aborted, token repeat limit reached")
+            return "Idę dalej."
+
+    once = Looping(1)
+    assert safe_complete(once, "Co robisz?") == "Idę dalej." and "bez powtarzania" in once.prompts[1]
+    assert safe_complete(Looping(5), "Co robisz?") == ""
+
+    class Refused:
+        def complete(self, prompt):
+            raise ConnectionError("Ollama nie działa")
+
+    try:
+        safe_complete(Refused(), "x")
+        raise AssertionError("brak połączenia ma przerwać grę")
+    except ConnectionError:
+        pass
