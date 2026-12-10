@@ -1,0 +1,27 @@
+{
+  "started": "2026-12-09T13:43:40",
+  "status": "defeat",
+  "models": {
+    "gm": "qwen2.5:7b",
+    "players": [
+      "qwen2.5:7b"
+    ]
+  },
+  "scenario": "Las Szeptów",
+  "vibe": "zrównoważona",
+  "players": [
+    {
+      "name": "Arin",
+      "class": "złodziej",
+      "traits": "cyniczny, chciwy, kąśliwy, nie ufa obcym"
+    },
+    {
+      "name": "Theron",
+      "class": "wojownik",
+      "traits": "porywczy, dumny, bezwzględny wobec wrogów, lojalny wobec drużyny"
+    }
+  ],
+  "images": 12,
+  "turns": 33,
+  "finished": "2026-12-09T14:30:08"
+}

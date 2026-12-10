@@ -1,0 +1,33 @@
+{
+  "started": "2026-12-08T14:19:58",
+  "status": "victory",
+  "models": {
+    "gm": "qwen2.5:7b",
+    "players": [
+      "qwen2.5:7b"
+    ]
+  },
+  "scenario": "Las Szeptów",
+  "vibe": "zrównoważona",
+  "seed": 7,
+  "players": [
+    {
+      "name": "Arin",
+      "class": "złodziej",
+      "traits": "cyniczny, chciwy, kąśliwy, nie ufa obcym"
+    },
+    {
+      "name": "Theron",
+      "class": "wojownik",
+      "traits": "porywczy, dumny, bezwzględny wobec wrogów, lojalny wobec drużyny"
+    },
+    {
+      "name": "Brom",
+      "class": "kapłan",
+      "traits": "zrzędliwy, uparty, fanatyczny wobec nieumarłych, opiekuńczy wobec swoich"
+    }
+  ],
+  "images": 16,
+  "turns": 37,
+  "finished": "2026-12-08T15:26:46"
+}

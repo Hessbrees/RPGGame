@@ -1,0 +1,27 @@
+{
+  "started": "2026-12-10T03:46:39",
+  "status": "partial",
+  "models": {
+    "gm": "qwen2.5:7b",
+    "players": [
+      "qwen2.5:7b"
+    ]
+  },
+  "scenario": "Las Szeptów",
+  "vibe": "zrównoważona",
+  "players": [
+    {
+      "name": "Theron",
+      "class": "wojownik",
+      "traits": "porywczy, dumny, bezwzględny wobec wrogów, lojalny wobec drużyny"
+    },
+    {
+      "name": "Lyra",
+      "class": "łowczyni",
+      "traits": "zimna, cierpliwa, bezlitosna dla rannej zwierzyny, nie lubi miastowych"
+    }
+  ],
+  "images": 9,
+  "turns": 25,
+  "finished": "2026-12-10T04:22:01"
+}

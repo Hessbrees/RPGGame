@@ -1,0 +1,27 @@
+{
+  "started": "2026-12-10T03:10:11",
+  "status": "partial",
+  "models": {
+    "gm": "qwen2.5:7b",
+    "players": [
+      "qwen2.5:7b"
+    ]
+  },
+  "scenario": "Ruiny Elderath",
+  "vibe": "zrównoważona",
+  "players": [
+    {
+      "name": "Lyra",
+      "class": "łowczyni",
+      "traits": "zimna, cierpliwa, bezlitosna dla rannej zwierzyny, nie lubi miastowych"
+    },
+    {
+      "name": "Brom",
+      "class": "kapłan",
+      "traits": "zrzędliwy, uparty, fanatyczny wobec nieumarłych, opiekuńczy wobec swoich"
+    }
+  ],
+  "images": 11,
+  "turns": 20,
+  "finished": "2026-12-10T03:46:23"
+}

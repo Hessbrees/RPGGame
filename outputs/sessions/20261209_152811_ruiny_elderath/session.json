@@ -1,0 +1,27 @@
+{
+  "started": "2026-12-09T15:28:11",
+  "status": "victory",
+  "models": {
+    "gm": "qwen2.5:7b",
+    "players": [
+      "qwen2.5:7b"
+    ]
+  },
+  "scenario": "Ruiny Elderath",
+  "vibe": "zrównoważona",
+  "players": [
+    {
+      "name": "Arin",
+      "class": "złodziej",
+      "traits": "cyniczny, chciwy, kąśliwy, nie ufa obcym"
+    },
+    {
+      "name": "Theron",
+      "class": "wojownik",
+      "traits": "porywczy, dumny, bezwzględny wobec wrogów, lojalny wobec drużyny"
+    }
+  ],
+  "images": 0,
+  "turns": 23,
+  "finished": "2026-12-09T15:46:32"
+}
